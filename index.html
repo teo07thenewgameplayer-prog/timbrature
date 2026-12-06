@@ -602,6 +602,11 @@
       <div class="field"><label>Giorno</label><input type="date" id="fDate" value="${dateVal}"></div>
       <div class="field"><label>Entrata</label><input type="time" id="fIn" value="${p ? hm(p.i) : "09:00"}"></div>
       <div class="field"><label>Uscita ${editing && p.o == null ? "(vuoto = turno ancora in corso)" : ""}</label><input type="time" id="fOut" value="${p ? (p.o != null ? hm(p.o) : "") : "18:00"}"></div>
+      ${!editing && !forgot ? `<div class="two">
+        <div class="field"><label>Pausa dalle (facoltativo)</label><input type="time" id="fPs" value=""></div>
+        <div class="field"><label>Pausa alle</label><input type="time" id="fPe" value=""></div>
+      </div>
+      <div class="sub" style="margin-top:-4px">Con la pausa l'app crea due turni (prima e dopo) e la pausa non viene contata.</div>` : ""}
       <div class="err" id="fErr"></div>
       <div class="btns">
         ${editing ? '<button class="btn d" id="fDel">Elimina</button>' : ""}
@@ -637,6 +642,17 @@
         if (other && !(editing && other.k === k && other.idx === idx)) { $("fErr").textContent = "C'è già un turno in corso: inserisci l'ora di uscita."; return; }
         if (i > Date.now()) { $("fErr").textContent = "L'entrata non può essere nel futuro."; return; }
       }
+      // pausa facoltativa: divide il turno in due parti
+      let pause = null;
+      const pin = $("fPs") ? $("fPs").value : "", pout = $("fPe") ? $("fPe").value : "";
+      if (pin || pout) {
+        if (!pin || !pout) { $("fErr").textContent = "Per la pausa inserisci sia l'inizio sia la fine (o lasciale vuote entrambe)."; return; }
+        if (o == null) { $("fErr").textContent = "Per inserire la pausa serve anche l'ora di uscita."; return; }
+        const at = hhmm => { let t = tsFrom(date, hhmm); if (t < i) { const nd = keyToDate(date); nd.setDate(nd.getDate() + 1); t = tsFrom(dayKey(nd), hhmm); } return t; };
+        const ps = at(pin), pe = at(pout);
+        if (!(i < ps && ps < pe && pe < o)) { $("fErr").textContent = `La pausa deve stare tra l'entrata (${tin}) e l'uscita (${tout}), con la fine dopo l'inizio.`; return; }
+        pause = [ps, pe];
+      }
       const end = o ?? Date.now();
       for (const dk of Object.keys(days)) {
         for (let j = 0; j < days[dk].p.length; j++) {
@@ -648,10 +664,11 @@
       const touched = new Set([date]);
       if (editing) { days[k].p.splice(idx, 1); touched.add(k); }
       days[date] = days[date] || { p: [] };
-      days[date].p.push({ i, o });
+      if (pause) days[date].p.push({ i, o: pause[0] }, { i: pause[1], o });
+      else days[date].p.push({ i, o });
       sortPunches(days[date].p);
       openDays.add(date); selMonth = date.slice(0, 7);
-      closeSheet(); render(); toast("Salvato");
+      closeSheet(); render(); toast(pause ? `Salvato: ${dur(pause[0] - i + o - pause[1])} di lavoro, pausa ${dur(pause[1] - pause[0])}` : "Salvato");
       try { for (const t of touched) await store.writeDay(t); } catch (e) { toast("Errore nel salvataggio"); }
     };
   }
@@ -1071,7 +1088,7 @@
         <li>Non accetta turni più lunghi di <b>16 ore</b>, uscite nel futuro, turni sovrapposti o due turni aperti insieme.</li>
       </ul>
       <h4>✏️ Correggere e annotare</h4>
-      <p>Nello <b>Storico</b> tocca un giorno: <b>Modifica</b> cambia o elimina una timbratura o un'assenza, <b>📝 Aggiungi nota</b> salva un appunto (es. "cantiere Bergamo"). Con <b>+ Aggiungi</b> inserisci a mano un turno dimenticato.</p>
+      <p>Nello <b>Storico</b> tocca un giorno: <b>Modifica</b> cambia o elimina una timbratura o un'assenza, <b>📝 Aggiungi nota</b> salva un appunto (es. "cantiere Bergamo"). Con <b>+ Aggiungi</b> inserisci a mano un turno dimenticato: se metti anche <b>Pausa dalle / alle</b>, l'app crea due turni e non conta la pausa.</p>
       <h4>🚗 Auto propria</h4>
       <p>Alla <b>prima uscita</b> della giornata l'app chiede se sei andato al lavoro con la tua auto (una volta sola al giorno, quindi non disturba alla pausa pranzo). Se rispondi <b>Sì</b> la giornata viene segnata "🚗 Auto propria", con i km se li scrivi. Nello Storico vedi i giorni e i km del mese (e il rimborso se imposti gli €/km); tutto finisce anche nel file Excel. Puoi correggere dallo Storico con <b>🚗 Auto propria</b> / <b>Modifica</b>, o disattivare la domanda in Impostazioni.</p>
       <h4>📊 Grafico</h4>
@@ -1098,10 +1115,11 @@
   }
 
   // ---------- aggiornamenti ----------
-  const APP_VERSION = "3.3";
+  const APP_VERSION = "3.4";
   $("ver").textContent = APP_VERSION;
   // novità di ogni versione, mostrate una volta dopo l'aggiornamento
   const CHANGELOG = [
+    ["3.4", ["Aggiungi turno a mano: nuovi campi facoltativi \"Pausa dalle / alle\". Inserisci la giornata intera con la pausa e l'app non la conta come lavorata."]],
     ["3.3", ["Auto propria: alla prima uscita del giorno l'app chiede se sei andato con la tua auto e lo segna sulla giornata, con i km.",
              "Nello Storico e nel file Excel: giorni con auto propria, km totali e rimborso (se imposti gli €/km in Impostazioni)."]],
     ["3.2", ["Funziona anche senza internet: in cantiere senza campo l'app si apre e timbra lo stesso.",
