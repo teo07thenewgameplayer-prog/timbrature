@@ -61,7 +61,7 @@ with sync_playwright() as p:
     d = dict(DAYS); d["2026-11-25"] = {"p": [shift("2026-11-25", "08:00", None)]}; d["2026-11-26"] = {"p": [shift("2026-11-26", "08:00", "12:00")]}
     pg = page(b, start="2026-11-26T12:10:00"); seed(pg, d)
     check("uscita dimenticata: domanda auto rimandata", pg.is_visible("#forgotCard") and not pg.is_visible("#carAsk"))
-    check("Inserisci l'uscita è il pulsante principale", "p" in pg.get_attribute("#forgotFix", "class").split())
+    check("Inserisci l'uscita: pulsante evidenziato ma non in competizione con Timbra", "warn" in pg.get_attribute("#forgotFix", "class").split())
     pg.close()
     # --- 5. esportare luglio ---
     ctx = b.new_context(viewport={"width": 390, "height": 844}, locale="it-IT", timezone_id="Europe/Rome")
@@ -97,7 +97,7 @@ with sync_playwright() as p:
         pg.set_viewport_size({"width": w, "height": 800}); pg.wait_for_timeout(30)
         wide = pg.evaluate("document.documentElement.scrollWidth > innerWidth")
         check(f"{w}px: niente scorrimento orizzontale", not wide)
-        tl = pg.evaluate("[...document.querySelectorAll('.tools .tool')].filter(t=>t.offsetParent).map(t=>Math.round(t.getBoundingClientRect().top))")
+        tl = pg.evaluate("[...document.querySelectorAll('.tools:not(.two-up) .tool')].filter(t=>t.offsetParent).map(t=>Math.round(t.getBoundingClientRect().top))")
         check(f"{w}px: Impostazioni, Backup e Info su una riga", len(set(tl)) == 1 and len(tl) == 3, tl)
     check("nessun errore JS", not pg._errs, pg._errs)
     pg.close()

@@ -38,13 +38,13 @@ with sync_playwright() as p:
     pg.click("[data-car='2026-11-09']"); pg.fill("#cKm", "36,5"); pg.click("#cYes"); pg.wait_for_timeout(30)
     check("auto propria con km dallo storico", data(pg)["days"]["2026-11-09"].get("km") == 36.5)
     # impostazioni: validazione + virgola + testo grande
-    pg.click("#settingsBtn"); pg.fill("#sPay", "dieci"); pg.click("#sSave")
+    pg.click("#settingsBtn"); pg.evaluate("()=>document.querySelectorAll('#sheet details').forEach(d=>d.open=true)"); pg.fill("#sPay", "dieci"); pg.click("#sSave")
     check("paga non valida segnalata", "Paga" in pg.inner_text("#sErr"))
     pg.fill("#sPay", "10,50"); pg.fill("#sKmRate", "0,30"); pg.click("#sText [data-x='1']"); pg.click("#sSave"); pg.wait_for_timeout(30)
     st = data(pg)["settings"]
     check("impostazioni salvate (paga 10,5, rimborso 0,3, testo grande)", st["pay"] == 10.5 and st["kmRate"] == 0.3 and st["textSize"] == 1 and pg.evaluate("document.documentElement.classList.contains('ts1')"))
     # esportazione testo + Excel
-    pg.click("#exportBtn"); pg.click("#xCopy"); pg.wait_for_timeout(60)
+    pg.click("#exportBtn"); pg.click("#xMore summary"); pg.click("#xCopy"); pg.wait_for_timeout(60)
     txt = pg.evaluate("navigator.clipboard.readText()")
     check("testo esportato per Controllo_ore", "2026-11-02;09:00;12:30" in txt and "2026-11-02;13:30;18:00" in txt)
     pg.evaluate(SHARE); pg.click("#xXlsx"); pg.wait_for_timeout(300); pg.keyboard.press("Escape")
@@ -72,7 +72,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={"width": 390, "height": 844}); pg.goto(URL)
     pg.evaluate("localStorage.setItem('timbrature.v1', JSON.stringify({days:{'2026-11-10':{p:[{i:1794300000000,o:1794310000000}]}},settings:{target:8}}));localStorage.setItem('timbrature.ver','4.2')"); pg.reload(); pg.wait_for_timeout(200)
     t = pg.inner_text("#sheet") if pg.is_visible("#wnOk") else ""
-    check("finestra novità: solo 5.0 per chi aveva la 4.2 (in italiano anche col telefono in inglese)", "versione 5.0" in t and "Versione 5.0" in t and "Versione 4.2" not in t, t[:60])
+    check("finestra novità: solo 5.0 per chi aveva la 4.2 (in italiano anche col telefono in inglese)", "versione 5.1" in t and "Versione 5.0" in t and "Versione 4.2" not in t, t[:60])
     pg.close()
     # offline (server locale)
     srv = "/tmp/srv4/timbrature"; shutil.rmtree("/tmp/srv4", ignore_errors=True); os.makedirs(srv)

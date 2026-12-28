@@ -41,7 +41,7 @@ with sync_playwright() as p:
     check("avviso con l'ora della timbratura persa", "07:45" in pg.inner_text("#saveErr") and "navigazione privata" not in pg.inner_text("#saveErr"), pg.inner_text("#saveErr"))
     at(pg, "2026-11-26T07:52:00")
     pg.evaluate("()=>{Storage.prototype.setItem=Storage.prototype._set}")
-    pg.click("#saveRetry"); pg.wait_for_timeout(30)
+    pg.click("#punchBtn"); pg.wait_for_timeout(30)
     ps = data(pg)["days"].get("2026-11-26", {}).get("p", [])
     check("Riprova salva l'entrata con l'ora vera (07:45, non 07:52)", len(ps) == 1 and hm(ps[0]["i"]) == "07:45" and not pg.is_visible("#saveErr"), [hm(x["i"]) for x in ps])
     pg.close()

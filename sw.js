@@ -10,6 +10,15 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
   if (req.url.includes("version.json")) return; // il controllo aggiornamenti va sempre su internet
+  // manuale e sue immagini: da internet se c'è, altrimenti l'ultima copia vista (così si legge anche in cantiere)
+  if (/\/(manuale|manual)\.html$|\/guide\/.+\.jpg$/.test(new URL(req.url).pathname)) {
+    e.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      try { const res = await fetch(req, { cache: "no-cache" }); if (res.ok) cache.put(req.url, res.clone()); return res; }
+      catch (err) { const hit = await cache.match(req.url); if (hit) return hit; throw err; }
+    })());
+    return;
+  }
   // solo la pagina dell'app (non il manuale o altre pagine: non devono mai prenderne il posto)
   if (/\/(index\.html)?$/.test(new URL(req.url).pathname)) {
     e.respondWith((async () => {

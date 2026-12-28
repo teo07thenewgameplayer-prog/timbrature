@@ -58,7 +58,7 @@ with sync_playwright() as p:
     pg.evaluate("localStorage.setItem('timbrature.safe', JSON.stringify([{day:'2026-11-20',at:Date.now()-6*86400000,raw:localStorage.getItem('timbrature.v1')}]))")
     pg.evaluate("localStorage.setItem('timbrature.v1', JSON.stringify({days:{'2026-11-26':{p:[{i:%d,o:null}]}},settings:{target:8,week:[8,8,8,8,8,0,0]}}))" % ms("2026-11-26T08:00:00")); pg.reload(); pg.clock.run_for(16000)
     pg.click("#backupBtn"); pg.wait_for_timeout(50)
-    check("Backup mostra le copie automatiche (oggi e quella buona di prima)", pg.locator("[data-copy^='safe']").count() == 2, pg.locator("[data-copy^='safe']").count())
+    check("Backup mostra la copia buona di prima (non quella identica di oggi)", pg.locator("[data-copy^='safe']").count() == 1 and pg.locator("[data-copy='safe1']").count() == 1, pg.locator("[data-copy^='safe']").count())
     pg.click("[data-copy='safe1']"); pg.click("[data-copy='safe1']"); pg.wait_for_timeout(50)
     d = data(pg)["days"]
     check("copia ripristinata (3 giorni)", set(d) == {"2026-11-23", "2026-11-24", "2026-11-25"})
@@ -74,6 +74,8 @@ with sync_playwright() as p:
     pg.click("[data-site='2026-11-24']"); pg.wait_for_timeout(50)
     check("cantieri recenti a un tocco", pg.locator("[data-site-pick]").count() == 1)
     pg.click("[data-site-pick]"); pg.wait_for_timeout(30)
+    check("il cantiere recente riempie il campo (si conferma con Salva)", pg.input_value("#sSite") == "Via Roma 12, Bergamo")
+    pg.click("#stSave"); pg.wait_for_timeout(30)
     check("scelta dal recente salvata", data(pg)["days"]["2026-11-24"]["s"] == "Via Roma 12, Bergamo")
     tap(pg); pg.clock.run_for(1300)
     pg.click("#todaySite"); pg.wait_for_timeout(50)
@@ -96,7 +98,7 @@ with sync_playwright() as p:
     pr = pg.evaluate("window.__printed") or ""
     check("stampa del mese con giorni e totali", "Novembre 2026" in pr and "Ore lavorate" in pr and "Via Roma" in pr, pr[:120])
     # ---------- 7. ore decimali, festività, patrono, valuta ----------
-    pg.click("#settingsBtn"); pg.wait_for_timeout(50)
+    pg.click("#settingsBtn"); pg.wait_for_timeout(50); pg.evaluate("()=>document.querySelectorAll('#sheet details').forEach(d=>d.open=true)"); 
     pg.click("#sFmt [data-f='dec']"); pg.fill("#sPatron", "25/11"); pg.click("#sCur [data-cu='CHF']"); pg.fill("#sPay", "30"); pg.click("#sSave"); pg.wait_for_timeout(30)
     st = data(pg)["settings"]
     check("impostazioni nuove salvate", st["fmt"] == "dec" and st["patron"] == "11-25" and st["cur"] == "CHF")
