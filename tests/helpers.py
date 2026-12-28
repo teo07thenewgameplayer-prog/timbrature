@@ -2,6 +2,8 @@ import json, datetime as dt, os
 from zoneinfo import ZoneInfo
 R = ZoneInfo("Europe/Rome")
 URL = "file://" + os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "index.html"))
+import re as _re
+VER = _re.search(r'APP_VERSION = "([\d.]+)"', open(URL[7:]).read()).group(1)
 res = []
 def check(n, c, i=""):
     res.append(bool(c)); print(("OK  " if c else "BUG ") + n + (("  -> " + str(i)) if i != "" else ""))
@@ -11,11 +13,11 @@ def page(b, w=390, h=844, start="2026-11-26T08:00:00", theme=None, **kw):
     pg = b.new_page(viewport={"width": w, "height": h}, locale="it-IT", timezone_id="Europe/Rome", **kw)
     pg._errs = []; pg.on("pageerror", lambda e: pg._errs.append(str(e)))
     pg.clock.install(time=T(start)); pg.goto(URL)
-    pg.evaluate("localStorage.setItem('timbrature.ver','4.0')")
+    pg.evaluate("v=>localStorage.setItem('timbrature.ver',v)", VER)
     return pg
 def seed(pg, days, settings=None):
-    pg.evaluate("([d,s])=>{localStorage.setItem('timbrature.v1',JSON.stringify({days:d,settings:s}));localStorage.setItem('timbrature.ver','4.0')}",
-                [days, settings or {"target": 8, "week": [8,8,8,8,8,0,0], "theme": "dark"}])
+    pg.evaluate("([d,s,v])=>{localStorage.setItem('timbrature.v1',JSON.stringify({days:d,settings:s}));localStorage.setItem('timbrature.ver',v)}",
+                [days, settings or {"target": 8, "week": [8,8,8,8,8,0,0], "theme": "dark"}, VER])
     pg.reload(); pg.clock.run_for(16000)
 def ms(s): return int(T(s).timestamp()*1000)
 def shift(d, a, o): return {"i": ms(f"{d}T{a}:00"), "o": ms(f"{d}T{o}:00") if o else None}

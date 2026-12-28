@@ -16,7 +16,7 @@ with sync_playwright() as p:
     check("Annulla toglie la timbratura", not data(pg)["days"].get("2026-11-26") and "Fuori servizio" in pg.inner_text("#statusTxt"))
     tap(pg); pg.clock.run_for(2000)
     tap(pg)
-    check("doppio tocco: non timbra due volte e dice 'già registrata'", len(data(pg)["days"]["2026-11-26"]["p"]) == 1 and pg.inner_text("#toastMsg").endswith("già registrata"), pg.inner_text("#toastMsg"))
+    check("doppio tocco: non timbra due volte e Annulla resta", len(data(pg)["days"]["2026-11-26"]["p"]) == 1 and "Già registrata alle 07:30" in pg.inner_text("#toastMsg") and pg.is_visible("#toastAct"), pg.inner_text("#toastMsg"))
     # --- pausa, rientro, giornata finita ---
     at(pg, "2026-11-26T12:00:00"); tap(pg)
     check("uscita pranzo: In pausa", "In pausa dalle 12:00" in pg.inner_text("#statusTxt"))
@@ -42,18 +42,23 @@ with sync_playwright() as p:
     days = {d: {"p": [shift(d, "08:00", "12:00"), shift(d, "13:00", "17:00")]} for d in W}
     days["2026-11-25"] = {"p": [shift("2026-11-25", "08:00", None)]}
     pg3 = page(b, start="2026-11-26T09:00:00"); seed(pg3, days)
-    check("uscita dimenticata: pulsante chiede l'ora", "Inserisci l'ora di uscita" in pg3.inner_text("#punchBtn"))
+    check("uscita dimenticata: l'entrata di oggi NON è bloccata", "Timbra entrata" in pg3.inner_text("#punchBtn"))
+    check("uscita dimenticata: avviso sotto il pulsante", pg3.is_visible("#forgotCard") and "Manca l'uscita di mercoledì 25 novembre" in pg3.inner_text("#forgotCard"), pg3.inner_text("#forgotCard"))
     check("totali senza il turno fantasma (settimana 16h)", pg3.inner_text("#wTot") == "16h 00m", pg3.inner_text("#wTot"))
     check("avviso 'Totali da verificare'", pg3.is_visible("#statsWarn") and "da verificare" in pg3.inner_text("#statsWarn"))
     check("saldo non gonfiato (0h)", pg3.inner_text("#mBal") in ("+0h 00m",), pg3.inner_text("#mBal"))
-    pg3.click("#punchBtn"); pg3.fill("#fOut", "17:00"); pg3.click("#fSave"); pg3.wait_for_timeout(30)
-    check("dopo la correzione i totali tornano (settimana 25h)", pg3.inner_text("#wTot") == "25h 00m" and not pg3.is_visible("#statsWarn"), pg3.inner_text("#wTot"))
+    tap(pg3)
+    check("si può timbrare l'entrata di oggi", "In servizio dalle 09:00" in pg3.inner_text("#statusTxt") and pg3.is_visible("#forgotCard"), pg3.inner_text("#statusTxt"))
+    pg3.click("#forgotFix"); pg3.wait_for_timeout(50)
+    check("finestra uscita dimenticata: niente 'vuoto = in corso', Elimina non in primo piano", "vuoto" not in pg3.inner_text("#sheet") and not pg3.is_visible(".btns #fDel"))
+    pg3.fill("#fOut", "17:00"); pg3.click("#fSave"); pg3.wait_for_timeout(30)
+    check("dopo la correzione i totali tornano e l'avviso sparisce", pg3.inner_text("#wTot").startswith("25h") and not pg3.is_visible("#statsWarn") and not pg3.is_visible("#forgotCard"), pg3.inner_text("#wTot"))
     pg3.close()
     # --- uscita prevista con pausa abituale ---
     days = {d: {"p": [shift(d, "07:30", "12:00"), shift(d, "12:45", "16:15")]} for d in W}
     days["2026-11-26"] = {"p": [shift("2026-11-26", "07:30", None)]}
     pg4 = page(b, start="2026-11-26T10:00:00"); seed(pg4, days)
-    check("uscita prevista include la pausa (16:15)", "uscita prevista alle 16:15" in pg4.inner_text("#todayMsg") and "pausa di 0h 45m" in pg4.inner_text("#todayMsg"), pg4.inner_text("#todayMsg"))
+    check("uscita prevista non ripetuta nella scheda Oggi", "uscita prevista" not in pg4.inner_text("#todayMsg").lower(), pg4.inner_text("#todayMsg"))
     check("sottotitolo pulsante: uscita prevista", "Uscita prevista alle 16:15" in pg4.inner_text("#punchBtn"), pg4.inner_text("#punchBtn"))
     # --- storico: oggi non doppio, limite 5, mostra tutto, grafico tocca ---
     check("oggi non aperto due volte nello storico", not pg4.is_visible(".day[data-day='2026-11-26'] .edit"))

@@ -7,13 +7,14 @@ def inv(pg, step):
     d = data(pg); now = pg.evaluate("Date.now()"); iv = []; opn = 0
     for k, v in d["days"].items():
         for x in v["p"]:
-            if x["o"] is None: opn += 1
-            e = x["o"] if x["o"] is not None else now
+            forgotten = x["o"] is None and now - x["i"] > 14*3600e3
+            if x["o"] is None and not forgotten: opn += 1
+            e = x["o"] if x["o"] is not None else (x["i"] if forgotten else now)
             if e < x["i"]: problems.append((step, "durata negativa", k))
             if x["o"] is not None and e - x["i"] > 16*3600e3: problems.append((step, "turno >16h", k))
             if dt.datetime.fromtimestamp(x["i"]/1000, R).strftime("%Y-%m-%d") != k: problems.append((step, "giorno sbagliato", k))
             iv.append((x["i"], e))
-    if opn > 1: problems.append((step, "più turni aperti"))
+    if opn > 1: problems.append((step, "più turni aperti attivi"))
     iv.sort()
     for a, b2 in zip(iv, iv[1:]):
         if b2[0] < a[1]: problems.append((step, "sovrapposizione"))
@@ -33,6 +34,7 @@ with sync_playwright() as p:
                 elif op < .5: pg.click("#punchBtn", timeout=2000)
                 elif op < .58 and pg.is_visible("#toastAct"): pg.click("#toastAct", timeout=2000)
                 elif op < .64 and pg.is_visible("#carYes"): pg.click(random.choice(["#carYes", "#carNo"]), timeout=2000)
+                elif op < .70 and pg.is_visible("#forgotFix"): pg.click("#forgotFix", timeout=2000)
                 elif op < .76:
                     pg.click("#addBtn", timeout=2000); d = (t - dt.timedelta(days=random.randint(0, 6))).strftime("%Y-%m-%d"); h1 = random.randint(0, 22)
                     pg.fill("#fDate", d); pg.fill("#fIn", f"{h1:02d}:{random.choice([0, 15, 30]):02d}")
