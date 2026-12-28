@@ -13,125 +13,153 @@
   :root{
     --bg:#0f1115; --card:#181b22; --card2:#20242d; --line:#2a2f3a;
     --text:#f2f4f8; --muted:#8b93a5; --green:#2fbf71; --green-d:#1f8f53;
-    --red:#ef5a5a; --red-d:#c03e3e; --accent:#5b8cff; --warn:#f2b84b;
+    --red:#ef5a5a; --red-d:#c03e3e; --red-btn:#c53a3a; --accent:#5b8cff; --warn:#f2b84b;
+    --pulse:47,191,113;
   }
   :root{--accent-bg:#4970cc;--accent-text:#5b8cff}
-  body.light{--bg:#f3f4f7;--card:#ffffff;--card2:#eceef3;--line:#e0e3ea;--text:#15171c;--muted:#5f6779;
-    --green:#1f7c49;--warn:#94600a;--red:#c53a3a}
+  body.light{--bg:#f3f4f7;--card:#ffffff;--card2:#eceef3;--line:#cdd2db;--text:#15171c;--muted:#5f6779;
+    --green:#1f7c49;--warn:#94600a;--red:#c53a3a;--pulse:31,124,73}
+  body.light .card,body.light .stat,body.light .day,body.light .tool{box-shadow:0 1px 2px rgba(20,23,28,.06)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   [hidden]{display:none!important}
   html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  html.ts1{font-size:112.5%} html.ts2{font-size:125%}
+  :focus-visible{outline:3px solid var(--accent-text);outline-offset:2px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   html,body{margin:0;background:var(--bg);color:var(--text);
     font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
   body{padding:calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 16px)
        calc(env(safe-area-inset-bottom) + 28px) calc(env(safe-area-inset-left) + 16px)}
   .wrap{max-width:520px;margin:0 auto}
-  header{display:flex;justify-content:space-between;align-items:flex-end;margin:6px 2px 16px}
-  .date{color:var(--muted);font-size:14px;text-transform:capitalize}
-  h1{margin:2px 0 0;font-size:clamp(22px,7vw,30px);letter-spacing:-.5px;overflow-wrap:anywhere}
-  .clock{font-variant-numeric:tabular-nums;font-size:30px;font-weight:600;letter-spacing:-.5px}
+  header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:4px 4px 14px}
+  .date{color:var(--muted);font-size:0.875rem;text-transform:capitalize}
+  h1{margin:2px 0 0;font-size:clamp(1.25rem,6vw,1.5rem);letter-spacing:-.3px;overflow-wrap:anywhere}
+  .clock{font-variant-numeric:tabular-nums;font-size:1.5rem;font-weight:600;letter-spacing:-.3px;flex:none}
   .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
-  .status{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--muted)}
-  .dot{width:10px;height:10px;border-radius:50%;background:var(--muted)}
-  .dot.on{background:var(--green);box-shadow:0 0 0 0 rgba(47,191,113,.6);animation:pulse 2s infinite}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,191,113,.55)}70%{box-shadow:0 0 0 10px rgba(47,191,113,0)}100%{box-shadow:0 0 0 0 rgba(47,191,113,0)}}
+  .status{display:flex;align-items:center;gap:10px;font-size:1rem;color:var(--text)}
+  .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--muted)}
+  .dot.on{background:var(--green);box-shadow:0 0 0 0 rgba(var(--pulse),.6);animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--pulse),.55)}70%{box-shadow:0 0 0 10px rgba(var(--pulse),0)}100%{box-shadow:0 0 0 0 rgba(var(--pulse),0)}}
+  .confirm{margin-top:10px;font-size:0.9375rem;font-weight:600;color:var(--green)}
+  .saveerr{margin-top:12px;border:1px solid var(--red);border-radius:14px;padding:12px 14px;color:var(--text)}
+  .saveerr b{color:var(--red)}
+  .chip{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--card2);border-radius:14px;padding:8px 8px 8px 14px;font-size:0.9375rem}
+  .chip .cbtns{display:flex;gap:8px}
+  .chip button{min-height:44px;min-width:64px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:0.9375rem;font-weight:600;cursor:pointer;padding:0 14px}
+  .chip button.p{background:var(--accent-bg);border-color:var(--accent-bg);color:#fff}
   .punch-btn{display:block;width:100%;margin:16px 0 4px;border:0;border-radius:18px;padding:22px 16px;
-    font-size:22px;font-weight:700;color:#fff;background:var(--accent-bg);cursor:pointer;
+    font-size:1.375rem;font-weight:700;color:#fff;background:var(--accent-bg);cursor:pointer;
     transition:transform .08s, background .2s}
   .punch-btn:active{transform:scale(.98)}
-  .punch-btn.out{background:var(--red)}
-  .punch-btn small{display:block;font-size:13px;font-weight:500;opacity:.85;margin-top:4px}
+  .punch-btn.out{background:var(--red-btn)}
+  .punch-btn small{display:block;font-size:0.875rem;font-weight:500;margin-top:4px}
   .punch-btn:disabled{opacity:.5}
-  .big{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-1px}
-  .label{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.6px}
+  .big{font-size:2.75rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+  .label{color:var(--muted);font-size:0.8125rem;text-transform:uppercase;letter-spacing:.6px}
   .bar{height:10px;background:var(--card2);border-radius:6px;overflow:hidden;margin:12px 0 8px}
-  .bar>div{height:100%;background:var(--accent);border-radius:6px;transition:width .4s}
+  .bar>div{height:100%;background:var(--accent-bg);border-radius:6px;transition:width .4s}
   .bar>div.done{background:var(--green)}
-  .sub{color:var(--muted);font-size:14px}
+  .sub{color:var(--muted);font-size:0.875rem}
   .sub b{color:var(--text)}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
-  .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
-  .stat .v{font-size:clamp(14px,4.4vw,19px);font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+  .stat .label{letter-spacing:.3px;font-size:0.75rem}
+  .stat .v{font-size:clamp(0.875rem,4.4vw,1.1875rem);font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .statswarn{font-size:0.875rem;color:var(--warn);margin:0 4px 8px}
   .row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
   .row:first-child{border-top:0}
   .row.pause{padding:6px 0;border-top:1px dashed var(--line)}
-  .row .t{font-size:16px}
-  .row .d{color:var(--muted);font-size:14px}
+  .row .t{font-size:1rem}
+  .row .d{color:var(--muted);font-size:0.875rem}
   .live{color:var(--green)}
-  h2{font-size:18px;margin:22px 4px 10px;display:flex;justify-content:space-between;align-items:center}
-  .link{background:none;border:0;color:var(--accent-text);font-weight:600;font-size:15px;cursor:pointer;padding:4px}
+  h2{font-size:1.125rem;margin:22px 4px 10px;display:flex;justify-content:space-between;align-items:center}
+  .link{background:none;border:0;color:var(--accent-text);font-weight:600;font-size:0.9375rem;cursor:pointer;padding:10px 6px;min-height:44px}
   .day{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}
-  .day-h{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;cursor:pointer}
+  .day-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;cursor:pointer;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;min-height:52px}
   .day-h .n{font-weight:600;text-transform:capitalize}
-  .day-h .tot{font-weight:700;font-variant-numeric:tabular-nums}
+  .day-h .tot{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
   .day-h .tot.over{color:var(--green)} .day-h .tot.under{color:var(--warn)}
-  .day-b{padding:0 16px 8px;display:none}
+  .day-b{padding:0 18px 8px;display:none}
   .day.open .day-b{display:block}
-  .edit{background:var(--card2);border:0;color:var(--text);border-radius:10px;padding:6px 10px;font-size:13px;cursor:pointer}
+  .edit{background:var(--card2);border:0;color:var(--text);border-radius:12px;padding:10px 14px;min-height:44px;font-size:0.875rem;cursor:pointer;flex:none}
   .month-tabs{display:flex;gap:8px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px}
-  .month-tabs button{flex:none;background:var(--card);color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:7px 14px;font-size:14px;cursor:pointer;text-transform:capitalize}
+  .month-tabs button{flex:none;background:var(--card);color:var(--muted);border:1px solid var(--line);border-radius:22px;padding:10px 16px;min-height:44px;font-size:0.875rem;cursor:pointer;text-transform:capitalize}
   .month-tabs button.sel{background:var(--accent-bg);border-color:var(--accent-bg);color:#fff}
-  .empty{color:var(--muted);text-align:center;padding:22px 8px;font-size:15px}
+  .empty{color:var(--muted);text-align:center;padding:22px 8px;font-size:0.9375rem}
   .tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
-  .tool{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:14px;font-size:15px;cursor:pointer}
-  .note{font-size:13px;color:var(--warn);text-align:center;margin:8px 0}
+  .tool{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:14px;min-height:52px;font-size:0.9375rem;cursor:pointer;text-transform:none}
+  .tool::first-letter{text-transform:uppercase}
+  .bkbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between;background:var(--card);border:1px solid var(--warn);border-radius:14px;padding:6px 6px 6px 14px;margin-bottom:14px;font-size:0.875rem}
+  .bkbar .acts{display:flex;gap:4px}
+  .showall{display:block;width:100%;min-height:48px;margin:0 0 10px;background:var(--card);border:1px dashed var(--line);border-radius:14px;color:var(--accent-text);font-weight:600;font-size:0.9375rem;cursor:pointer}
+  .mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 4px 8px}
+  .mrow .mtot{margin:0}
+  .note{font-size:0.8125rem;color:var(--warn);text-align:center;margin:8px 0}
   /* sheet */
   .veil{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:10}
   .veil.show{display:flex}
   .sheet{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;
     padding:20px 18px calc(env(safe-area-inset-bottom) + 20px);border-top:1px solid var(--line)}
   .sheet{max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
-  .sheet h3{margin:0 0 14px;font-size:19px}
-  .sheet h4{margin:18px 0 10px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+  .sheet h3{margin:0 0 14px;font-size:1.1875rem}
+  .sheet h4{margin:18px 0 10px;font-size:0.8125rem;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
   .swatches{display:flex;gap:10px;flex-wrap:wrap}
-  .sw{width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
+  .sw{width:44px;height:44px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
   .sw.sel{border-color:var(--text)}
   .seg{display:flex;background:var(--card2);border-radius:12px;padding:3px}
-  .seg button{flex:1;border:0;background:none;color:var(--muted);padding:9px;border-radius:10px;font-size:15px;cursor:pointer}
+  .seg button{flex:1;border:0;background:none;color:var(--muted);padding:9px 6px;min-height:44px;border-radius:10px;font-size:0.9375rem;cursor:pointer}
   .seg button.sel{background:var(--card);color:var(--text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.15)}
   .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
   .two>div,.field{min-width:0}
   .field input[type=date],.field input[type=time]{min-width:0;max-width:100%;display:block}
-  .pay{display:flex;justify-content:space-between;align-items:center}
-  .pay .v{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
-  .info h4{margin:18px 0 6px;font-size:15px;color:var(--text);text-transform:none;letter-spacing:0}
-  .info p,.info li{color:var(--muted);font-size:15px;line-height:1.45;margin:0 0 6px}
+  .pay{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .pay .v{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}
+  .info h4{margin:18px 0 6px;font-size:0.9375rem;color:var(--text);text-transform:none;letter-spacing:0}
+  .info p,.info li{color:var(--muted);font-size:0.9375rem;line-height:1.45;margin:0 0 6px}
   .info ul{padding-left:18px;margin:0}
   .info b{color:var(--text)}
   .chart{display:flex;gap:2px;align-items:flex-end;height:96px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 10px 4px;margin-bottom:10px}
-  .cb{flex:1;display:flex;flex-direction:column;height:100%;min-width:0}
+  .cb{flex:1;display:flex;flex-direction:column;height:100%;min-width:0;background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit}
   .cs{flex:1;position:relative;display:flex;flex-direction:column-reverse}
   .cw{background:var(--accent-bg);border-radius:3px 3px 0 0}
   .cw.over{background:var(--green)}
   .ca{background:var(--muted);opacity:.55}
   .ct{position:absolute;left:-1px;right:-1px;height:2px;background:var(--text);opacity:.25}
   .cb.today .cl{color:var(--text);font-weight:700}
-  .cl{font-size:10px;color:var(--muted);text-align:center;height:13px;line-height:13px}
-  .tags{display:block;font-size:12px;font-weight:500;color:var(--muted);text-transform:none;margin-top:2px}
+  .cl{font-size:0.6875rem;color:var(--muted);text-align:center;height:14px;line-height:14px}
+  .chartnote{font-size:0.8125rem;color:var(--muted);margin:-4px 4px 10px}
+  .tags{display:block;font-size:0.75rem;font-weight:500;color:var(--muted);text-transform:none;margin-top:2px}
   .day-actions{padding:6px 0 4px;border-top:1px solid var(--line)}
-  .day-actions .link{padding:6px 0;font-size:14px}
+  .day-actions .link{padding:6px 0;font-size:0.875rem}
   .still{background:var(--card2);border:1px solid var(--warn);border-radius:14px;padding:14px;margin-top:14px}
-  .mtot{color:var(--muted);font-size:14px;margin:0 4px 10px}
+  .still .btn.s{background:var(--card);border:1px solid var(--line)}
+  .mtot{color:var(--muted);font-size:0.875rem;margin:0 4px 10px}
   .field{margin-bottom:12px}
-  .field label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
-  .field textarea{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px;font-size:17px;font-family:inherit;resize:vertical}
+  .field label{display:block;color:var(--muted);font-size:0.8125rem;margin-bottom:6px}
+  .field textarea{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px;font-size:1.0625rem;font-family:inherit;resize:vertical}
   .field input:disabled{opacity:.6}
   .week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
   .week label{text-align:center;margin-bottom:4px}
-  .week input{padding:10px 2px!important;text-align:center;font-size:16px!important}
+  .week input{padding:10px 2px!important;text-align:center;font-size:1rem!important}
   .field input{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);
-    border-radius:12px;padding:12px;font-size:17px;font-family:inherit;-webkit-appearance:none;min-height:46px}
+    border-radius:12px;padding:12px;font-size:1.0625rem;font-family:inherit;-webkit-appearance:none;min-height:46px}
   .btns{display:flex;gap:10px;margin-top:16px}
-  .btn{flex:1;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:600;cursor:pointer}
+  .btn{flex:1;border:0;border-radius:14px;padding:14px;min-height:48px;font-size:1rem;font-weight:600;cursor:pointer}
   .btn.p{background:var(--accent-bg);color:#fff}
   .btn.s{background:var(--card2);color:var(--text)}
   .btn.d{background:transparent;color:var(--red);border:1px solid var(--red-d)}
-  .err{color:var(--red);font-size:14px;min-height:18px}
-  .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%) translateY(30px);
-    background:var(--text);color:var(--bg);padding:11px 18px;box-shadow:0 4px 16px rgba(0,0,0,.25);border-radius:14px;font-size:15px;font-weight:600;opacity:0;transition:.25s;z-index:20;pointer-events:none}
-  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  .toast.top{bottom:auto;top:calc(env(safe-area-inset-top) + 14px);transform:translateX(-50%) translateY(-30px)}
-  .toast.top.show{transform:translateX(-50%) translateY(0)}
+  .err{color:var(--red);font-size:0.875rem;min-height:18px}
+  .toast{position:fixed;left:calc(env(safe-area-inset-left) + 16px);right:calc(env(safe-area-inset-right) + 16px);max-width:488px;margin:0 auto;
+    bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateY(30px);display:flex;align-items:center;justify-content:space-between;gap:12px;
+    background:var(--text);color:var(--bg);padding:8px 8px 8px 16px;min-height:52px;box-shadow:0 6px 20px rgba(0,0,0,.3);border-radius:14px;font-size:0.9375rem;font-weight:600;opacity:0;transition:opacity .2s,transform .2s;z-index:20;pointer-events:none}
+  .toast.show{opacity:1;transform:translateY(0);pointer-events:auto}
+  .toast.top{bottom:auto;top:calc(env(safe-area-inset-top) + 12px);transform:translateY(-30px)}
+  .toast.top.show{transform:translateY(0)}
+  .toast button{flex:none;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--bg);color:var(--text);font-weight:700;font-size:0.9375rem;cursor:pointer}
+  @media (prefers-reduced-motion: reduce){
+    .dot.on{animation:none}
+    .bar>div,.toast,.punch-btn{transition:none}
+  }
 </style>
 </head>
 <body>
@@ -148,19 +176,26 @@
     <div class="clock" id="clock">--:--</div>
   </header>
 
-  <div class="card">
-    <div class="status"><span class="dot" id="dot"></span><span id="statusTxt">Caricamento…</span></div>
+  <main>
+  <section class="card" aria-label="Timbratura">
+    <div class="status"><span class="dot" id="dot" aria-hidden="true"></span><span id="statusTxt">Caricamento…</span></div>
+    <div class="saveerr" id="saveErr" hidden role="alert">
+      <b>Timbratura NON salvata.</b> Il telefono non permette di salvare (navigazione privata o memoria piena). Niente è stato cambiato.
+      <div class="btns" style="margin-top:10px"><button class="btn s" id="saveRetry">Riprova a salvare</button></div>
+    </div>
     <div class="still" id="still" hidden>
       <div><b>Sei ancora al lavoro?</b><div class="sub" id="stillTxt"></div></div>
       <div class="btns" style="margin-top:10px"><button class="btn s" id="stillYes">Sì, continuo</button><button class="btn p" id="stillNo"></button></div>
     </div>
     <button class="punch-btn" id="punchBtn" disabled>Timbra entrata</button>
-  </div>
+    <div class="confirm" id="confirm" hidden></div>
+    <div class="chip" id="carAsk" hidden></div>
+  </section>
 
-  <div class="card">
-    <div class="label">Oggi</div>
+  <section class="card" aria-labelledby="hOggi">
+    <h2 class="label" id="hOggi" style="margin:0;display:block;font-weight:400">Oggi</h2>
     <div class="big" id="todayTot">0h 00m</div>
-    <div class="bar"><div id="todayBar" style="width:0%"></div></div>
+    <div class="bar" id="todayBarWrap" role="progressbar" aria-label="Ore di oggi rispetto alle ore previste" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="todayBar" style="width:0%"></div></div>
     <div class="sub" id="todayMsg"></div>
     <div id="todayList" style="margin-top:10px"></div>
   </div>
@@ -168,37 +203,44 @@
   <div class="stats">
     <div class="stat"><div class="label">Settimana</div><div class="v" id="wTot">0h 00m</div></div>
     <div class="stat"><div class="label">Mese</div><div class="v" id="mTot">0h 00m</div></div>
-    <div class="stat"><div class="label">Saldo mese</div><div class="v" id="mBal">0h 00m</div></div>
+    <div class="stat"><div class="label">Saldo</div><div class="v" id="mBal">0h 00m</div></div>
+  </div>
+  <div class="statswarn" id="statsWarn" hidden></div>
+  <div class="card" id="setupCard" hidden style="border-color:var(--accent)">
+    <b>Che orario fai?</b>
+    <div class="sub" style="margin-top:4px" id="setupTxt"></div>
+    <div class="btns" style="flex-wrap:wrap"><button class="btn s" id="setupFive">Lun–ven</button><button class="btn s" id="setupSix">Anche il sabato</button><button class="btn s" id="setupCustom">Personalizza</button></div>
   </div>
 
   <div class="card" id="payCard" hidden>
     <div class="pay"><div><div class="label">Stima lorda del mese</div><div class="sub" id="payDet"></div></div><div class="v" id="payTot"></div></div>
   </div>
 
-  <div class="card" id="bkCard" hidden style="border-color:var(--warn)">
-    <div><b>💾 <span id="bkTitle"></span></b><div class="sub" id="bkTxt"></div></div>
-    <div class="btns" style="margin-top:12px"><button class="btn s" id="bkLater">Più tardi</button><button class="btn p" id="bkNow">Fai backup ora</button></div>
+  <div class="bkbar" id="bkCard" hidden>
+    <span>💾 <span id="bkTitle"></span></span>
+    <span class="acts"><button class="link" id="bkLater">Più tardi</button><button class="link" id="bkNow">Fai backup</button></span>
   </div>
 
   <div class="note" id="note" hidden></div>
 
-  <h2>Storico <button class="link" id="addBtn">+ Aggiungi</button></h2>
-  <div class="month-tabs" id="months"></div>
-  <div class="mtot" id="histTot"></div>
+  <h2><span id="hStorico">Storico</span> <button class="link" id="addBtn">+ Aggiungi</button></h2>
+  <div class="month-tabs" id="months" role="group" aria-labelledby="hStorico"></div>
+  <div class="mrow"><div class="mtot" id="histTot"></div></div>
   <div id="chart"></div>
   <div id="history"></div>
 
   <div class="tools">
-    <button class="tool" id="exportBtn">Esporta mese</button>
+    <button class="tool" id="exportBtn">Esporta il mese</button>
     <button class="tool" id="settingsBtn">Impostazioni</button>
     <button class="tool" id="backupBtn">Backup / ripristino</button>
     <button class="tool" id="infoBtn">Info e istruzioni</button>
   </div>
+  </main>
 </div>
 
-<div style="text-align:center;color:var(--muted);font-size:12px;margin-top:22px">Versione <span id="ver"></span> · <button class="link" id="verChk" style="font-size:12px;font-weight:600;padding:0">Controlla aggiornamenti</button></div>
-<div class="veil" id="veil"><div class="sheet" id="sheet"></div></div>
-<div class="toast" id="toast"></div>
+<footer id="foot" style="text-align:center;color:var(--muted);font-size:0.8125rem;margin-top:14px">Versione <span id="ver"></span> · <button class="link" id="verChk" style="font-size:0.8125rem">Controlla aggiornamenti</button></footer>
+<div class="veil" id="veil"><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastAct" hidden></button></div>
 
 <script>
 (() => {
@@ -214,22 +256,35 @@
     return `${neg ? "−" : ""}${Math.floor(m/60)}h ${pad(m%60)}m`;
   };
   const num1 = v => String(v).replace(".", ",");
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   const signed = ms => (ms >= 0 ? "+" : "") + dur(ms);
   const fmtDay = k => keyToDate(k).toLocaleDateString("it-IT", { weekday:"long", day:"numeric", month:"long" });
   const fmtMonth = k => keyToDate(k + "-01").toLocaleDateString("it-IT", { month:"long", year:"numeric" });
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
-  const toast = msg => { const t = $("toast"); t.textContent = msg; t.classList.toggle("top", !!document.querySelector(".veil.show")); setTimeout(() => t.classList.toggle("top", !!document.querySelector(".veil.show")), 400); t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 1800); };
+  // messaggio breve; con action = { label, fn } mostra un pulsante (es. "Annulla")
+  const toast = (msg, action, ms) => {
+    const t = $("toast"), b = $("toastAct");
+    $("toastMsg").textContent = msg;
+    b.hidden = !action; b.onclick = null;
+    if (action) { b.textContent = action.label; b.onclick = () => { t.classList.remove("show"); action.fn(); }; }
+    t.classList.toggle("top", !!document.querySelector(".veil.show"));
+    t.classList.add("show"); clearTimeout(t._h);
+    t._h = setTimeout(() => t.classList.remove("show"), ms || (action ? 8000 : 3500));
+  };
 
   // ---------- state ----------
   let days = {};             // "YYYY-MM-DD" -> { p: [{i: ms, o: ms|null}] }
-  const DEFAULTS = { target: 8, week: null, round: 0, name: "Timbrature", color: "#5b8cff", theme: "dark", pay: 0, ot: 25, otN: 0, otF: 0, askCar: true, kmRate: 0, lastKm: 0 };
+  const DEFAULTS = { target: 8, week: null, round: 0, name: "Timbrature", color: "#5b8cff", theme: "auto", textSize: 0, pay: 0, ot: 25, otN: 0, otF: 0, askCar: true, kmRate: 0, lastKm: 0 };
   const WD = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
   const ABS = { ferie: "Ferie", malattia: "Malattia", permesso: "Permesso", festivo: "Festivo" };
   const ABS_ICON = { ferie: "🏖️", malattia: "🤒", permesso: "📄", festivo: "🎉" };
   const COLORS = ["#5b8cff", "#2fbf71", "#9b6bff", "#ff8a3d", "#ff5c8a", "#22b8cf"];
   let settings = Object.assign({}, DEFAULTS);
   let selMonth = dayKey(new Date()).slice(0, 7);
-  let openDays = new Set([dayKey(new Date())]);
+  let openDays = new Set();
+  const showAllMonths = new Set();       // mesi dello storico aperti per intero
+  const MAX_SHIFT = 16 * 3600000;        // turno massimo plausibile
+  const FORGOT = 14 * 3600000;           // oltre: probabile uscita dimenticata
   let ready = false;
 
   // ---------- storage (solo sul telefono) ----------
@@ -247,8 +302,8 @@
     },
     save() {
       for (const k of Object.keys(days)) if (!hasData(k)) delete days[k];
-      try { localStorage.setItem(LS_KEY, JSON.stringify({ days, settings, saved: Date.now() })); }
-      catch (e) { storageOk = false; showNote("Impossibile salvare i dati: disattiva la navigazione privata."); }
+      try { localStorage.setItem(LS_KEY, JSON.stringify({ days, settings, saved: Date.now() })); storageOk = true; return true; }
+      catch (e) { storageOk = false; return false; }
     },
     async writeDay() { this.save(); },
     async writeSettings() { this.save(); }
@@ -257,12 +312,22 @@
   function initStore() {
     store.load();
     try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
-    if (!storageOk) showNote("Impossibile salvare i dati: disattiva la navigazione privata.");
+    if (!storageOk) showNote("Impossibile leggere i dati salvati: disattiva la navigazione privata.");
     const standalone = window.navigator.standalone || matchMedia("(display-mode: standalone)").matches;
     if (!standalone) showNote("Consiglio: tocca Condividi → \"Aggiungi alla schermata Home\" e usa l'app da lì.");
     ready = true;
     render();
   }
+
+  // salva in modo sicuro: se il telefono rifiuta, rimette tutto com'era e lo dice chiaramente
+  const snapshot = () => JSON.stringify({ days, settings });
+  const restore = snap => { const j = JSON.parse(snap); days = j.days; settings = j.settings; };
+  function commit(snap) {
+    if (store.save()) { $("saveErr").hidden = true; return true; }
+    restore(snap); $("saveErr").hidden = false; render();
+    return false;
+  }
+  const SAVE_FAIL = "Non salvato: il telefono non permette di salvare (navigazione privata o memoria piena).";
 
   function showNote(t) { const n = $("note"); n.textContent = t; n.hidden = false; }
   function hideNote() { $("note").hidden = true; }
@@ -273,6 +338,7 @@
   // arrotondamento: entrata al blocco successivo, uscita al precedente (come molti badge aziendali)
   function eff(p, now) {
     let i = toMin(p.i), o = toMin(p.o ?? now);
+    if (p.o == null && now - p.i > FORGOT) o = i;   // uscita dimenticata: non si conta finché non viene corretta
     const r = (Number(settings.round) || 0) * 60000;
     if (r) { i = Math.ceil(i / r) * r; if (p.o != null) o = Math.floor(o / r) * r; if (o < i) o = i; }
     return { i, o };
@@ -313,7 +379,7 @@
   const isFestive = k => keyToDate(k).getDay() === 0 || !!holidayName(k) || days[k]?.t === "festivo";
   function weekHours() {
     const w = settings.week, t = Number(settings.target) || 0;
-    return Array.isArray(w) && w.length === 7 ? w.map(x => Number(x) || 0) : [t, t, t, t, t, t, t];
+    return Array.isArray(w) && w.length === 7 ? w.map(x => Number(x) || 0) : [t, t, t, t, t, 0, 0];
   }
   const dayTargetH = k => holidayName(k) ? 0 : weekHours()[(keyToDate(k).getDay() + 6) % 7];
   const targetFor = k => dayTargetH(k) * 3600000;
@@ -340,32 +406,36 @@
   }
 
   // ---------- actions ----------
-  const MAX_SHIFT = 16 * 3600000;     // turno massimo plausibile
-  const FORGOT = 14 * 3600000;        // oltre: probabile uscita dimenticata
   let lastTap = 0;
-  async function punch() {
+  let lastPunch = null;   // { at, text } per la conferma fissa
+  function punch() {
     const now = Date.now();
-    if (now - lastTap < 5000) { toast("Hai appena timbrato"); return; }
+    if (now - lastTap < 5000 && lastPunch) { toast(`${lastPunch.text}: già registrata`); return; }
     const open = findOpen();
     if (open && now - days[open.k].p[open.idx].i > FORGOT) { openPunchSheet(open.k, open.idx, true); return; }
-    lastTap = now;
-    let k;
+    const snap = snapshot();
+    let k, text;
     if (open) {
       k = open.k;
       days[k].p[open.idx].o = now;
-      toast(`Uscita timbrata alle ${hm(now)}`);
-      askCarAfterExit(k);
+      text = `Uscita registrata alle ${hm(now)}`;
     } else {
       k = dayKey(new Date(now));
       days[k] = days[k] || { p: [] };
       days[k].p.push({ i: now, o: null });
       sortPunches(days[k].p);
-      toast(`${days[k].p.length > 1 ? "Rientro" : "Entrata"} timbrato alle ${hm(now)}`);
-      openDays.add(k);
+      text = `${days[k].p.length > 1 ? "Rientro registrato" : "Entrata registrata"} alle ${hm(now)}`;
     }
+    if (!commit(snap)) return;            // niente conferma se non è salvato
+    lastTap = now;
+    lastPunch = { at: now, text };
     if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {}
     render();
-    try { await store.writeDay(k); } catch (e) { toast("Errore nel salvataggio, riprova"); }
+    toast(text, { label: "Annulla", fn: () => {
+      const s2 = snapshot(); restore(snap);
+      if (!commit(s2)) return;
+      lastTap = 0; lastPunch = null; render(); toast("Timbratura annullata");
+    } });
   }
 
   // ---------- "Sei ancora al lavoro?" ----------
@@ -392,8 +462,71 @@
     box.hidden = false;
     $("stillTxt").textContent = `Di solito esci verso le ${hm(at)}. Se hai dimenticato di timbrare, registra l'uscita a quell'ora.`;
     $("stillNo").textContent = `Sono uscito alle ${hm(at)}`;
-    $("stillNo").onclick = () => { p.o = at.getTime(); store.save(); render(); toast(`Uscita registrata alle ${hm(at)}`); askCarAfterExit(open.k); };
+    $("stillNo").onclick = () => { const snap = snapshot(); p.o = at.getTime(); if (!commit(snap)) return; lastPunch = { at: Date.now(), text: `Uscita registrata alle ${hm(at)}` }; render();
+      toast(lastPunch.text, { label: "Annulla", fn: () => { const s2 = snapshot(); restore(snap); if (commit(s2)) { lastPunch = null; render(); toast("Annullato"); } } }); };
     $("stillYes").onclick = () => { stillDismissed = p.i; try { localStorage.setItem("timbrature.still", String(p.i)); } catch (e) {} render(); };
+  }
+
+  // pausa pranzo abituale (mediana degli ultimi giorni con due turni): serve per prevedere l'uscita
+  function usualPause() {
+    const today = dayKey(new Date()), starts = [], lens = [];
+    for (const k of Object.keys(days).sort().reverse()) {
+      if (k >= today) continue;
+      const ps = days[k].p; if (ps.length < 2 || ps[0].o == null) continue;
+      const len = ps[1].i - ps[0].o; if (len <= 0 || len > 3 * 3600000) continue;
+      const d = new Date(ps[0].o); starts.push(d.getHours() * 60 + d.getMinutes()); lens.push(len);
+      if (lens.length >= 15) break;
+    }
+    if (lens.length < 3) return null;
+    const med = a => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
+    return { start: med(starts), len: toMin(med(lens)) };
+  }
+  // uscita prevista: ore mancanti + (se la pausa di oggi non c'è ancora stata) la pausa abituale
+  function predictedExit(now, worked, tgt, ps) {
+    if (!tgt || worked >= tgt) return null;
+    let at = now + (tgt - worked), withPause = false, pause = 0;
+    const up = usualPause();
+    if (up && ps.length === 1) {
+      const d = new Date(now), mins = d.getHours() * 60 + d.getMinutes();
+      if (mins < up.start + 60) { at += up.len; withPause = true; pause = up.len; }
+    }
+    return { at, withPause, pause };
+  }
+
+  // domanda "auto propria" in linea (dopo la prima uscita del giorno): non blocca e non si chiude per sbaglio
+  function renderCarAsk(today) {
+    const box = $("carAsk"), d = days[today];
+    const exited = d && d.p.some(p => p.o != null);
+    if (!exited || settings.askCar === false) { box.hidden = true; return; }
+    box.hidden = false;
+    if (d.car === true) {
+      box.innerHTML = `<span>🚗 Oggi con la tua auto${d.km ? ` · ${num1(d.km)} km` : ""}</span><span class="cbtns"><button id="carEdit">Modifica</button></span>`;
+      $("carEdit").onclick = () => openCarSheet(today);
+    } else if (d.car === false) {
+      box.hidden = true;
+    } else {
+      box.innerHTML = `<span>🚗 Oggi sei venuto con la tua auto?</span><span class="cbtns"><button id="carNo">No</button><button class="p" id="carYes">Sì</button></span>`;
+      $("carNo").onclick = () => { const snap = snapshot(); days[today].car = false; if (commit(snap)) { render(); toast("Segnato: senza auto propria"); } };
+      $("carYes").onclick = () => {
+        const snap = snapshot(); days[today].car = true;
+        if (Number(settings.lastKm) > 0) days[today].km = Number(settings.lastKm);
+        if (commit(snap)) { render(); toast(days[today].km ? `🚗 Auto propria · ${num1(days[today].km)} km` : "🚗 Auto propria segnata", { label: "Km", fn: () => openCarSheet(today) }, 6000); }
+      };
+    }
+  }
+
+  // prima configurazione dell'orario (finché non è stato scelto)
+  function renderSetup() {
+    const c = $("setupCard");
+    if (Array.isArray(settings.week) && settings.week.length === 7) { c.hidden = true; return; }
+    c.hidden = false;
+    const t = num1(Number(settings.target) || 8);
+    $("setupTxt").textContent = `Per contare bene gli straordinari: ora l'app conta ${t} ore dal lunedì al venerdì e considera sabato e domenica giorni di riposo.`;
+    const set = w => { const snap = snapshot(); settings.week = w; if (commit(snap)) { render(); toast("Orario salvato"); } };
+    const h = Number(settings.target) || 8;
+    $("setupFive").onclick = () => set([h, h, h, h, h, 0, 0]);
+    $("setupSix").onclick = () => set([h, h, h, h, h, h, 0]);
+    $("setupCustom").onclick = () => openSettings();
   }
 
   // ---------- aspetto ----------
@@ -403,10 +536,15 @@
     document.body.classList.toggle("light", light);
     const acc = COLORS.includes(settings.color) ? settings.color : DEFAULTS.color;
     const shade = (h, k) => "#" + [1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
+    const lum = h => { const c = [1, 3, 5].map(i => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const darkUntil = (h, bg) => { let k = 1; while (k > 0.3 && ratio(shade(h, k), bg) < 4.5) k -= 0.02; return shade(h, k); };
     const rs = document.documentElement.style;
     rs.setProperty("--accent", acc);
-    rs.setProperty("--accent-bg", shade(acc, 0.8));              // sfondo con testo bianco leggibile
-    rs.setProperty("--accent-text", light ? shade(acc, 0.72) : acc); // testo colorato leggibile
+    rs.setProperty("--accent-bg", darkUntil(acc, "#ffffff"));                 // sfondo con testo bianco leggibile (≥4,5:1)
+    rs.setProperty("--accent-text", light ? darkUntil(acc, "#eceef3") : acc); // tema chiaro: leggibile anche sugli sfondi grigi // testo colorato leggibile
+    document.documentElement.classList.toggle("ts1", +settings.textSize === 1);
+    document.documentElement.classList.toggle("ts2", +settings.textSize === 2);
     const name = (settings.name || "").trim() || DEFAULTS.name;
     $("appName").textContent = name; document.title = name;
     const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = light ? "#f3f4f7" : "#0f1115";
@@ -443,6 +581,9 @@
     // status + button
     const btn = $("punchBtn");
     btn.disabled = !ready;
+    const tp = days[today]?.p || [];
+    const workedToday = dayMs(today, now), tgtToday = Math.max(0, targetFor(today) - absMs(today));
+    const pauseToday = tp.reduce((s2, p, i) => i && tp[i - 1].o != null && p.i > tp[i - 1].o ? s2 + (p.i - tp[i - 1].o) : s2, 0);
     if (open) {
       const p = days[open.k].p[open.idx];
       $("dot").classList.add("on");
@@ -452,24 +593,34 @@
         btn.className = "punch-btn out";
         btn.innerHTML = `Inserisci l'ora di uscita<small>Poi potrai timbrare l'entrata di oggi</small>`;
       } else {
-      $("statusTxt").innerHTML = `In servizio dalle <b style="color:var(--text)">${hm(p.i)}</b>${open.k !== today ? " (" + esc(fmtDay(open.k)) + ")" : ""} · ${dur(now - p.i)}`;
-      btn.className = "punch-btn out";
-      btn.innerHTML = `Timbra uscita<small>Turno in corso da ${dur(now - p.i)}</small>`;
+        const first = open.k === today && tp.length ? tp[0].i : p.i;
+        $("statusTxt").innerHTML = `In servizio dalle <b>${hm(first)}</b>${open.k !== today ? " (" + esc(fmtDay(open.k)) + ")" : ""}${pauseToday && open.k === today ? ` · pausa ${dur(pauseToday)}` : ""}`;
+        btn.className = "punch-btn out";
+        const exitAt = open.k === today ? predictedExit(now, workedToday, tgtToday, tp) : null;
+        btn.innerHTML = `Timbra uscita<small>${exitAt ? `Uscita prevista alle ${hm(exitAt.at)}${exitAt.withPause ? " (con la pausa)" : ""}` : `Turno in corso da ${dur(now - p.i)}`}</small>`;
       }
     } else {
       $("dot").classList.remove("on");
-      const tp = days[today]?.p || [];
       const last = tp.length ? tp[tp.length - 1] : null;
       btn.className = "punch-btn";
-      if (ready && last && last.o != null && last.o <= now && now - last.o < 3 * 3600000) {
-        $("statusTxt").innerHTML = `In pausa dalle <b style="color:var(--text)">${hm(last.o)}</b> · ${dur(now - last.o)}`;
+      const dayDone = workedToday > 0 && workedToday >= tgtToday;   // ore previste già fatte (o giorno di riposo)
+      if (ready && last && last.o != null && last.o <= now && now - last.o < 3 * 3600000 && !dayDone) {
+        $("statusTxt").innerHTML = `In pausa dalle <b>${hm(last.o)}</b> · ${dur(now - last.o)}`;
         btn.innerHTML = `Timbra rientro<small>Riprendi il lavoro dopo la pausa</small>`;
+      } else if (ready && last && last.o != null && dayDone) {
+        $("statusTxt").innerHTML = `Giornata finita · uscito alle <b>${hm(last.o)}</b>`;
+        btn.innerHTML = `Timbra entrata<small>Solo se riprendi a lavorare</small>`;
       } else {
         $("statusTxt").innerHTML = !ready ? "Caricamento…" : (last && last.o != null
-          ? `Fuori servizio · uscito alle <b style="color:var(--text)">${hm(last.o)}</b>` : "Fuori servizio");
+          ? `Fuori servizio · uscito alle <b>${hm(last.o)}</b>` : "Fuori servizio");
         btn.innerHTML = `Timbra entrata<small>Inizia il turno ora</small>`;
       }
     }
+    // conferma fissa dell'ultima timbratura (60 secondi)
+    const cf = $("confirm");
+    if (lastPunch && now - lastPunch.at < 60000) { cf.hidden = false; cf.textContent = "✓ " + lastPunch.text; } else cf.hidden = true;
+    renderCarAsk(today);
+    renderSetup();
 
     renderStill(open, now);
 
@@ -478,7 +629,12 @@
     $("todayTot").textContent = dur(tMs);
     const pct = tgt ? Math.min(100, tMs / tgt * 100) : 0;
     const bar = $("todayBar"); bar.style.width = pct + "%"; bar.classList.toggle("done", tgt && tMs >= tgt);
-    if (open && open.k !== today) {
+    $("todayBarWrap").setAttribute("aria-valuenow", String(Math.round(pct)));
+    const forgotOpen = open && now - days[open.k].p[open.idx].i > FORGOT;
+    if (forgotOpen) {
+      $("todayMsg").innerHTML = `Il turno di ${esc(fmtDay(open.k))} non ha l'uscita: <b>non viene conteggiato</b> finché non inserisci l'ora.`;
+    }
+    else if (open && open.k !== today) {
       const p = days[open.k].p[open.idx];
       $("todayMsg").innerHTML = `Turno iniziato ${esc(fmtDay(open.k))}: <b>${dur(punchMs(p, now))}</b> (contato su quel giorno)`;
     }
@@ -487,7 +643,8 @@
     else if (tMs >= tgt) $("todayMsg").innerHTML = `Obiettivo di ${tgH}h raggiunto · <b>${signed(tMs - tgt)}</b> di straordinario`;
     else {
       let msg = `Mancano <b>${dur(tgt - tMs)}</b> alle ${tgH}h`;
-      if (open) { const end = now + (tgt - tMs); msg += ` · uscita prevista alle <b>${hm(end)}</b>`; }
+      const ex = open && open.k === today ? predictedExit(now, tMs, tgt, days[today].p) : null;
+      if (ex) msg += ` · uscita prevista alle <b>${hm(ex.at)}</b>${ex.withPause ? ` (compresa la pausa di ${dur(ex.pause)})` : ""}`;
       $("todayMsg").innerHTML = msg;
     }
     $("todayList").innerHTML = punchRows(today, now) || "";
@@ -503,10 +660,16 @@
     const mMs = mDays.reduce((s, k) => s + dayMs(k, now), 0);
     $("mTot").textContent = dur(mMs);
     // giorni passati: ore lavorate + assenze - obiettivo; oggi: solo l'eventuale straordinario; giorni futuri esclusi
-    const bal = mDays.reduce((s, k) => { const v = dayMs(k, now) + absMs(k) - targetFor(k);
+    const unknown = k => days[k].p.some(p => p.o == null && now - p.i > FORGOT);   // giorno con uscita dimenticata: escluso finché non è corretto
+    const bal = mDays.reduce((s, k) => { if (unknown(k)) return s; const v = dayMs(k, now) + absMs(k) - targetFor(k);
       return k < today ? s + v : k === today ? s + Math.max(0, v) : s; }, 0);
     const balEl = $("mBal"); balEl.textContent = signed(bal);
     balEl.style.color = bal >= 0 ? "var(--green)" : "var(--warn)";
+    const sw = $("statsWarn");
+    sw.hidden = !forgotOpen;
+    if (forgotOpen) sw.textContent = `⚠️ Totali da verificare: manca l'uscita di ${fmtDay(open.k)}.`;
+    const mName = keyToDate(selMonth + "-01").toLocaleDateString("it-IT", selMonth.slice(0, 4) === today.slice(0, 4) ? { month: "long" } : { month: "long", year: "numeric" });
+    $("exportBtn").textContent = `Esporta ${mName}`;
 
     const pc = $("payCard");
     if (Number(settings.pay) > 0) {
@@ -534,7 +697,7 @@
       <div class="row">
         <div><div class="t">${hm(p.i)} → ${p.o != null ? hm(p.o) : '<span class="live">in corso</span>'}</div>
              <div class="d">${dur(punchMs(p, now))}</div></div>
-        <button class="edit" data-k="${k}" data-i="${idx}">Modifica</button>
+        <button class="edit" data-k="${k}" data-i="${idx}" aria-label="Modifica turno ${hm(p.i)} ${esc(fmtDay(k))}">Modifica</button>
       </div>`;
     }).join("");
   }
@@ -547,27 +710,31 @@
 
     const list = keys.filter(k => k.startsWith(selMonth));
     const sm = monthStats(selMonth, now);
-    let tot = list.length ? `Totale ${fmtMonth(selMonth)}: ${dur(sm.worked)} lavorate in ${list.filter(k => days[k].p.length).length} giorni` : "";
+    let tot = list.length ? `Totale ${fmtMonth(selMonth)}: ${dur(sm.worked)} lavorate in ${plural(list.filter(k => days[k].p.length).length, "giorno", "giorni")}` : "";
     const absTxt = Object.entries(sm.abs).map(([t, ms]) => `${ABS[t].toLowerCase()} ${dur(ms)}`).join(", ");
     if (absTxt) tot += ` · ${absTxt}`;
-    if (sm.carDays) tot += ` · 🚗 auto propria ${sm.carDays} ${sm.carDays === 1 ? "giorno" : "giorni"}${sm.km ? `, ${num1(Math.round(sm.km * 10) / 10)} km` : ""}${sm.km && Number(settings.kmRate) ? ` (rimborso ${eur.format(sm.km * settings.kmRate)})` : ""}`;
+    if (sm.carDays) tot += ` · 🚗 auto propria ${plural(sm.carDays, "giorno", "giorni")}${sm.km ? `, ${num1(Math.round(sm.km * 10) / 10)} km` : ""}${sm.km && Number(settings.kmRate) ? ` (rimborso ${eur.format(sm.km * settings.kmRate)})` : ""}`;
     if (list.length && Number(settings.pay) > 0) tot += ` · stima ${eur.format(sm.total)}`;
     $("histTot").textContent = tot;
     $("chart").innerHTML = list.length ? chartHTML(selMonth, now) : "";
-    if (!list.length) { $("history").innerHTML = `<div class="empty">Nessuna timbratura in questo mese.</div>`; return; }
-    $("history").innerHTML = list.map(k => {
+    if (!list.length) { $("history").innerHTML = `<div class="empty">Nessuna timbratura in questo mese. Quando timbri, i giorni compaiono qui.</div>`; return; }
+    const LIMIT = 5, all = showAllMonths.has(selMonth) || list.length <= LIMIT + 1;
+    const shown = all ? list : list.slice(0, LIMIT);
+    const openK = findOpen()?.k;
+    $("history").innerHTML = shown.map(k => {
       const ms = dayMs(k, now), a = absMs(k), tg = targetFor(k), d = days[k];
-      const cls = !tg ? (ms ? "over" : "") : ms + a >= tg ? "over" : "under";
+      // verde solo con straordinario vero; giorno in corso neutro; ferie "in pari" neutre
+      const cls = k === openK ? "" : ms > 0 && ms + a > tg ? "over" : tg && ms + a < tg ? "under" : "";
       const tags = [holidayName(k) ? `🇮🇹 ${esc(holidayName(k))}` : "", d.t ? `${ABS_ICON[d.t]} ${ABS[d.t]} ${num1(d.h)}h` : "", d.car === true ? "🚗 Auto propria" : "", d.n ? "📝" : ""].filter(Boolean).join(" · ");
       const carRow = d.car === true ? `<div class="row note"><div class="d">🚗 Andato con la propria auto${d.km ? ` · ${num1(d.km)} km` : ""}</div><button class="edit" data-car="${k}">Modifica</button></div>` : "";
       const absRow = d.t ? `<div class="row"><div><div class="t">${ABS_ICON[d.t]} ${ABS[d.t]}</div><div class="d">${num1(d.h)}h pagate</div></div><button class="edit" data-abs="${k}">Modifica</button></div>` : "";
       const noteRow = d.n ? `<div class="row note"><div class="d" style="white-space:pre-wrap">📝 ${esc(d.n)}</div></div>` : "";
       return `<div class="day ${openDays.has(k) ? "open" : ""}" data-day="${k}">
-        <div class="day-h" data-toggle="${k}"><span class="n">${esc(fmtDay(k))}${tags ? `<small class="tags">${tags}</small>` : ""}</span><span class="tot ${cls}">${dur(ms + a)}</span></div>
-        <div class="day-b">${absRow}${punchRows(k, now)}${carRow}${noteRow}
+        <button class="day-h" data-toggle="${k}" aria-expanded="${openDays.has(k)}" aria-controls="db-${k}"><span class="n">${esc(fmtDay(k))}${tags ? `<small class="tags">${tags}</small>` : ""}</span><span class="tot ${cls}">${dur(ms + a)}</span></button>
+        <div class="day-b" id="db-${k}">${absRow}${punchRows(k, now)}${carRow}${noteRow}
           <div class="day-actions"><button class="link" data-note="${k}">📝 ${d.n ? "Modifica nota" : "Aggiungi nota"}</button>${d.car === true ? "" : ` &nbsp; <button class="link" data-car="${k}">🚗 Auto propria</button>`}</div></div>
       </div>`;
-    }).join("");
+    }).join("") + (all ? "" : `<button class="showall" data-showall="${selMonth}">Mostra tutto il mese (${plural(list.length, "giorno", "giorni")})</button>`);
   }
 
   // grafico del mese: una barra per giorno (ore lavorate + assenze), linea dell'obiettivo
@@ -577,18 +744,58 @@
     for (let d = 1; d <= n; d++) { const k = `${month}-${pad(d)}`; vals.push({ k, w: days[k] ? dayMs(k, now) : 0, a: absMs(k), tg: targetFor(k) }); }
     const max = Math.max(3600000 * 4, ...vals.map(v => Math.max(v.w + v.a, v.tg)));
     const today = dayKey(new Date());
-    return `<div class="chart">${vals.map((v, i) => {
+    const tgH = num1(Math.max(...weekHours()));
+    return `<div class="chart" role="group" aria-label="Ore di ogni giorno di ${esc(fmtMonth(month))}">${vals.map((v, i) => {
       const hw = v.w / max * 100, ha = v.a / max * 100, over = v.w > 0 && v.w + v.a > v.tg;
-      return `<div class="cb${v.k === today ? " today" : ""}" title="${esc(fmtDay(v.k))}: ${dur(v.w + v.a)}">
+      const has = !!(days[v.k] && hasData(v.k));
+      return `<button class="cb${v.k === today ? " today" : ""}" ${has ? `data-goto="${v.k}"` : "disabled"} aria-label="${esc(fmtDay(v.k))}: ${dur(v.w + v.a)}">
         <div class="cs"><div class="ca" style="height:${ha}%"></div><div class="cw${over ? " over" : ""}" style="height:${hw}%"></div>${v.tg ? `<div class="ct" style="bottom:${v.tg / max * 100}%"></div>` : ""}</div>
-        <div class="cl">${(i + 1) % 5 === 0 || i === 0 ? i + 1 : ""}</div></div>`;
-    }).join("")}</div>`;
+        <div class="cl">${(i + 1) % 5 === 0 || i === 0 ? i + 1 : ""}</div></button>`;
+    }).join("")}</div><div class="chartnote">Linea sottile = ore previste (${tgH}h) · verde = straordinario · tocca un giorno per aprirlo</div>`;
   }
 
   // ---------- sheets (edit / add / settings) ----------
   const veil = $("veil"), sheet = $("sheet");
-  const closeSheet = () => veil.classList.remove("show");
+  let opener = null, uid = 0;
+  // apre la finestra: titolo per VoiceOver, etichette collegate ai campi, focus dentro, resto della pagina inattivo
+  function showSheet() {
+    if (!veil.classList.contains("show")) opener = document.activeElement;
+    const h = sheet.querySelector("h3"); if (h) { h.id = "sheetTitle"; sheet.setAttribute("aria-labelledby", "sheetTitle"); }
+    sheet.querySelectorAll(".field, .week > div").forEach(f => {
+      const l = f.querySelector(":scope > label"); if (!l) return;
+      const i = f.querySelector(":scope > input, :scope > textarea");
+      if (i) { if (!i.id) i.id = "fld" + (++uid); l.htmlFor = i.id; return; }
+      const g = f.querySelector(":scope > .seg, :scope > .swatches");
+      if (g) { if (!l.id) l.id = "lbl" + (++uid); g.setAttribute("role", "group"); g.setAttribute("aria-labelledby", l.id); }
+    });
+    syncPressed();
+    veil.classList.add("show");
+    ["wrap", "foot"].forEach(c => { const el = c === "wrap" ? document.querySelector(".wrap") : $("foot"); if (el) el.inert = true; });
+    sheet.scrollTop = 0;
+    setTimeout(() => { try { sheet.focus({ preventScroll: true }); } catch (e) {} }, 30);
+  }
+  function closeSheet() {
+    if (!veil.classList.contains("show")) return;
+    veil.classList.remove("show");
+    document.querySelector(".wrap").inert = false; $("foot").inert = false;
+    if (opener && document.contains(opener)) { try { opener.focus({ preventScroll: true }); } catch (e) {} }
+    opener = null;
+  }
+  // pulsanti a scelta (segmenti, colori): lo stato selezionato vale anche per VoiceOver
+  function syncPressed() { sheet.querySelectorAll(".seg button, .sw").forEach(b => b.setAttribute("aria-pressed", b.classList.contains("sel") ? "true" : "false")); }
+  new MutationObserver(syncPressed).observe(sheet, { subtree: true, attributes: true, attributeFilter: ["class"] });
   veil.addEventListener("click", e => { if (e.target === veil) closeSheet(); });
+  document.addEventListener("keydown", e => {
+    if (!veil.classList.contains("show")) return;
+    if (e.key === "Escape") { e.preventDefault(); closeSheet(); return; }
+    if (e.key === "Tab") {   // il focus resta dentro la finestra
+      const f = [...sheet.querySelectorAll("button:not([disabled]), input:not([disabled]):not([hidden]), textarea, label.btn, [tabindex='0']")].filter(x => x.offsetParent !== null);
+      if (!f.length) return;
+      const a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === a || document.activeElement === sheet)) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    }
+  });
   const tsFrom = (dateStr, timeStr) => { const [y,m,d] = dateStr.split("-").map(Number); const [h,mi] = timeStr.split(":").map(Number); return new Date(y, m-1, d, h, mi).getTime(); };
 
   function openPunchSheet(k, idx, forgot) {
@@ -613,16 +820,18 @@
         <button class="btn s" id="fCancel">Annulla</button>
         <button class="btn p" id="fSave">Salva</button>
       </div>`;
-    veil.classList.add("show");
+    showSheet();
     $("fCancel").onclick = closeSheet;
     if (!editing) $("toAbs").onclick = () => openAbsenceSheet(null);
     if (editing) {
       let armed = false;
       $("fDel").onclick = async () => {
         if (!armed) { armed = true; $("fDel").textContent = "Conferma"; return; }
+        const snap = snapshot();
         days[k].p.splice(idx, 1);
-        closeSheet(); render(); toast("Timbratura eliminata");
-        try { await store.writeDay(k); } catch (e) { toast("Errore nel salvataggio"); }
+        if (!commit(snap)) { $("fErr").textContent = SAVE_FAIL; return; }
+        closeSheet(); render();
+        toast("Timbratura eliminata", { label: "Annulla", fn: () => { const s2 = snapshot(); restore(snap); if (commit(s2)) { render(); toast("Ripristinata"); } } });
       };
     }
     $("fSave").onclick = async () => {
@@ -661,15 +870,15 @@
           if (i < qe && q.i < end) { $("fErr").textContent = `Si sovrappone al turno ${hm(q.i)} → ${q.o != null ? hm(q.o) : "in corso"} di ${fmtDay(dk)}.`; return; }
         }
       }
-      const touched = new Set([date]);
-      if (editing) { days[k].p.splice(idx, 1); touched.add(k); }
+      const snap = snapshot();
+      if (editing) days[k].p.splice(idx, 1);
       days[date] = days[date] || { p: [] };
       if (pause) days[date].p.push({ i, o: pause[0] }, { i: pause[1], o });
       else days[date].p.push({ i, o });
       sortPunches(days[date].p);
+      if (!commit(snap)) { $("fErr").textContent = SAVE_FAIL; return; }
       openDays.add(date); selMonth = date.slice(0, 7);
       closeSheet(); render(); toast(pause ? `Salvato: ${dur(pause[0] - i + o - pause[1])} di lavoro, pausa ${dur(pause[1] - pause[0])}` : "Salvato");
-      try { for (const t of touched) await store.writeDay(t); } catch (e) { toast("Errore nel salvataggio"); }
     };
   }
 
@@ -694,7 +903,7 @@
         <button class="btn s" id="aCancel">Annulla</button>
         <button class="btn p" id="aSave">Salva</button>
       </div>`;
-    veil.classList.add("show");
+    showSheet();
     const paint = () => {
       sheet.querySelectorAll("#aType button").forEach(b => b.classList.toggle("sel", b.dataset.a === type));
       $("aHint").textContent = type === "permesso" ? "Permesso: scrivi le ore (es. 2 o 1,5)." :
@@ -708,7 +917,9 @@
       let armed = false;
       $("aDel").onclick = () => {
         if (!armed) { armed = true; $("aDel").textContent = "Conferma"; return; }
-        delete days[k].t; delete days[k].h; store.save(); closeSheet(); render(); toast("Assenza eliminata");
+        const snap = snapshot(); delete days[k].t; delete days[k].h;
+        if (!commit(snap)) { $("aErr").textContent = SAVE_FAIL; return; }
+        closeSheet(); render(); toast("Assenza eliminata");
       };
     }
     $("aSave").onclick = () => {
@@ -727,38 +938,37 @@
         if (list.length > 62) { $("aErr").textContent = "Periodo troppo lungo (massimo 2 mesi)."; return; }
       }
       if (!list.length) { $("aErr").textContent = "Nel periodo ci sono solo giorni di riposo."; return; }
+      const snap = snapshot();
       for (const dk of list) {
         const h = hIn ?? dayTargetH(dk) ?? 0;
         days[dk] = days[dk] || { p: [] };
         days[dk].t = type; days[dk].h = h || (Number(settings.target) || 8);
       }
+      if (!commit(snap)) { $("aErr").textContent = SAVE_FAIL; return; }
       openDays.add(list[0]); selMonth = list[0].slice(0, 7);
-      store.save(); closeSheet(); render();
+      closeSheet(); render();
       toast(list.length > 1 ? `${ABS[type]}: ${list.length} giorni salvati` : `${ABS[type]} salvato`);
     };
   }
 
   // ---------- auto propria ----------
-  function askCarAfterExit(k) {
-    if (settings.askCar === false || !days[k] || typeof days[k].car === "boolean") return; // una sola domanda al giorno
-    setTimeout(() => openCarSheet(k, true), 350);
-  }
-  function openCarSheet(k, fromPunch) {
+  function openCarSheet(k) {
     const d = days[k] || { p: [] }, km = d.car ? (d.km || "") : (Number(settings.lastKm) || "");
     sheet.innerHTML = `
       <h3>🚗 Sei andato al lavoro con la tua auto?</h3>
-      <div class="sub" style="margin-bottom:14px">${esc(fmtDay(k))}${fromPunch ? " · lo chiedo una volta al giorno" : ""}</div>
+      <div class="sub" style="margin-bottom:14px">${esc(fmtDay(k))}</div>
       <div class="field"><label>Km andata e ritorno (facoltativo)</label><input type="text" id="cKm" inputmode="decimal" placeholder="es. 36" value="${km ? num1(km) : ""}"></div>
       <div class="err" id="cErr"></div>
       <div class="btns"><button class="btn s" id="cNo">No</button><button class="btn p" id="cYes">Sì, con la mia auto</button></div>
-      ${fromPunch ? `<div class="sub" style="margin-top:12px;text-align:center">Puoi disattivare questa domanda in Impostazioni.</div>` : ""}`;
-    veil.classList.add("show");
-    const done = msg => { store.save(); closeSheet(); render(); toast(msg); };
-    $("cNo").onclick = () => { days[k] = days[k] || { p: [] }; days[k].car = false; delete days[k].km; done("Segnato: senza auto propria"); };
+      `;
+    showSheet();
+    let snap = null;
+    const done = msg => { if (!commit(snap)) { $("cErr").textContent = SAVE_FAIL; return; } closeSheet(); render(); toast(msg); };
+    $("cNo").onclick = () => { snap = snapshot(); days[k] = days[k] || { p: [] }; days[k].car = false; delete days[k].km; done("Segnato: senza auto propria"); };
     $("cYes").onclick = () => {
       const raw = String($("cKm").value).trim().replace(",", "."), kmv = raw === "" ? 0 : parseFloat(raw);
       if (isNaN(kmv) || kmv < 0 || kmv > 2000) { $("cErr").textContent = "Km non validi (es. 36)."; return; }
-      days[k] = days[k] || { p: [] }; days[k].car = true;
+      snap = snapshot(); days[k] = days[k] || { p: [] }; days[k].car = true;
       if (kmv > 0) { days[k].km = Math.round(kmv * 10) / 10; settings.lastKm = days[k].km; } else delete days[k].km;
       done("🚗 Auto propria segnata");
     };
@@ -769,25 +979,29 @@
     const cur = days[k]?.n || "";
     sheet.innerHTML = `
       <h3>Nota · ${esc(fmtDay(k))}</h3>
-      <div class="field"><textarea id="nTxt" maxlength="300" rows="4" placeholder="es. trasferta cantiere Bergamo, uscito prima per visita…">${esc(cur)}</textarea></div>
+      <div class="field"><label>Nota</label><textarea id="nTxt" maxlength="300" rows="4" placeholder="es. trasferta cantiere Bergamo, uscito prima per visita…">${esc(cur)}</textarea></div>
+      <div class="err" id="nErr"></div>
       <div class="btns">${cur ? '<button class="btn d" id="nDel">Elimina</button>' : ""}<button class="btn s" id="nCancel">Annulla</button><button class="btn p" id="nSave">Salva</button></div>`;
-    veil.classList.add("show");
+    showSheet();
     $("nCancel").onclick = closeSheet;
-    const saveNote = v => { days[k] = days[k] || { p: [] }; if (v) days[k].n = v; else delete days[k].n; store.save(); closeSheet(); render(); };
-    $("nSave").onclick = () => { saveNote($("nTxt").value.trim().slice(0, 300)); toast("Nota salvata"); };
-    if (cur) $("nDel").onclick = () => { saveNote(""); toast("Nota eliminata"); };
+    const saveNote = (v, msg) => { const snap = snapshot(); days[k] = days[k] || { p: [] }; if (v) days[k].n = v; else delete days[k].n;
+      if (!commit(snap)) { $("nErr").textContent = SAVE_FAIL; return; } closeSheet(); render(); toast(msg); };
+    $("nSave").onclick = () => saveNote($("nTxt").value.trim().slice(0, 300), "Nota salvata");
+    if (cur) $("nDel").onclick = () => saveNote("", "Nota eliminata");
   }
 
   function openSettings() {
-    let color = settings.color, theme = settings.theme, round = Number(settings.round) || 0, askCar = settings.askCar !== false;
+    let color = settings.color, theme = settings.theme, round = Number(settings.round) || 0, askCar = settings.askCar !== false, textSize = +settings.textSize || 0;
+    const CNAMES = ["Blu", "Verde", "Viola", "Arancio", "Rosa", "Azzurro"];
     const num = v => String(v ?? "").replace(".", ",");
     sheet.innerHTML = `
       <h3>Impostazioni</h3>
       <h4>Aspetto</h4>
       <div class="field"><label>Nome dell'app</label><input type="text" id="sName" maxlength="40" value="${esc(settings.name || DEFAULTS.name)}"></div>
-      <div class="field"><label>Colore</label><div class="swatches" id="sColors">${COLORS.map(c => `<button class="sw ${c === color ? "sel" : ""}" data-c="${c}" style="background:${c}" aria-label="colore"></button>`).join("")}</div></div>
+      <div class="field"><label>Colore</label><div class="swatches" id="sColors">${COLORS.map(c => `<button class="sw ${c === color ? "sel" : ""}" data-c="${c}" style="background:${c}" aria-label="${CNAMES[COLORS.indexOf(c)]}"></button>`).join("")}</div></div>
       <div class="field"><label>Tema</label><div class="seg" id="sTheme">
         <button data-t="dark">Scuro</button><button data-t="light">Chiaro</button><button data-t="auto">Automatico</button></div></div>
+      <div class="field"><label>Dimensione del testo</label><div class="seg" id="sText"><button data-x="0">Normale</button><button data-x="1">Grande</button><button data-x="2">Molto grande</button></div></div>
       <h4>Orario</h4>
       <div class="field"><label>Ore lavorative al giorno (lun–ven)</label><input type="text" id="sTarget" inputmode="decimal" value="${num(settings.target)}"></div>
       <div class="field"><label>Ore per ogni giorno (0 = riposo)</label><div class="week">${weekHours().map((h, i) =>
@@ -796,7 +1010,7 @@
         `<button data-r="${m}">${m ? m + " min" : "No"}</button>`).join("")}</div></div>
       <div class="sub" style="margin-top:-4px">Con l'arrotondamento l'entrata va al blocco successivo e l'uscita a quello precedente (es. 15 min: 08:07 → 08:15, 17:08 → 17:00).</div>
       <h4>Auto propria</h4>
-      <div class="field"><label>Alla prima uscita del giorno chiedi se sono andato con la mia auto</label><div class="seg" id="sCar"><button data-c2="1">Sì</button><button data-c2="0">No</button></div></div>
+      <div class="field"><label>Dopo la prima uscita del giorno chiedi se sono andato con la mia auto</label><div class="seg" id="sCar"><button data-c2="1">Sì</button><button data-c2="0">No</button></div></div>
       <div class="field"><label>Rimborso per km (€, facoltativo)</label><input type="text" id="sKmRate" inputmode="decimal" placeholder="es. 0,30" value="${Number(settings.kmRate) > 0 ? num(settings.kmRate) : ""}"></div>
       <h4>Paga (facoltativo)</h4>
       <div class="two">
@@ -808,9 +1022,12 @@
       <div class="sub">Stima indicativa del lordo: la busta paga include anche tasse, contributi, ferie e altre voci. Lascia vuota la paga per nascondere la stima.</div>
       <div class="err" id="sErr"></div>
       <div class="btns"><button class="btn s" id="sCancel">Annulla</button><button class="btn p" id="sSave">Salva</button></div>`;
-    veil.classList.add("show");
+    showSheet();
     const paintTheme = () => sheet.querySelectorAll("#sTheme button").forEach(b => b.classList.toggle("sel", b.dataset.t === theme));
     paintTheme();
+    const paintText = () => sheet.querySelectorAll("#sText button").forEach(b => b.classList.toggle("sel", +b.dataset.x === textSize));
+    paintText();
+    $("sText").onclick = e => { const b = e.target.closest("[data-x]"); if (b) { textSize = +b.dataset.x; paintText(); } };
     const paintRound = () => sheet.querySelectorAll("#sRound button").forEach(b => b.classList.toggle("sel", +b.dataset.r === round));
     paintRound();
     const paintCar = () => sheet.querySelectorAll("#sCar button").forEach(b => b.classList.toggle("sel", (b.dataset.c2 === "1") === askCar));
@@ -833,9 +1050,10 @@
       if (week.some(h => isNaN(h) || h < 0 || h > 24)) { $("sErr").textContent = "Ore per giorno: numeri tra 0 e 24."; return; }
       if (isNaN(pay) || pay < 0 || pay > 1000) { $("sErr").textContent = "Paga oraria non valida (es. 9,50)."; return; }
       if (isNaN(ot) || ot < 0 || ot > 300) { $("sErr").textContent = "Maggiorazione non valida (es. 25)."; return; }
-      settings = Object.assign({}, settings, { askCar, kmRate, target, week, round, otN, otF, pay, ot, color, theme, name: $("sName").value.trim().slice(0, 40) || DEFAULTS.name });
+      const snap = snapshot();
+      settings = Object.assign({}, settings, { askCar, kmRate, target, week, round, otN, otF, pay, ot, color, theme, textSize, name: $("sName").value.trim().slice(0, 40) || DEFAULTS.name });
+      if (!commit(snap)) { $("sErr").textContent = SAVE_FAIL; return; }
       closeSheet(); render(); toast("Impostazioni salvate");
-      try { await store.writeSettings(); } catch (e) { toast("Errore nel salvataggio"); }
     };
   }
 
@@ -963,7 +1181,7 @@
         <button class="btn s" id="xShare">Salva / invia come file .txt</button>
         <button class="btn s" id="xClose">Chiudi</button>
       </div>`;
-    veil.classList.add("show");
+    showSheet();
     $("xClose").onclick = closeSheet;
     $("xCopy").onclick = async () => {
       if (!text) { toast("Nessuna timbratura nel mese"); return; }
@@ -987,7 +1205,7 @@
         <button class="btn s" id="bClose">Chiudi</button>
       </div>
       <div class="err" id="bErr"></div>`;
-    veil.classList.add("show");
+    showSheet();
     $("bClose").onclick = closeSheet;
     $("bSave").onclick = doBackup;
     let armed = null;
@@ -1010,11 +1228,14 @@
         if (typeof js.name === "string") okS.name = js.name.slice(0, 40);
         if (COLORS.includes(js.color)) okS.color = js.color;
         if (["dark", "light", "auto"].includes(js.theme)) okS.theme = js.theme;
+        if ([0, 1, 2].includes(+js.textSize)) okS.textSize = +js.textSize;
         armed = { days: clean, settings: okS };
-        $("bErr").innerHTML = `Backup con ${Object.keys(clean).length} giorni. <button class="edit" id="bOk">Sostituisci i dati attuali</button>`;
+        $("bErr").innerHTML = `Backup con ${plural(Object.keys(clean).length, "giorno", "giorni")}. <button class="edit" id="bOk">Sostituisci i dati attuali</button>`;
         $("bOk").onclick = () => {
+          const snap = snapshot();
           days = armed.days; settings = Object.assign({}, DEFAULTS, armed.settings || {});
-          store.save(); closeSheet(); render(); toast("Backup ripristinato");
+          if (!commit(snap)) { $("bErr").textContent = SAVE_FAIL; return; }
+          closeSheet(); render(); toast("Backup ripristinato");
         };
       } catch (err) { $("bErr").textContent = "File di backup non valido."; }
     };
@@ -1037,9 +1258,7 @@
     const due = keys.length >= 3 && (last ? now - last > 30 * DAY : now - firstData > 7 * DAY);
     if (!due || now < snooze) { card.hidden = true; return; }
     card.hidden = false;
-    $("bkTitle").textContent = last ? "È ora di fare un backup" : "Fai il primo backup";
-    $("bkTxt").textContent = last ? `L'ultimo è del ${new Date(last).toLocaleDateString("it-IT", { day: "numeric", month: "long" })}. Salvalo in File → iCloud Drive: se perdi o cambi il telefono, le timbrature si recuperano.`
-      : "Le timbrature sono salvate solo su questo iPhone. Salva una copia in File → iCloud Drive: se perdi o cambi il telefono, le recuperi.";
+    $("bkTitle").textContent = last ? `Ultimo backup: ${new Date(last).toLocaleDateString("it-IT", { day: "numeric", month: "long" })}` : "Nessun backup ancora";
     $("bkNow").onclick = doBackup;
     $("bkLater").onclick = () => { lsSet(BK_SNOOZE, Date.now() + 7 * DAY); render(); };
   }
@@ -1051,12 +1270,15 @@
     sheet.innerHTML = `<div class="info">
       <h3>Come funziona</h3>
       <h4>⏱️ Timbrare</h4>
-      <p>Tocca il pulsante grande: <b>Timbra entrata</b> quando inizi, <b>Timbra uscita</b> quando finisci. L'ora viene presa dall'orologio del telefono.</p>
+      <p>Tocca il pulsante grande: <b>Timbra entrata</b> quando inizi, <b>Timbra uscita</b> quando finisci. L'ora viene presa dall'orologio del telefono. Sotto il pulsante resta per un minuto la conferma (es. "✓ Entrata registrata alle 07:30").</p>
+      <p><b>Tocco sbagliato?</b> Nel messaggio in basso c'è <b>Annulla</b> per 8 secondi: la timbratura viene tolta come se non l'avessi fatta.</p>
+      <p>Se il telefono non riesce a salvare (es. navigazione privata), compare un avviso rosso <b>"Timbratura NON salvata"</b> e non viene cambiato niente.</p>
       <h4>☕ Pausa pranzo</h4>
       <ul>
         <li>Timbra l'uscita quando vai in pausa e il <b>rientro</b> quando torni: le ore si sommano sulla stessa giornata e la pausa non viene contata.</li>
         <li>Fino a <b>3 ore</b> dopo un'uscita l'app scrive "In pausa" e il pulsante diventa "Timbra rientro".</li>
-        <li>Dopo 3 ore considera che hai <b>finito la giornata</b> e scrive "Fuori servizio". Se rientri comunque, le ore si sommano lo stesso.</li>
+        <li>Se hai già fatto le ore previste, dopo l'uscita scrive <b>"Giornata finita"</b>. Dopo 3 ore scrive "Fuori servizio". Se rientri comunque, le ore si sommano lo stesso.</li>
+        <li>L'<b>uscita prevista</b> tiene conto della pausa pranzo abituale, se non l'hai ancora fatta.</li>
       </ul>
       <h4>📅 Giornate e mezzanotte</h4>
       <ul>
@@ -1067,7 +1289,7 @@
       <h4>🧮 Come conta le ore</h4>
       <ul>
         <li>Conta i <b>minuti interi</b> (08:00:50 vale 08:00).</li>
-        <li><b>Ore previste per giorno</b>: ${wh}. Si cambiano in Impostazioni; 0 = giorno di riposo.</li>
+        <li><b>Ore previste per giorno</b>: ${wh}. Si cambiano in Impostazioni; 0 = giorno di riposo. Se non hai mai scelto l'orario, l'app conta lunedì–venerdì e il weekend come riposo.</li>
         <li>Oltre le ore previste è <b>straordinario</b>. Nei giorni di riposo e nelle <b>festività nazionali</b> (Natale, Pasquetta, 25 aprile…) tutte le ore lavorate sono straordinario.</li>
         <li><b>Arrotondamento</b>: ${rnd ? `attivo a ${rnd} minuti: l'entrata va al blocco successivo e l'uscita a quello precedente (es. 08:07 → 08:${pad(Math.ceil(7 / rnd) * rnd)}).` : "disattivato (si attiva in Impostazioni se la tua azienda arrotonda le timbrature)."}</li>
         <li><b>Saldo mese</b>: per i giorni passati, ore lavorate + assenze pagate − ore previste; per oggi conta solo l'eventuale straordinario. I giorni senza niente segnato non contano.</li>
@@ -1081,7 +1303,7 @@
         <li>Le assenze contano nel saldo e nella stima, ma non come ore lavorate.</li>
       </ul>
       <h4>⏰ "Sei ancora al lavoro?"</h4>
-      <p>Dopo qualche giorno l'app impara a che ora esci di solito. Se il turno è ancora aperto <b>45 minuti dopo</b> quell'ora, appare un avviso: puoi registrare l'uscita all'ora abituale con un tocco, oppure dire che stai ancora lavorando. Se dimentichi l'uscita per più di <b>14 ore</b>, l'app ti chiede l'ora giusta.</p>
+      <p>Dopo qualche giorno l'app impara a che ora esci di solito. Se il turno è ancora aperto <b>45 minuti dopo</b> quell'ora, appare un avviso: puoi registrare l'uscita all'ora abituale con un tocco, oppure dire che stai ancora lavorando. Se dimentichi l'uscita per più di <b>14 ore</b>, l'app ti chiede l'ora giusta e, finché non la inserisci, quel turno <b>non viene contato</b> nei totali (che restano segnati "da verificare").</p>
       <h4>🛡️ Controlli automatici</h4>
       <ul>
         <li><b>Doppio tocco</b>: per 5 secondi dopo una timbratura il pulsante è bloccato.</li>
@@ -1090,13 +1312,15 @@
       <h4>✏️ Correggere e annotare</h4>
       <p>Nello <b>Storico</b> tocca un giorno: <b>Modifica</b> cambia o elimina una timbratura o un'assenza, <b>📝 Aggiungi nota</b> salva un appunto (es. "cantiere Bergamo"). Con <b>+ Aggiungi</b> inserisci a mano un turno dimenticato: se metti anche <b>Pausa dalle / alle</b>, l'app crea due turni e non conta la pausa.</p>
       <h4>🚗 Auto propria</h4>
-      <p>Alla <b>prima uscita</b> della giornata l'app chiede se sei andato al lavoro con la tua auto (una volta sola al giorno, quindi non disturba alla pausa pranzo). Se rispondi <b>Sì</b> la giornata viene segnata "🚗 Auto propria", con i km se li scrivi. Nello Storico vedi i giorni e i km del mese (e il rimborso se imposti gli €/km); tutto finisce anche nel file Excel. Puoi correggere dallo Storico con <b>🚗 Auto propria</b> / <b>Modifica</b>, o disattivare la domanda in Impostazioni.</p>
-      <h4>📊 Grafico</h4>
-      <p>Sopra lo storico c'è una barra per ogni giorno del mese: colorata = ore lavorate (verde se hai superato le ore previste), grigia = assenze, linea sottile = ore previste.</p>
+      <p>Dopo la <b>prima uscita</b> della giornata, sotto il pulsante compare la domanda "🚗 Oggi sei venuto con la tua auto?" con <b>No</b> e <b>Sì</b>. Non blocca niente: resta lì finché non rispondi. Con <b>Sì</b> la giornata viene segnata "🚗 Auto propria" con gli ultimi km usati (tocca <b>Km</b> o <b>Modifica</b> per cambiarli). Nello Storico vedi i giorni e i km del mese (e il rimborso se imposti gli €/km); tutto finisce anche nel file Excel. Puoi correggere dallo Storico con <b>🚗 Auto propria</b> / <b>Modifica</b>, o disattivare la domanda in Impostazioni.</p>
+      <h4>📊 Grafico e storico</h4>
+      <p>Sopra lo storico c'è una barra per ogni giorno del mese: colorata = ore lavorate (verde se hai fatto straordinario), grigia = assenze, linea sottile = ore previste. <b>Tocca una barra</b> per aprire quel giorno. Lo storico mostra gli ultimi 5 giorni: tocca <b>Mostra tutto il mese</b> per vederli tutti.</p>
+      <h4>🔎 Testo più grande</h4>
+      <p>In <b>Impostazioni → Dimensione del testo</b> puoi scegliere Grande o Molto grande. Lo zoom con le dita resta disattivato.</p>
       <h4>💶 Stima paga</h4>
       <p>Con la paga oraria in Impostazioni l'app stima il <b>lordo</b> del mese: (ore ordinarie + assenze pagate) × paga + straordinari × paga × maggiorazione, più gli extra per ore <b>notturne</b> (22–6) e di <b>domenica/festivi</b> se li imposti. È indicativa: la busta paga include tasse, contributi e altre voci.</p>
       <h4>📤 Controllo con la busta paga</h4>
-      <p><b>Esporta mese → Scarica Excel</b> crea un file .xlsx con tre fogli: timbrature, riepilogo per giorno e totali del mese (con la stima). Salvalo in File, aprilo con Excel o Numbers, oppure invialo. Resta anche la vecchia opzione "Copia il testo" per Controllo_ore.xlsx.</p>
+      <p><b>Esporta (il mese scelto nello storico) → Scarica Excel</b> crea un file .xlsx con tre fogli: timbrature, riepilogo per giorno e totali del mese (con la stima). Salvalo in File, aprilo con Excel o Numbers, oppure invialo. Resta anche la vecchia opzione "Copia il testo" per Controllo_ore.xlsx.</p>
       <h4>💾 Dove sono i dati</h4>
       <ul>
         <li>Le timbrature restano <b>solo su questo iPhone</b>: nessuno le vede, nemmeno chi ha fatto l'app.</li>
@@ -1108,17 +1332,24 @@
       <p>Quando esce una versione nuova compare in alto un avviso con il pulsante <b>Aggiorna</b>. Puoi anche controllare a mano. Versione attuale: <b>${APP_VERSION}</b>.</p>
       <div class="btns"><button class="btn s" id="iUpd">Controlla aggiornamenti</button><button class="btn p" id="iClose">Ho capito</button></div>
     </div>`;
-    veil.classList.add("show");
-    sheet.scrollTop = 0;
+    showSheet();
     $("iClose").onclick = closeSheet;
     $("iUpd").onclick = () => checkUpdate(true);
   }
 
   // ---------- aggiornamenti ----------
-  const APP_VERSION = "3.4";
+  const APP_VERSION = "4.0";
   $("ver").textContent = APP_VERSION;
   // novità di ogni versione, mostrate una volta dopo l'aggiornamento
   const CHANGELOG = [
+    ["4.0", ["Tocco sbagliato? Nel messaggio dopo la timbratura c'è \"Annulla\" per 8 secondi.",
+             "Se il telefono non riesce a salvare, compare un avviso rosso \"Timbratura NON salvata\" invece della conferma.",
+             "Orario di default lunedì–venerdì, weekend riposo: l'app ti chiede una volta che orario fai.",
+             "La domanda sull'auto non è più una finestra: compare sotto il pulsante e non si chiude per sbaglio.",
+             "\"Giornata finita\" invece di \"In pausa\" quando hai già fatto le ore; uscita prevista con la pausa pranzo.",
+             "Un'uscita dimenticata non gonfia più saldo e stima: i totali vengono segnati \"da verificare\".",
+             "Testo più grande (Impostazioni), pulsanti più grandi, colori più leggibili, funziona meglio con VoiceOver.",
+             "Storico più corto (ultimi 5 giorni + \"Mostra tutto il mese\"), grafico da toccare, \"Esporta\" con il nome del mese."]],
     ["3.4", ["Aggiungi turno a mano: nuovi campi facoltativi \"Pausa dalle / alle\". Inserisci la giornata intera con la pausa e l'app non la conta come lavorata."]],
     ["3.3", ["Auto propria: alla prima uscita del giorno l'app chiede se sei andato con la tua auto e lo segna sulla giornata, con i km.",
              "Nello Storico e nel file Excel: giorni con auto propria, km totali e rimborso (se imposti gli €/km in Impostazioni)."]],
@@ -1145,7 +1376,7 @@
       ${items.map(([v, list]) => `<h4>Versione ${v}</h4><ul>${list.map(t => `<li>${esc(t)}</li>`).join("")}</ul>`).join("")}
       <p style="margin-top:12px">Trovi tutte le spiegazioni in <b>Info e istruzioni</b>.</p>
       <div class="btns"><button class="btn p" id="wnOk">Ho capito</button></div></div>`;
-    veil.classList.add("show"); sheet.scrollTop = 0;
+    showSheet();
     $("wnOk").onclick = closeSheet;
   }
   function checkWhatsNew() {
@@ -1185,6 +1416,7 @@
   $("backupBtn").onclick = openBackup;
   $("infoBtn").onclick = openInfo;
   $("verChk").onclick = () => checkUpdate(true);
+  $("saveRetry").onclick = () => { if (store.save()) { $("saveErr").hidden = true; toast("Salvataggio di nuovo possibile: ora puoi timbrare"); } else toast("Ancora impossibile salvare"); };
   document.addEventListener("click", e => {
     const ab = e.target.closest("[data-abs]");
     if (ab) { openAbsenceSheet(ab.dataset.abs); return; }
@@ -1195,7 +1427,13 @@
     const ed = e.target.closest(".edit[data-k]");
     if (ed) { openPunchSheet(ed.dataset.k, Number(ed.dataset.i)); return; }
     const tg = e.target.closest("[data-toggle]");
-    if (tg) { const k = tg.dataset.toggle; openDays.has(k) ? openDays.delete(k) : openDays.add(k); render(); return; }
+    if (tg) { const k = tg.dataset.toggle; openDays.has(k) ? openDays.delete(k) : openDays.add(k); render();
+      const el = document.querySelector(`[data-toggle="${k}"]`); if (el) el.focus({ preventScroll: true }); return; }
+    const sa = e.target.closest("[data-showall]");
+    if (sa) { showAllMonths.add(sa.dataset.showall); render(); return; }
+    const gt = e.target.closest("[data-goto]");
+    if (gt) { const k = gt.dataset.goto; openDays.add(k); showAllMonths.add(k.slice(0, 7)); render();
+      const el = document.querySelector(`[data-day="${k}"] .day-h`); if (el) { el.scrollIntoView({ block: "center", behavior: "smooth" }); el.focus({ preventScroll: true }); } return; }
     const mb = e.target.closest("[data-m]");
     if (mb) { selMonth = mb.dataset.m; render(); }
   });
