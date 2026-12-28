@@ -119,7 +119,7 @@ with sync_playwright() as p:
     check("EN: testi fissi", pg.inner_text("#hStorico") == "History" and pg.inner_text("#settingsBtn") == "Settings" and pg.inner_text("#hOggi").lower() == "today")
     check("EN: data in inglese", "November" in pg.inner_text("#today") and pg.evaluate("document.documentElement.lang") == "en", pg.inner_text("#today"))
     tap(pg)
-    check("EN: conferma e Annulla", "Clocked in at 07:30" in pg.inner_text("#confirm") and pg.inner_text("#toastAct") == "Undo")
+    check("EN: conferma e Annulla", "Clocked in at 07:30" in pg.inner_text("#confirm") and pg.inner_text("#cfUndo") == "Undo")
     pg.clock.run_for(1300)
     for btn, word in [("#settingsBtn", "Language"), ("#infoBtn", "How it works"), ("#backupBtn", "Data backup"), ("#exportBtn", "Export hours"), ("#yearBtn", "summary"), ("#addBtn", "Work shift")]:
         pg.click(btn); pg.wait_for_timeout(60)

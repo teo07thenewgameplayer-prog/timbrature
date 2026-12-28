@@ -141,6 +141,7 @@
   .btn.warn{background:transparent;color:var(--text);border:2px solid var(--warn)}
   .seg.wrap{flex-wrap:wrap} .seg.wrap button{flex:1 1 45%}
   @media (max-width:359px){ .two{grid-template-columns:1fr} }
+  html.ts2 .two{grid-template-columns:1fr}
   .sheet h4{margin:18px 0 10px;font-size:0.8125rem;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
   .swatches{display:flex;gap:10px;flex-wrap:wrap}
   .sw{width:44px;height:44px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
@@ -279,7 +280,7 @@
   </section>
 
   <section class="stats" aria-label="Totali" data-en-aria="Totals">
-    <div class="stat"><div class="label" data-en="Week">Settimana</div><div class="v" id="wTot">0h 00m</div></div>
+    <div class="stat"><div class="label" data-en="Week">Settimana</div><div class="v" id="wTot">0h 00m</div><span class="sub2" data-en="Mon–Sun">lun–dom</span></div>
     <div class="stat"><div class="label" data-en="Month">Mese</div><div class="v" id="mTot">0h 00m</div><span class="sub2" data-en="worked only">solo lavorate</span></div>
     <button class="stat" id="balBtn" aria-describedby="balHelp"><span class="label" data-en="Month balance">Saldo mese</span><span class="v" id="mBal">0h 00m</span><span class="sub2" aria-hidden="true" data-en="explain ›">spiegazione ›</span><span class="sr" id="balHelp" data-en="Tap for an explanation of the balance">Tocca per la spiegazione del saldo</span></button>
   </section>
@@ -538,7 +539,7 @@
   // ---------- actions ----------
   let lastTap = 0;
   let lastPunch = null;   // { at, text } per la conferma fissa
-  let lastUndo = null;    // { fn, until } per tenere "Annulla" anche dopo un doppio tocco
+  let lastUndo = null, undoTimer = 0;    // { fn, until } per tenere "Annulla" anche dopo un doppio tocco
   // applica una timbratura all'ora "now" (usata anche per riprovare dopo un salvataggio fallito)
   function applyPunch(now) {
     const open = findOpen();
@@ -555,16 +556,16 @@
     const undo = () => {
       const s2 = snapshot(); restore(snap);
       if (!commit(s2)) return;
-      lastTap = 0; lastPunch = null; lastUndo = null; const b = $("punchBtn"); clearTimeout(b._f); b.classList.remove("flash"); render(); toast(T("Timbratura annullata", "Punch cancelled"));
+      lastTap = 0; lastPunch = null; lastUndo = null; clearTimeout(undoTimer); const b = $("punchBtn"); clearTimeout(b._f); b.classList.remove("flash"); render(); toast(T("Timbratura annullata", "Punch cancelled"));
       $("punchBtn").focus({ preventScroll: true });
     };
     lastUndo = { fn: undo, until: Date.now() + 8000 };
+    clearTimeout(undoTimer); undoTimer = setTimeout(render, 8100);   // "Annulla" sparisce dopo 8 secondi
     render();
     // lampo di conferma sul pulsante (l'iPhone non vibra dalle web app)
     const b = $("punchBtn"); b.classList.add("flash"); b.innerHTML = T(`✓ Registrata alle ${hm(now)}`, `✓ Saved at ${hm(now)}`);
     clearTimeout(b._f); b._f = setTimeout(() => { b.classList.remove("flash"); render(); }, 1200);
-    toast(`✓ ${text}`, { label: T("Annulla", "Undo"), fn: undo });
-    announce(text);
+    announce(text);   // la conferma con "Annulla" resta sotto il pulsante (niente terzo messaggio)
   }
   function punch() {
     if (pendingPunch) { retrySave(); return; }
@@ -573,7 +574,7 @@
       // doppio tocco: non timbra di nuovo e lascia disponibile "Annulla"
       const u = lastUndo && lastUndo.until > now ? lastUndo : null;
       toast(T(`Già registrata alle ${hm(lastPunch.at)}${u ? ": tocca Annulla se era un errore" : ""}`, `Already saved at ${hm(lastPunch.at)}${u ? ": tap Undo if it was a mistake" : ""}`), u ? { label: T("Annulla", "Undo"), fn: u.fn } : null);
-      if (u) lastUndo.until = Date.now() + 8000;
+      if (u) { lastUndo.until = Date.now() + 8000; clearTimeout(undoTimer); undoTimer = setTimeout(render, 8100); render(); }
       return;
     }
     const snap = snapshot();
@@ -758,11 +759,13 @@
   try { matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { applyLook(); }); } catch (e) {}
 
   // riepilogo di un mese: ore ordinarie, straordinari, notturne, festive, assenze e stima lorda
+  let unconfirmedDay = null;   // giorno con straordinario non ancora confermato ("Sei ancora al lavoro?")
   function monthStats(month, now) {
     const r = { worked: 0, ord: 0, ot: 0, night: 0, fest: 0, absH: 0, abs: {}, days: 0, total: 0, carDays: 0, km: 0 };
     for (const k of Object.keys(days)) {
       if (!k.startsWith(month) || !hasData(k)) continue;
-      const w = dayMs(k, now), tg = targetFor(k), a = absMs(k);
+      let w = dayMs(k, now); const tg = targetFor(k), a = absMs(k);
+      if (k === unconfirmedDay) w = Math.min(w, Math.max(0, tg - a));
       if (w || a) r.days++;
       if (days[k].car === true) { r.carDays++; r.km += Number(days[k].km) || 0; }
       r.worked += w;
@@ -802,6 +805,7 @@
     const workedToday = dayMs(today, now), tgtToday = Math.max(0, targetFor(today) - absMs(today));
     const pauseToday = tp.reduce((s2, p, i) => i && tp[i - 1].o != null && p.i > tp[i - 1].o ? s2 + (p.i - tp[i - 1].o) : s2, 0);
     const stillOn = stillState(open, now);
+    unconfirmedDay = stillOn ? today : null;
     if (open) {
       const p = days[open.k].p[open.idx];
       $("dot").classList.add("on");
@@ -844,7 +848,7 @@
     if (lastPunch && now - lastPunch.at < 60000) {
       cf.hidden = false;
       const canUndo = lastUndo && lastUndo.until > now;
-      setHTML(cf, `✓ ${esc(lastPunch.text)}${canUndo ? ` <button class="link" id="cfUndo" style="min-height:44px;padding:0 6px">${T("Annulla", "Undo")}</button>` : ""}`);
+      setHTML(cf, `✓ ${esc(lastPunch.text)}${canUndo ? ` <button class="link" id="cfUndo" style="min-height:44px;padding:0 10px;margin-left:4px;border:1px solid var(--accent-text);border-radius:10px">${T("Annulla", "Undo")}</button>` : ""}`);
       if (canUndo) $("cfUndo").onclick = () => lastUndo && lastUndo.fn();
     } else cf.hidden = true;
     renderForgot();
@@ -970,12 +974,13 @@
     const max = Math.max(3600000 * 4, ...vals.map(v => Math.max(v.w + v.a, v.tg)));
     const today = dayKey(new Date());
     const tgH = num1(Math.max(...weekHours()));
+    const firstK = Object.keys(days).filter(hasData).sort()[0] || today;
     return `<div class="chart" role="group" aria-label="${T("Ore di ogni giorno di", "Hours for each day of")} ${esc(fmtMonth(month))}">${vals.map((v, i) => {
       // barra in due colori: ore fino a quelle previste (colore principale) + straordinario (verde)
-      const extra = v.w > 0 ? Math.max(0, v.w + v.a - v.tg) : 0, base = v.w - Math.min(v.w, extra);
+      const extra = v.w > 0 && v.k !== unconfirmedDay ? Math.max(0, v.w + v.a - v.tg) : 0, base = v.w - Math.min(v.w, extra);
       const has = !!(days[v.k] && hasData(v.k));
       return `<button class="cb${v.k === today ? " today" : ""}" tabindex="-1" ${has ? `data-goto="${v.k}"` : "disabled"} aria-label="${esc(fmtDay(v.k))}: ${dur(v.w + v.a)}">
-        <div class="cs"><div class="ca" style="height:${v.a / max * 100}%"></div><div class="cw" style="height:${base / max * 100}%"></div><div class="cx" style="height:${Math.min(v.w, extra) / max * 100}%"></div>${v.tg && v.k <= today ? `<div class="ct" style="bottom:${v.tg / max * 100}%"></div>` : ""}</div>
+        <div class="cs"><div class="ca" style="height:${v.a / max * 100}%"></div><div class="cw" style="height:${base / max * 100}%"></div><div class="cx" style="height:${Math.min(v.w, extra) / max * 100}%"></div>${v.tg && v.k <= today && v.k >= firstK ? `<div class="ct" style="bottom:${v.tg / max * 100}%"></div>` : ""}</div>
         <div class="cl">${(i + 1) % 5 === 0 || i === 0 ? i + 1 : ""}</div></button>`;
     }).join("")}</div><div class="legend" aria-hidden="true"><span><i style="background:var(--accent-bg)"></i>${T("Ore", "Hours")}</span><span><i style="background:var(--green)"></i>${T("Straordinario", "Overtime")}</span><span><i style="background:repeating-linear-gradient(45deg,var(--muted) 0 2px,transparent 2px 4px);box-shadow:inset 0 0 0 1px var(--muted)"></i>${T("Assenze", "Absences")}</span><span><i style="height:2px;background:var(--text)"></i>${T("Previste", "Expected")} ${tgH}h</span></div>`;
   }
@@ -998,7 +1003,7 @@
       if (g) { if (!l.id) l.id = "lbl" + (++uid); g.setAttribute("role", "group"); g.setAttribute("aria-labelledby", l.id); }
     });
     syncPressed();
-    const t = $("toast"); if (t.classList.contains("show")) t.classList.add("top");   // mai sopra i pulsanti della finestra
+    const t = $("toast"); if (t.classList.contains("show")) { t.classList.remove("show"); document.body.classList.remove("toasting"); }   // mai sopra la finestra
     veil.classList.add("show");
     [...document.body.children].forEach(el => { if (el !== veil && el.id !== "toast" && el.tagName !== "SCRIPT") el.inert = true; });
     sheet.scrollTop = 0;
@@ -1047,6 +1052,7 @@
       return m.length >= 3 ? m.sort((a, b) => a - b)[Math.floor(m.length / 2)] : 8 * 60; })();
     const usualOut = usualExitMin() ?? Math.min(23 * 60, usualIn + Math.round((Number(settings.target) || 8) * 60) + 60);
     const hhmmOf = m => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+    const upz = (() => { const u = usualPause(); return u && u.start > usualIn && u.start + u.len / 60000 < usualOut ? u : null; })();   // pausa pranzo abituale già proposta
     const nowD = new Date(), nowMin = nowD.getHours() * 60 + nowD.getMinutes();
     let dateVal = editing ? k : (presetDate || dayKey(nowD));
     if (!editing && !presetDate && nowMin < usualOut) { const y = new Date(nowD); y.setDate(y.getDate() - 1); dateVal = dayKey(y); }
@@ -1059,10 +1065,10 @@
       <div class="field"><label>${T("Uscita", "Clock out")} ${editing && p.o == null && !forgot ? T("(vuoto = turno ancora in corso)", "(empty = shift still running)") : ""}</label><input type="time" id="fOut" value="${p ? (p.o != null ? hm(p.o) : forgot && usualExitMin() != null ? pad(Math.floor(usualExitMin() / 60)) + ":" + pad(usualExitMin() % 60) : "") : hhmmOf(usualOut)}"></div>
       ${forgot && usualExitMin() != null ? `<div class="sub" style="margin:-4px 0 8px">${T("Ti ho proposto l'ora in cui esci di solito: correggila se serve.", "This is the time you usually leave: change it if needed.")}</div>` : ""}
       ${!editing && !forgot ? `<div class="two">
-        <div class="field"><label>${T("Pausa dalle (facoltativo)", "Break from (optional)")}</label><input type="time" id="fPs" value=""></div>
-        <div class="field"><label>${T("Pausa alle", "Break until")}</label><input type="time" id="fPe" value=""></div>
+        <div class="field"><label>${T("Pausa dalle (facoltativo)", "Break from (optional)")}</label><input type="time" id="fPs" value="${upz ? hhmmOf(upz.start) : ""}"></div>
+        <div class="field"><label>${T("Pausa alle", "Break until")}</label><input type="time" id="fPe" value="${upz ? hhmmOf(upz.start + Math.round(upz.len / 60000)) : ""}"></div>
       </div>
-      <div class="sub" style="margin-top:-4px">${T("Con la pausa l'app crea due turni (prima e dopo) e la pausa non viene contata.", "With a break the app creates two shifts (before and after) and the break is not counted.")}</div>` : ""}
+      <div class="sub" style="margin-top:-4px">${T("Con la pausa l'app crea due turni (prima e dopo) e la pausa non viene contata. Svuota i due campi se non hai fatto pausa.", "With a break the app creates two shifts (before and after) and the break is not counted. Clear both fields if you took no break.")}</div>` : ""}
       <div class="err" id="fErr"></div>
       <div class="btns">
         ${editing && !forgot ? `<button class="btn d" id="fDel">${T("Elimina", "Delete")}</button>` : ""}
@@ -1128,7 +1134,9 @@
       sortPunches(days[date].p);
       if (!commit(snap)) { $("fErr").textContent = failMsg(); return; }
       openDays.add(date); selMonth = date.slice(0, 7);
-      closeSheet(); render(); toast(pause ? T(`Salvato: ${dur(pause[0] - i + o - pause[1])} di lavoro, pausa ${dur(pause[1] - pause[0])}`, `Saved: ${dur(pause[0] - i + o - pause[1])} of work, break ${dur(pause[1] - pause[0])}`) : T("Salvato", "Saved"));
+      closeSheet(); render();
+      undoToast(pause ? T(`Salvato: ${dur(pause[0] - i + o - pause[1])} di lavoro, pausa ${dur(pause[1] - pause[0])}`, `Saved: ${dur(pause[0] - i + o - pause[1])} of work, break ${dur(pause[1] - pause[0])}`)
+        : o != null ? T(`Salvato: ${dur(o - i)} di lavoro`, `Saved: ${dur(o - i)} of work`) : T("Salvato", "Saved"), snap);
     };
   }
 
@@ -1211,7 +1219,7 @@
       if (!commit(snap)) { $("aErr").textContent = failMsg(); return; }
       openDays.add(list[0]); selMonth = list[0].slice(0, 7);
       closeSheet(); render();
-      toast(list.length > 1 ? T(`${ABS[type]}: ${list.length} giorni salvati`, `${ABS[type]}: ${list.length} days saved`) : T(`${ABS[type]} salvato`, `${ABS[type]} saved`));
+      undoToast(list.length > 1 ? T(`${ABS[type]}: ${list.length} giorni salvati`, `${ABS[type]}: ${list.length} days saved`) : T({ ferie: "Ferie salvate", malattia: "Malattia salvata", permesso: "Permesso salvato", festivo: "Festivo salvato" }[type], `${ABS[type]} saved`), snap);
     };
   }
 
@@ -1284,10 +1292,11 @@
     const seg = (id, items, attr) => `<div class="seg" id="${id}">${items.map(([v, l]) => `<button data-${attr}="${v}">${l}</button>`).join("")}</div>`;
     sheet.innerHTML = `
       <h3>${T("Impostazioni", "Settings")}</h3>
-      <h4>${T("Lingua e formato", "Language and format")}</h4>
+      <h4>${T("Generale", "General")}</h4>
       <div class="field"><label>${T("Lingua / Language", "Language")}</label>${seg("sLang", [["it", "Italiano"], ["en", "English"], ["auto", T("Automatica", "Automatic")]], "l")}</div>
       <div class="field"><label>${T("Come mostrare le ore", "How to show hours")}</label>${seg("sFmt", [["hm", "8h 30m"], ["dec", num1("8.50") + " h"]], "f")}</div>
       <div class="sub" style="margin:-6px 0 12px">${T("Le buste paga di solito usano le ore decimali (8,50 = otto ore e mezza).", "Payslips usually use decimal hours (8.50 = eight and a half hours).")}</div>
+      <div class="field"><label>${T("Il tuo nome (compare sul PDF del mese)", "Your name (shown on the monthly PDF)")}</label><input type="text" id="sPerson" maxlength="60" autocomplete="name" value="${esc(settings.person || "")}"></div>
       <h4>${T("Orario", "Schedule")}</h4>
       <div class="field"><label>${T("Ore lavorative al giorno (lun–ven)", "Working hours per day (Mon–Fri)")}</label><input type="text" id="sTarget" inputmode="decimal" value="${num(settings.target)}"></div>
       <div class="field"><label>${T("Ore per ogni giorno (0 = riposo)", "Hours for each day (0 = rest)")}</label><div class="week">${weekHours().map((h, i) =>
@@ -1297,7 +1306,6 @@
       <div class="field" style="margin-top:12px"><label>${T("Festività nazionali", "Public holidays")}</label>${seg("sHol", [["it", T("Italia", "Italy")], ["none", T("Nessuna (lavoro all'estero)", "None (working abroad)")]], "h")}</div>
       <div class="field"><label>${T("Santo patrono (giorno/mese, facoltativo)", "Local holiday (day/month, optional)")}</label><input type="text" id="sPatron" inputmode="numeric" maxlength="5" placeholder="${T("es. 19/03", "e.g. 19/03")}" value="${patronTxt}"></div>
       <details class="more"><summary>${T("Aspetto: nome, colore, tema, testo", "Appearance: name, colour, theme, text")}</summary>
-      <div class="field"><label>${T("Il tuo nome (compare sul PDF del mese)", "Your name (shown on the monthly PDF)")}</label><input type="text" id="sPerson" maxlength="60" autocomplete="name" value="${esc(settings.person || "")}"></div>
 
       <div class="field"><label>${T("Nome dell'app", "App name")}</label><input type="text" id="sName" maxlength="40" value="${esc(settings.name || DEFAULTS.name)}"></div>
       <div class="field"><label>${T("Colore", "Colour")}</label><div class="swatches" id="sColors">${COLORS.map(c => `<button class="sw ${c === color ? "sel" : ""}" data-c="${c}" style="background:${c}" aria-label="${CNAMES[COLORS.indexOf(c)]}"></button>`).join("")}</div></div><div class="sub" style="margin:-6px 0 12px">${T("Con arancione e rosa il pulsante di entrata resta blu, per non confonderlo con l'uscita (rossa).", "With orange and pink the clock-in button stays blue, so it is not confused with clock-out (red).")}</div>
@@ -1330,16 +1338,17 @@
       paint();
       $(id).onclick = e => { const b = e.target.closest("button"); if (b) { set(b.dataset[attr]); paint(); } };
     }
-    let prevT = $("sTarget").value;
-    $("sTarget").addEventListener("input", () => { const v = $("sTarget").value; for (let i = 0; i < 5; i++) if ($("sW" + i).value === prevT) $("sW" + i).value = v; prevT = v; });
+    const t0 = $("sTarget").value, follow = [0, 1, 2, 3, 4].filter(i => $("sW" + i).value === t0);   // giorni uguali alle ore di lun–ven all'apertura
+    $("sTarget").addEventListener("input", () => { const v = $("sTarget").value.trim(); if (!/^\d{1,2}([.,]\d{1,2})?$/.test(v)) return; follow.forEach(i => { $("sW" + i).value = v; }); });
     $("sColors").onclick = e => { const b = e.target.closest("[data-c]"); if (b) { color = b.dataset.c; sheet.querySelectorAll(".sw").forEach(x => x.classList.toggle("sel", x === b)); } };
     $("sCancel").onclick = closeSheet;
     $("sSave").onclick = async () => {
       const parse = id => { const t = String($(id).value).trim().replace(",", "."); return t === "" ? 0 : parseFloat(t); };
       const target = parse("sTarget"), pay = parse("sPay"), ot = parse("sOt"), otN = parse("sOtN"), otF = parse("sOtF");
       sheet.querySelectorAll("[aria-invalid]").forEach(x => x.removeAttribute("aria-invalid"));
-      const err = (it, en, id) => { $("sErr").textContent = T(it, en); const f = id && $(id);
-        if (f) { f.setAttribute("aria-invalid", "true"); const d = f.closest("details"); if (d) d.open = true; f.focus(); f.scrollIntoView({ block: "center" }); } };
+      const err = (it, en, id) => { const e = $("sErr"); e.textContent = T(it, en); const f = id && $(id);
+        if (f) { f.setAttribute("aria-invalid", "true"); f.setAttribute("aria-describedby", "sErr"); const d = f.closest("details"); if (d) d.open = true;
+          (f.closest(".week") ? f.closest(".field") : f.closest(".field") || f).after(e); f.focus(); f.scrollIntoView({ block: "center" }); } };
       const kmRate = parse("sKmRate");
       if (isNaN(target) || target < 0 || target > 24) return err("Ore al giorno: scrivi un numero tra 0 e 24 (es. 8 o 7,5).", "Hours per day: enter a number between 0 and 24 (e.g. 8 or 7.5).", "sTarget");
       const week = WD_IT.map((_, i) => parse("sW" + i));
@@ -1506,12 +1515,12 @@
         <div class="btns" style="flex-direction:column">
           <button class="btn p" id="xXlsx" ${has ? "" : "disabled"}>${T(`Scarica Excel (.xlsx) di ${M}`, `Download Excel (.xlsx) for ${M}`)}</button>
           <button class="btn s" id="xPrint" ${has ? "" : "disabled"}>${T("Stampa / salva PDF", "Print / save PDF")}</button>
-          <button class="btn s" id="xClose">${T("Chiudi", "Close")}</button>
         </div>
         <details class="more" id="xMore"><summary>${T("Altri formati (testo)", "Other formats (text)")}</summary>
           <div class="sub" style="margin-bottom:8px">${T("Una riga per turno (data;entrata;uscita), per chi usa il vecchio foglio Controllo_ore.xlsx.", "One line per shift (date;in;out), for use in other spreadsheets.")}</div>
           <div class="btns" style="flex-direction:column;margin-top:0"><button class="btn s" id="xCopy" ${n ? "" : "disabled"}>${T("Copia il testo", "Copy as text")}</button>
-          <button class="btn s" id="xShare" ${n ? "" : "disabled"}>${T("Salva / invia come file .txt", "Save / send as .txt file")}</button></div></details>`;
+          <button class="btn s" id="xShare" ${n ? "" : "disabled"}>${T("Salva / invia come file .txt", "Save / send as .txt file")}</button></div></details>
+        <div class="btns"><button class="btn s" id="xClose">${T("Chiudi", "Close")}</button></div>`;
       showSheet();
       $("xMonth").onchange = e => { if (/^\d{4}-\d{2}$/.test(e.target.value)) { m = e.target.value; draw(); $("xMonth").focus({ preventScroll: true }); } };
       if ($("xMonths")) $("xMonths").onclick = e => { const b = e.target.closest("[data-xm]"); if (b) { m = b.dataset.xm; draw(); const nb = sheet.querySelector(`[data-xm="${m}"]`); if (nb) nb.focus({ preventScroll: true }); } };
@@ -1535,7 +1544,7 @@
     const now = Date.now(), keys = Object.keys(days).filter(k => k.startsWith(month) && hasData(k)).sort(), st = monthStats(month, now);
     const name = esc((settings.name || "").trim() || DEFAULTS.name);
     const rows = keys.map(k => { const d = days[k];
-      const shifts = d.p.map(p => `${hm(eff(p, now).i)}–${p.o != null ? hm(eff(p, now).o) : "…"}`).join(", ");
+      const shifts = d.p.map(p => `${hm(eff(p, now).i)}–${p.o != null ? hm(eff(p, now).o) : T("in corso", "running")}`).join(", ");
       const extra = [d.t ? `${ABS[d.t]} ${num1(d.h)}h` : "", holidayName(k) || "", d.s ? "📍 " + d.s : "", d.car === true ? T("Auto propria", "Own car") + (d.km ? ` ${num1(d.km)} km` : "") : "", d.n || ""].filter(Boolean).map(esc).join(" · ");
       return `<tr><td>${esc(cap(fmtDay(k)))}</td><td>${shifts}</td><td class="r">${dur(dayMs(k, now) + absMs(k))}</td><td>${extra}</td></tr>`; }).join("");
     const tot = [[T("Ore lavorate", "Hours worked"), dur(st.worked)], [T("Straordinario", "Overtime"), dur(st.ot)], ...Object.entries(st.abs).map(([t, ms]) => [ABS[t], dur(ms)]),
@@ -1544,7 +1553,7 @@
     let pa = $("printArea"); if (!pa) { pa = document.createElement("div"); pa.id = "printArea"; document.body.appendChild(pa); }
     const today = dayKey(new Date()), past = keys.filter(k => k < today);
     const exp = past.reduce((a, k) => a + targetFor(k), 0), bal = past.reduce((a, k) => a + dayMs(k, now) + absMs(k), 0) - exp;
-    tot.push([T("Ore previste (giorni passati segnati)", "Expected hours (past recorded days)"), dur(exp)], [T("Saldo (come nell'app, senza oggi)", "Balance (as in the app, without today)"), signed(bal)]);
+    tot.push([T("Ore previste", "Expected hours"), dur(exp)], [T("Saldo del mese", "Month balance"), signed(bal)]);
     const who = esc((settings.person || "").trim());
     pa.innerHTML = `<h1>${who ? who + " · " : ""}${esc(cap(fmtMonth(month)))}</h1><p class="pf">${T("Riepilogo ore", "Hours summary")} · ${name}</p>
       <table class="pt"><thead><tr><th>${T("Giorno", "Day")}</th><th>${T("Orari", "Times")}</th><th class="r">${T("Ore", "Hours")}</th><th>${T("Note", "Notes")}</th></tr></thead><tbody>${rows}</tbody></table>
@@ -1669,6 +1678,7 @@
       const f = e.target.files[0]; if (!f) return;
       const armed = parseData(await f.text(), true);
       if (!armed) { $("bErr").textContent = T("File di backup non valido.", "Invalid backup file."); return; }
+      $("bErr").style.color = "var(--text)";
       $("bErr").innerHTML = `${T("Backup con", "Backup with")} ${plural(Object.keys(armed.days).length, T("giorno", "day"), T("giorni", "days"))}. <button class="edit" id="bOk">${T("Sostituisci i dati attuali", "Replace current data")}</button>`;
       $("bOk").onclick = () => replaceData(armed, T("Backup ripristinato", "Backup restored"), $("bErr"));
     };
@@ -1681,7 +1691,7 @@
   const lastBackup = () => lsGet(BK_KEY);
   async function doBackup() {
     const ok = await shareFile(`timbrature-backup-${dayKey(new Date())}.json`, JSON.stringify({ app: "timbrature", v: 1, days, settings }), "application/json");
-    if (ok) { lsSet(BK_KEY, Date.now()); toast(T("Backup creato", "Backup created")); render(); }
+    if (ok) { lsSet(BK_KEY, Date.now()); const inSheet = !!$("bSave"); render(); if (inSheet) openBackup(); toast(T("Backup creato", "Backup created")); }
   }
   function renderBackupReminder(now) {
     const card = $("bkCard"), keys = Object.keys(days).filter(k => days[k].p.length || days[k].t).sort();
@@ -1706,7 +1716,7 @@
       <p><a class="link" style="display:inline-flex;align-items:center;padding:0;min-height:44px" href="${manual}" target="_blank" rel="noopener">${T("📖 Manuale completo e video guida", "📖 Full manual and video guide")}</a></p>
       ${LANG === "en" ? `<h4>⏱️ Clocking in and out</h4>
       <p>Tap the big button: <b>Clock in</b> when you start, <b>Clock out</b> when you finish. The time comes from the phone's clock. Under the button a confirmation stays for one minute (e.g. "✓ Clocked in at 07:30").</p>
-      <p><b>Tapped by mistake?</b> The message at the bottom has <b>Undo</b> for 8 seconds (also next to the confirmation): the punch is removed as if you never made it.</p>
+      <p><b>Tapped by mistake?</b> Next to the confirmation there is <b>Undo</b> for 8 seconds: the punch is removed as if you never made it.</p>
       <p>If the phone cannot save, the button turns into <b>"Retry saving"</b> with the time: tap it and the punch is saved with the right time.</p>
       <h4>☕ Lunch break</h4>
       <ul>
@@ -1768,8 +1778,8 @@
       <p>When a new version comes out, a banner with <b>Update</b> appears at the top. Current version: <b>${APP_VERSION}</b>.</p>
 ` : `<h4>⏱️ Timbrare</h4>
       <p>Tocca il pulsante grande: <b>Timbra entrata</b> quando inizi, <b>Timbra uscita</b> quando finisci. L'ora viene presa dall'orologio del telefono. Sotto il pulsante resta per un minuto la conferma (es. "✓ Entrata registrata alle 07:30").</p>
-      <p><b>Tocco sbagliato?</b> Nel messaggio in basso c'è <b>Annulla</b> per 8 secondi (resta anche se tocchi due volte): la timbratura viene tolta come se non l'avessi fatta.</p>
-      <p>Se il telefono non riesce a salvare, compare un avviso rosso <b>"Timbratura NON salvata"</b> con l'ora: tocca <b>Riprova</b> e viene salvata con l'ora giusta.</p>
+      <p><b>Tocco sbagliato?</b> Accanto alla conferma c'è <b>Annulla</b> per 8 secondi (resta anche se tocchi due volte): la timbratura viene tolta come se non l'avessi fatta.</p>
+      <p>Se il telefono non riesce a salvare, il pulsante diventa <b>"Riprova a salvare"</b> con l'ora: toccalo e la timbratura viene salvata con l'ora giusta.</p>
       <h4>☕ Pausa pranzo</h4>
       <ul>
         <li>Timbra l'uscita quando vai in pausa e il <b>rientro</b> quando torni: le ore si sommano sulla stessa giornata e la pausa non viene contata.</li>

@@ -50,7 +50,7 @@ with sync_playwright() as p:
     pg.clock.install(time=T("2026-11-26T07:40:00")); pg.goto(URL); seed(pg, {})
     pg.goto(URL + "?punch=1"); pg.clock.run_for(2000); pg.wait_for_timeout(100)
     ps = data(pg)["days"].get("2026-11-26", {}).get("p", [])
-    check("?punch=1 timbra subito e pulisce l'indirizzo", len(ps) == 1 and "punch" not in pg.url and pg.is_visible("#toastAct"), (len(ps), pg.url[-20:]))
+    check("?punch=1 timbra subito e pulisce l'indirizzo", len(ps) == 1 and "punch" not in pg.url and pg.is_visible("#cfUndo"), (len(ps), pg.url[-20:]))
     pg.reload(); pg.clock.run_for(2000)
     check("ricaricando non timbra di nuovo", len(data(pg)["days"]["2026-11-26"]["p"]) == 1)
     pg.close()

@@ -74,7 +74,7 @@ def shots(L):
 CAP = {
  "it": [("intro", "Timbrature", "L'app per timbrare e controllare le ore di lavoro"),
         ("01", "Un solo pulsante", "Tocca Timbra entrata quando inizi a lavorare"),
-        ("10", "Conferma e Annulla", "Tocco sbagliato? C'è Annulla, anche accanto alla conferma"),
+        ("10", "Conferma e Annulla", "Tocco sbagliato? Annulla è accanto alla conferma"),
         ("02", "Mentre lavori", "Vedi quanto manca e l'uscita prevista, con la pausa pranzo"),
         ("03", "Hai dimenticato l'uscita?", "L'app se ne accorge e la registri con un tocco"),
         ("04", "Storico e grafico", "Ogni giorno del mese; verde = straordinario"),
