@@ -18,7 +18,7 @@ with sync_playwright() as p:
         if pg.is_visible("#fCancel"): pg.click("#fCancel")
         return e
     add("2026-11-06", "08:00", "15:00"); add("2026-11-07", "08:00", "12:00"); add("2026-11-09", "08:00", "16:00")
-    pg.click("[data-m='2026-11']")
+    pg.evaluate("m=>{const b=document.querySelector(`[data-m='${m}']`);if(b)b.click()}", "2026-11"); pg.wait_for_timeout(30)
     check("orari per giorno: saldo +5h", pg.inner_text("#mBal") == "+5h 00m", pg.inner_text("#mBal"))
     add("2026-11-02", "09:00", "18:00", "12:30", "13:30")
     ps = data(pg)["days"]["2026-11-02"]["p"]
@@ -64,15 +64,15 @@ with sync_playwright() as p:
     pg.evaluate("localStorage.setItem('timbrature.v1', JSON.stringify({days:{},settings:{target:8,week:[8,8,8,8,8,0,0]}}))"); pg.reload(); pg.clock.run_for(16000)
     add("2026-10-24", "22:00", "06:00"); x = data(pg)["days"]["2026-10-24"]["p"][0]
     check("turno di notte nel cambio ora: uscita 06:00", hm(x["o"]) == "06:00")
-    add("2026-11-01", "09:00", "11:00"); pg.click("[data-m='2026-11']")
+    add("2026-11-01", "09:00", "11:00"); pg.evaluate("m=>{const b=document.querySelector(`[data-m='${m}']`);if(b)b.click()}", "2026-11"); pg.wait_for_timeout(30)
     check("festività riconosciuta (Ognissanti)", "Ognissanti" in pg.inner_text("#history"))
     check("nessun errore JS", not errs, errs)
     ctx.close()
     # novità 4.0 a chi aggiorna dalla 3.4
     pg = b.new_page(viewport={"width": 390, "height": 844}); pg.goto(URL)
-    pg.evaluate("localStorage.setItem('timbrature.v1', JSON.stringify({days:{'2026-11-10':{p:[{i:1794300000000,o:1794310000000}]}},settings:{target:8}}));localStorage.setItem('timbrature.ver','4.0')"); pg.reload(); pg.wait_for_timeout(200)
+    pg.evaluate("localStorage.setItem('timbrature.v1', JSON.stringify({days:{'2026-11-10':{p:[{i:1794300000000,o:1794310000000}]}},settings:{target:8}}));localStorage.setItem('timbrature.ver','4.1')"); pg.reload(); pg.wait_for_timeout(200)
     t = pg.inner_text("#sheet") if pg.is_visible("#wnOk") else ""
-    check("finestra novità: solo 4.1 per chi aveva la 4.0", "versione 4.1" in t and "Versione 4.1" in t and "Versione 4.0" not in t, t[:60])
+    check("finestra novità: solo 4.2 per chi aveva la 4.1", "versione 4.2" in t and "Versione 4.2" in t and "Versione 4.1" not in t, t[:60])
     pg.close()
     # offline (server locale)
     srv = "/tmp/srv4/timbrature"; shutil.rmtree("/tmp/srv4", ignore_errors=True); os.makedirs(srv)

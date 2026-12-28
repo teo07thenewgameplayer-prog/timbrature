@@ -26,6 +26,8 @@ with sync_playwright() as p:
     check("stato mostra prima entrata e pausa", "In servizio dalle 07:30" in pg.inner_text("#statusTxt") and "pausa 1h 00m" in pg.inner_text("#statusTxt"), pg.inner_text("#statusTxt"))
     at(pg, "2026-11-26T16:40:00"); tap(pg)
     check("a ore fatte: Giornata finita (non In pausa)", "Giornata finita" in pg.inner_text("#statusTxt"), pg.inner_text("#statusTxt"))
+    check("lampo di conferma sul pulsante", "✓ Registrata alle 16:40" in pg.inner_text("#punchBtn"), pg.inner_text("#punchBtn"))
+    pg.clock.run_for(1300)
     check("pulsante: 'Solo se riprendi a lavorare'", "Solo se riprendi" in pg.inner_text("#punchBtn"))
     # --- auto in linea ---
     pg.click("#carYes"); pg.wait_for_timeout(30)
@@ -61,15 +63,14 @@ with sync_playwright() as p:
     check("uscita prevista non ripetuta nella scheda Oggi", "uscita prevista" not in pg4.inner_text("#todayMsg").lower(), pg4.inner_text("#todayMsg"))
     check("sottotitolo pulsante: uscita prevista", "Uscita prevista alle 16:15" in pg4.inner_text("#punchBtn"), pg4.inner_text("#punchBtn"))
     # --- storico: oggi non doppio, limite 5, mostra tutto, grafico tocca ---
-    check("oggi non aperto due volte nello storico", not pg4.is_visible(".day[data-day='2026-11-26'] .edit"))
-    check("giorno in corso con colore neutro", pg4.get_attribute(".day[data-day='2026-11-26'] .tot", "class").strip() == "tot")
+    check("oggi non ripetuto nello storico (è nella scheda Oggi)", pg4.locator(".day[data-day='2026-11-26']").count() == 0)
     check("storico limitato a 5 giorni + pulsante", pg4.locator(".day").count() == 5 and pg4.is_visible(".showall"), pg4.locator(".day").count())
     pg4.click(".showall"); pg4.wait_for_timeout(30)
-    check("Mostra tutto il mese", pg4.locator(".day").count() == 9, pg4.locator(".day").count())
+    check("Mostra tutto il mese (senza oggi)", pg4.locator(".day").count() == 8, pg4.locator(".day").count())
     pg4.click("[data-goto='2026-11-17']"); pg4.wait_for_timeout(50)
     check("tocco sulla barra apre il giorno", pg4.get_attribute("[data-toggle='2026-11-17']", "aria-expanded") == "true")
-    check("Esporta con il nome del mese", pg4.inner_text("#exportBtn") == "Esporta novembre", pg4.inner_text("#exportBtn"))
-    check("plurale corretto", "in 9 giorni" in pg4.inner_text("#histTot"), pg4.inner_text("#histTot"))
+    check("Esporta: anche altri mesi", "altri mesi" in pg4.inner_text("#exportBtn"), pg4.inner_text("#exportBtn"))
+    check("riepilogo a blocchi con i giorni", "9 giorni" in pg4.inner_text("#histTot"), pg4.inner_text("#histTot"))
     pg4.close()
     # --- ferie in pari = neutro, straordinario = verde ---
     pg5 = page(b, start="2026-11-26T20:00:00")
