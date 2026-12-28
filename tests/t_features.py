@@ -70,16 +70,16 @@ with sync_playwright() as p:
     ctx.close()
     # novità 4.0 a chi aggiorna dalla 3.4
     pg = b.new_page(viewport={"width": 390, "height": 844}); pg.goto(URL)
-    pg.evaluate("localStorage.setItem('timbrature.v1', JSON.stringify({days:{'2026-11-10':{p:[{i:1794300000000,o:1794310000000}]}},settings:{target:8}}));localStorage.setItem('timbrature.ver','4.1')"); pg.reload(); pg.wait_for_timeout(200)
+    pg.evaluate("localStorage.setItem('timbrature.v1', JSON.stringify({days:{'2026-11-10':{p:[{i:1794300000000,o:1794310000000}]}},settings:{target:8}}));localStorage.setItem('timbrature.ver','4.2')"); pg.reload(); pg.wait_for_timeout(200)
     t = pg.inner_text("#sheet") if pg.is_visible("#wnOk") else ""
-    check("finestra novità: solo 4.2 per chi aveva la 4.1", "versione 4.2" in t and "Versione 4.2" in t and "Versione 4.1" not in t, t[:60])
+    check("finestra novità: solo 5.0 per chi aveva la 4.2 (in italiano anche col telefono in inglese)", "versione 5.0" in t and "Versione 5.0" in t and "Versione 4.2" not in t, t[:60])
     pg.close()
     # offline (server locale)
     srv = "/tmp/srv4/timbrature"; shutil.rmtree("/tmp/srv4", ignore_errors=True); os.makedirs(srv)
     for f in ["index.html", "sw.js", "version.json"]: shutil.copy(os.path.join(os.path.dirname(URL[7:]), f), srv)
     proc = subprocess.Popen(["python3", "-m", "http.server", "8766"], cwd="/tmp/srv4", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
     try:
-        ctx = b.new_context(viewport={"width": 390, "height": 844}); pg = ctx.new_page()
+        ctx = b.new_context(viewport={"width": 390, "height": 844}, locale="it-IT"); pg = ctx.new_page()
         pg.goto("http://localhost:8766/timbrature/"); pg.wait_for_timeout(1500); pg.reload(); pg.wait_for_timeout(800)
         ctx.set_offline(True); pg.reload(); pg.wait_for_timeout(800)
         ok = pg.is_visible("#punchBtn"); pg.click("#punchBtn"); pg.wait_for_timeout(100)

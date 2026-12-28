@@ -10,7 +10,8 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
   if (req.url.includes("version.json")) return; // il controllo aggiornamenti va sempre su internet
-  if (req.mode === "navigate" || /\/(index\.html)?(\?.*)?$/.test(new URL(req.url).pathname + new URL(req.url).search)) {
+  // solo la pagina dell'app (non il manuale o altre pagine: non devono mai prenderne il posto)
+  if (/\/(index\.html)?$/.test(new URL(req.url).pathname)) {
     e.respondWith((async () => {
       const cache = await caches.open(CACHE);
       try {
