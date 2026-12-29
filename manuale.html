@@ -24,17 +24,21 @@ figcaption{color:var(--muted);font-size:.9rem;margin-top:6px}
 kbd{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font:inherit;font-size:.92em}
 ol.steps li{margin:.35em 0}
 footer{margin-top:3em;color:var(--muted);font-size:.9rem}
+.back{display:none;position:sticky;top:0;z-index:5;margin:-28px -20px 16px;padding:calc(env(safe-area-inset-top) + 10px) 20px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+.back a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:1.05rem;text-decoration:none}
+@media (display-mode: standalone){ .back{display:block} .install{display:none} }
 </style></head><body><div class="wrap">
+<div class="back"><a href="./">← Torna all'app</a></div>
 <header><a class="lang" href="manual.html" hreflang="en">English</a><h1>Timbrature</h1><p>Manuale d'uso e video guida</p></header>
-<p><a class="btn" href="https://teo07thenewgameplayer-prog.github.io/timbrature/">Installa l'app</a></p>
-<div class="tip warn">Se l'app è già installata, aprila sempre dall'<b>icona sulla schermata Home</b>. Aperta da qui, nel browser, è vuota: le tue ore sono solo nell'app sulla Home e non vengono cancellate.</div>
+<p class="install"><a class="btn" href="https://teo07thenewgameplayer-prog.github.io/timbrature/">Installa l'app</a></p>
+<div class="tip warn install">Se l'app è già installata, aprila sempre dall'<b>icona sulla schermata Home</b>. Aperta da qui, nel browser, è vuota: le tue ore sono solo nell'app sulla Home e non vengono cancellate.</div>
 <h2 id="video" style="border:0;margin-top:1em">Video guida (1 minuto e mezzo)</h2>
 <video controls playsinline preload="metadata" poster="https://teo07thenewgameplayer-prog.github.io/timbrature/guide/it-01.jpg"><source src="https://teo07thenewgameplayer-prog.github.io/timbrature/guide/video-it.mp4" type="video/mp4"></video>
 <p style="text-align:center;margin-top:0"><a href="https://teo07thenewgameplayer-prog.github.io/timbrature/guide/video-it.mp4">Il video non parte? Aprilo da qui</a></p>
 <nav class="toc" aria-label="Indice"><b>Indice</b><ol><li><a href="#install">Installare l'app</a></li><li><a href="#first">Prima configurazione</a></li><li><a href="#punch">Timbrare entrata e uscita</a></li><li><a href="#break">Pausa pranzo</a></li><li><a href="#forgot">Uscita dimenticata</a></li><li><a href="#history">Storico, correzioni e note</a></li><li><a href="#absence">Ferie, malattia, permessi</a></li><li><a href="#site">Cantiere e auto propria</a></li><li><a href="#export">Esportare le ore e controllare la busta paga</a></li><li><a href="#year">Riepilogo dell'anno</a></li><li><a href="#settings">Impostazioni, lingua ed estero</a></li><li><a href="#backup">Dati, backup e sicurezza</a></li><li><a href="#more">Altre cose utili</a></li><li><a href="#faq">Domande frequenti</a></li></ol></nav>
 <h2 id="install">Installare l'app</h2>
 <p>L'app si apre da un link e si aggiunge alla schermata Home come una normale app. Non serve l'App Store, non serve un account e non costa niente.</p>
-<p><a class="btn" href="https://teo07thenewgameplayer-prog.github.io/timbrature/">Apri l'app</a></p>
+<p class="install"><a class="btn" href="https://teo07thenewgameplayer-prog.github.io/timbrature/">Apri l'app</a></p>
 <h3>iPhone</h3>
 <ol class="steps"><li>Apri il link con <b>Safari</b>.</li><li>Tocca <b>Condividi</b> (il quadrato con la freccia in su).</li><li>Scegli <b>Aggiungi alla schermata Home</b> e poi <b>Aggiungi</b>.</li><li>Da ora apri sempre l'app dall'icona sulla Home.</li></ol>
 <h3>Android</h3>
@@ -58,7 +62,7 @@ footer{margin-top:3em;color:var(--muted);font-size:.9rem}
 <figure><img src="guide/it-06.jpg" alt="Il cantiere del giorno: quelli usati di recente si scelgono con un tocco." loading="lazy"><figcaption>Il cantiere del giorno: quelli usati di recente si scelgono con un tocco.</figcaption></figure>
 <p>Con <b>📍 Cantiere</b> segni dove hai lavorato (dalla scheda Oggi o dallo storico). Dopo la prima uscita del giorno l'app chiede se sei andato con la <b>tua auto</b>: con Sì segna la giornata e i km, utili per il rimborso. Tutto finisce anche nel file Excel.</p><h2 id="export">Esportare le ore e controllare la busta paga</h2>
 <figure><img src="guide/it-07.jpg" alt="Scegli qualsiasi mese, anche passato." loading="lazy"><figcaption>Scegli qualsiasi mese, anche passato.</figcaption></figure>
-<p><b>Esporta le ore</b>: scegli il mese (dal selettore o dai mesi con timbrature), poi <b>Scarica Excel</b>: un file .xlsx con le timbrature, il riepilogo per giorno e i totali (ordinarie, straordinari, notturne, festive, assenze, stima). <b>Stampa / salva PDF</b> crea un foglio pulito del mese: dal menu di stampa scegli "Salva in File" o condividi.</p>
+<p><b>Esporta le ore</b>: scegli il mese (dal selettore o dai mesi con timbrature), poi scegli: <b>💾 Excel per te</b> (con note e backup, da tenere in iCloud Drive) oppure <b>📤 Excel da inviare</b> (per il datore di lavoro: senza note né backup). Entrambi hanno le timbrature, il riepilogo per giorno e i totali (ordinarie, straordinari, notturne, festive, assenze, stima). <b>Stampa / salva PDF</b> crea un foglio pulito del mese: dal menu di stampa scegli "Salva in File" o condividi.</p>
 <div class="tip">Le buste paga usano spesso le ore decimali: in Impostazioni puoi mostrare 8,50 invece di 8h 30m.</div><h2 id="year">Riepilogo dell'anno</h2>
 <figure><img src="guide/it-08.jpg" alt="Mese per mese: ore, straordinari, assenze." loading="lazy"><figcaption>Mese per mese: ore, straordinari, assenze.</figcaption></figure>
 <p>Sotto lo storico, <b>Riepilogo dell'anno</b> mostra ore lavorate, straordinari e assenze di ogni mese, i giorni di ferie e malattia usati e i km. Si scarica anche in Excel.</p><h2 id="settings">Impostazioni, lingua ed estero</h2>
@@ -78,7 +82,7 @@ footer{margin-top:3em;color:var(--muted);font-size:.9rem}
 <li><b>Aggiornamenti</b>: quando esce una versione nuova compare in alto un avviso con il pulsante Aggiorna.</li>
 
 <li><b>Arrotondamento</b>: se l'azienda arrotonda le timbrature (5, 10, 15 o 30 minuti), attivalo in Impostazioni.</li></ul><h2 id="faq">Domande frequenti</h2>
-<h3>Ho timbrato per sbaglio.</h3><p>Tocca <b>Annulla</b> nel messaggio in basso o accanto alla conferma. Dopo, apri il giorno nello storico e usa Modifica → Elimina.</p>
+<h3>Ho timbrato per sbaglio.</h3><p>Tocca <b>Annulla</b> accanto alla conferma, sotto il pulsante (resta 8 secondi). Dopo, apri il giorno nello storico e usa Modifica → Elimina.</p>
 <h3>Le ore non tornano con la busta paga.</h3><p>Controlla in Impostazioni le ore di ogni giorno e l'arrotondamento, e che le assenze siano segnate. Esporta il mese in Excel per vedere giorno per giorno.</p>
 <h3>Cambio telefono.</h3><p>Sul vecchio: Backup → Salva backup (in iCloud Drive). Sul nuovo: installa l'app, Backup → Ripristina da backup.</p>
 <h3>La stima della paga è quella vera?</h3><p>No, è indicativa: la busta paga include tasse, contributi e altre voci.</p>

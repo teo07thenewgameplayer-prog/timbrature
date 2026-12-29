@@ -24,17 +24,21 @@ figcaption{color:var(--muted);font-size:.9rem;margin-top:6px}
 kbd{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font:inherit;font-size:.92em}
 ol.steps li{margin:.35em 0}
 footer{margin-top:3em;color:var(--muted);font-size:.9rem}
+.back{display:none;position:sticky;top:0;z-index:5;margin:-28px -20px 16px;padding:calc(env(safe-area-inset-top) + 10px) 20px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+.back a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:1.05rem;text-decoration:none}
+@media (display-mode: standalone){ .back{display:block} .install{display:none} }
 </style></head><body><div class="wrap">
+<div class="back"><a href="./">← Back to the app</a></div>
 <header><a class="lang" href="manuale.html" hreflang="it">Italiano</a><h1>Timbrature</h1><p>User manual and video guide</p></header>
-<p><a class="btn" href="https://teo07thenewgameplayer-prog.github.io/timbrature/">Install the app</a></p>
-<div class="tip warn">If the app is already installed, always open it from the <b>Home Screen icon</b>. Opened from here in the browser it is empty: your hours are only in the Home Screen app and are not deleted.</div>
+<p class="install"><a class="btn" href="https://teo07thenewgameplayer-prog.github.io/timbrature/">Install the app</a></p>
+<div class="tip warn install">If the app is already installed, always open it from the <b>Home Screen icon</b>. Opened from here in the browser it is empty: your hours are only in the Home Screen app and are not deleted.</div>
 <h2 id="video" style="border:0;margin-top:1em">Video guide (90 seconds)</h2>
 <video controls playsinline preload="metadata" poster="https://teo07thenewgameplayer-prog.github.io/timbrature/guide/en-01.jpg"><source src="https://teo07thenewgameplayer-prog.github.io/timbrature/guide/video-en.mp4" type="video/mp4"></video>
 <p style="text-align:center;margin-top:0"><a href="https://teo07thenewgameplayer-prog.github.io/timbrature/guide/video-en.mp4">Video not playing? Open it here</a></p>
 <nav class="toc" aria-label="Contents"><b>Contents</b><ol><li><a href="#install">Installing the app</a></li><li><a href="#first">First setup</a></li><li><a href="#punch">Clocking in and out</a></li><li><a href="#break">Lunch break</a></li><li><a href="#forgot">Forgotten clock-out</a></li><li><a href="#history">History, corrections and notes</a></li><li><a href="#absence">Annual leave, sick leave, time off</a></li><li><a href="#site">Site and own car</a></li><li><a href="#export">Exporting hours and checking your payslip</a></li><li><a href="#year">Year summary</a></li><li><a href="#settings">Settings, language and working abroad</a></li><li><a href="#backup">Data, backup and safety</a></li><li><a href="#more">Other useful things</a></li><li><a href="#faq">Frequently asked questions</a></li></ol></nav>
 <h2 id="install">Installing the app</h2>
 <p>The app opens from a link and is added to the Home Screen like a normal app. No App Store, no account, and it is free.</p>
-<p><a class="btn" href="https://teo07thenewgameplayer-prog.github.io/timbrature/">Open the app</a></p>
+<p class="install"><a class="btn" href="https://teo07thenewgameplayer-prog.github.io/timbrature/">Open the app</a></p>
 <h3>iPhone</h3>
 <ol class="steps"><li>Open the link in <b>Safari</b>.</li><li>Tap <b>Share</b> (the square with the up arrow).</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>From now on always open the app from its Home Screen icon.</li></ol>
 <h3>Android</h3>
@@ -58,7 +62,7 @@ footer{margin-top:3em;color:var(--muted);font-size:.9rem}
 <figure><img src="guide/en-06.jpg" alt="The day&#x27;s site: recently used ones are one tap away." loading="lazy"><figcaption>The day's site: recently used ones are one tap away.</figcaption></figure>
 <p>With <b>📍 Site</b> you record where you worked (from the Today card or the history). After the first clock-out of the day the app asks if you used your <b>own car</b>: Yes marks the day with the km, useful for refunds. Everything also goes into the Excel file.</p><h2 id="export">Exporting hours and checking your payslip</h2>
 <figure><img src="guide/en-07.jpg" alt="Choose any month, past ones too." loading="lazy"><figcaption>Choose any month, past ones too.</figcaption></figure>
-<p><b>Export hours</b>: choose the month (from the picker or the months with punches), then <b>Download Excel</b>: an .xlsx file with the punches, a daily summary and the totals (regular, overtime, night, holiday, absences, estimate). <b>Print / save PDF</b> creates a clean sheet of the month: from the print menu choose "Save to Files" or share.</p>
+<p><b>Export hours</b>: choose the month (from the picker or the months with punches), then choose <b>💾 Excel for you</b> (with notes and backup, to keep in iCloud Drive) or <b>📤 Excel to send</b> (for your employer: no notes, no backup). Both have the punches, a daily summary and the totals (regular, overtime, night, holiday, absences, estimate). <b>Print / save PDF</b> creates a clean sheet of the month: from the print menu choose "Save to Files" or share.</p>
 <div class="tip">Payslips often use decimal hours: in Settings you can show 8.50 instead of 8h 30m.</div><h2 id="year">Year summary</h2>
 <figure><img src="guide/en-08.jpg" alt="Month by month: hours, overtime, absences." loading="lazy"><figcaption>Month by month: hours, overtime, absences.</figcaption></figure>
 <p>Below the history, <b>Year summary</b> shows hours worked, overtime and absences for every month, holiday and sick days used, and km. It can also be downloaded as Excel.</p><h2 id="settings">Settings, language and working abroad</h2>
@@ -78,7 +82,7 @@ footer{margin-top:3em;color:var(--muted);font-size:.9rem}
 <li><b>Updates</b>: when a new version comes out a banner with an Update button appears at the top.</li>
 
 <li><b>Rounding</b>: if your company rounds punches (5, 10, 15 or 30 minutes), turn it on in Settings.</li></ul><h2 id="faq">Frequently asked questions</h2>
-<h3>I punched by mistake.</h3><p>Tap <b>Undo</b> in the message at the bottom or next to the confirmation. Later, open the day in the history and use Edit → Delete.</p>
+<h3>I punched by mistake.</h3><p>Tap <b>Undo</b> next to the confirmation, under the button (it stays 8 seconds). Later, open the day in the history and use Edit → Delete.</p>
 <h3>The hours don't match my payslip.</h3><p>Check the hours for each day and the rounding in Settings, and that absences are recorded. Export the month to Excel to see it day by day.</p>
 <h3>I'm changing phone.</h3><p>On the old one: Backup → Save backup (to iCloud Drive). On the new one: install the app, Backup → Restore from backup.</p>
 <h3>Is the pay estimate exact?</h3><p>No, it is only an estimate: the payslip includes taxes, contributions and other items.</p>

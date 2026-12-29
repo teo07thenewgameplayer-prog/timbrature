@@ -24,6 +24,9 @@ figcaption{color:var(--muted);font-size:.9rem;margin-top:6px}
 kbd{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font:inherit;font-size:.92em}
 ol.steps li{margin:.35em 0}
 footer{margin-top:3em;color:var(--muted);font-size:.9rem}
+.back{display:none;position:sticky;top:0;z-index:5;margin:-28px -20px 16px;padding:calc(env(safe-area-inset-top) + 10px) 20px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+.back a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:1.05rem;text-decoration:none}
+@media (display-mode: standalone){ .back{display:block} .install{display:none} }
 """
 APP = "https://teo07thenewgameplayer-prog.github.io/timbrature/"
 def page(L):
@@ -33,7 +36,7 @@ def page(L):
     secs = [
       ("install", t("Installare l'app", "Installing the app"), f"""
 <p>{t("L'app si apre da un link e si aggiunge alla schermata Home come una normale app. Non serve l'App Store, non serve un account e non costa niente.", "The app opens from a link and is added to the Home Screen like a normal app. No App Store, no account, and it is free.")}</p>
-<p><a class="btn" href="{APP}">{t("Apri l'app", "Open the app")}</a></p>
+<p class="install"><a class="btn" href="{APP}">{t("Apri l'app", "Open the app")}</a></p>
 <h3>iPhone</h3>
 <ol class="steps"><li>{t("Apri il link con <b>Safari</b>.", "Open the link in <b>Safari</b>.")}</li><li>{t("Tocca <b>Condividi</b> (il quadrato con la freccia in su).", "Tap <b>Share</b> (the square with the up arrow).")}</li><li>{t("Scegli <b>Aggiungi alla schermata Home</b> e poi <b>Aggiungi</b>.", "Choose <b>Add to Home Screen</b>, then <b>Add</b>.")}</li><li>{t("Da ora apri sempre l'app dall'icona sulla Home.", "From now on always open the app from its Home Screen icon.")}</li></ol>
 <h3>Android</h3>
@@ -65,7 +68,7 @@ def page(L):
 <p>{t("Con <b>📍 Cantiere</b> segni dove hai lavorato (dalla scheda Oggi o dallo storico). Dopo la prima uscita del giorno l'app chiede se sei andato con la <b>tua auto</b>: con Sì segna la giornata e i km, utili per il rimborso. Tutto finisce anche nel file Excel.", "With <b>📍 Site</b> you record where you worked (from the Today card or the history). After the first clock-out of the day the app asks if you used your <b>own car</b>: Yes marks the day with the km, useful for refunds. Everything also goes into the Excel file.")}</p>"""),
       ("export", t("Esportare le ore e controllare la busta paga", "Exporting hours and checking your payslip"), f"""
 {fig("07", t("Scegli qualsiasi mese, anche passato.", "Choose any month, past ones too."))}
-<p>{t("<b>Esporta le ore</b>: scegli il mese (dal selettore o dai mesi con timbrature), poi <b>Scarica Excel</b>: un file .xlsx con le timbrature, il riepilogo per giorno e i totali (ordinarie, straordinari, notturne, festive, assenze, stima). <b>Stampa / salva PDF</b> crea un foglio pulito del mese: dal menu di stampa scegli \"Salva in File\" o condividi.", "<b>Export hours</b>: choose the month (from the picker or the months with punches), then <b>Download Excel</b>: an .xlsx file with the punches, a daily summary and the totals (regular, overtime, night, holiday, absences, estimate). <b>Print / save PDF</b> creates a clean sheet of the month: from the print menu choose \"Save to Files\" or share.")}</p>
+<p>{t("<b>Esporta le ore</b>: scegli il mese (dal selettore o dai mesi con timbrature), poi scegli: <b>💾 Excel per te</b> (con note e backup, da tenere in iCloud Drive) oppure <b>📤 Excel da inviare</b> (per il datore di lavoro: senza note né backup). Entrambi hanno le timbrature, il riepilogo per giorno e i totali (ordinarie, straordinari, notturne, festive, assenze, stima). <b>Stampa / salva PDF</b> crea un foglio pulito del mese: dal menu di stampa scegli \"Salva in File\" o condividi.", "<b>Export hours</b>: choose the month (from the picker or the months with punches), then choose <b>💾 Excel for you</b> (with notes and backup, to keep in iCloud Drive) or <b>📤 Excel to send</b> (for your employer: no notes, no backup). Both have the punches, a daily summary and the totals (regular, overtime, night, holiday, absences, estimate). <b>Print / save PDF</b> creates a clean sheet of the month: from the print menu choose \"Save to Files\" or share.")}</p>
 <div class="tip">{t("Le buste paga usano spesso le ore decimali: in Impostazioni puoi mostrare 8,50 invece di 8h 30m.", "Payslips often use decimal hours: in Settings you can show 8.50 instead of 8h 30m.")}</div>"""),
       ("year", t("Riepilogo dell'anno", "Year summary"), f"""
 {fig("08", t("Mese per mese: ore, straordinari, assenze.", "Month by month: hours, overtime, absences."))}
@@ -90,7 +93,7 @@ def page(L):
 
 <li>{t("<b>Arrotondamento</b>: se l'azienda arrotonda le timbrature (5, 10, 15 o 30 minuti), attivalo in Impostazioni.", "<b>Rounding</b>: if your company rounds punches (5, 10, 15 or 30 minutes), turn it on in Settings.")}</li></ul>"""),
       ("faq", t("Domande frequenti", "Frequently asked questions"), f"""
-<h3>{t("Ho timbrato per sbaglio.", "I punched by mistake.")}</h3><p>{t("Tocca <b>Annulla</b> nel messaggio in basso o accanto alla conferma. Dopo, apri il giorno nello storico e usa Modifica → Elimina.", "Tap <b>Undo</b> in the message at the bottom or next to the confirmation. Later, open the day in the history and use Edit → Delete.")}</p>
+<h3>{t("Ho timbrato per sbaglio.", "I punched by mistake.")}</h3><p>{t("Tocca <b>Annulla</b> accanto alla conferma, sotto il pulsante (resta 8 secondi). Dopo, apri il giorno nello storico e usa Modifica → Elimina.", "Tap <b>Undo</b> next to the confirmation, under the button (it stays 8 seconds). Later, open the day in the history and use Edit → Delete.")}</p>
 <h3>{t("Le ore non tornano con la busta paga.", "The hours don't match my payslip.")}</h3><p>{t("Controlla in Impostazioni le ore di ogni giorno e l'arrotondamento, e che le assenze siano segnate. Esporta il mese in Excel per vedere giorno per giorno.", "Check the hours for each day and the rounding in Settings, and that absences are recorded. Export the month to Excel to see it day by day.")}</p>
 <h3>{t("Cambio telefono.", "I'm changing phone.")}</h3><p>{t("Sul vecchio: Backup → Salva backup (in iCloud Drive). Sul nuovo: installa l'app, Backup → Ripristina da backup.", "On the old one: Backup → Save backup (to iCloud Drive). On the new one: install the app, Backup → Restore from backup.")}</p>
 <h3>{t("La stima della paga è quella vera?", "Is the pay estimate exact?")}</h3><p>{t("No, è indicativa: la busta paga include tasse, contributi e altre voci.", "No, it is only an estimate: the payslip includes taxes, contributions and other items.")}</p>"""),
@@ -100,9 +103,10 @@ def page(L):
     return f"""<!DOCTYPE html><html lang="{L}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; img-src 'self' https://teo07thenewgameplayer-prog.github.io; media-src 'self' https://teo07thenewgameplayer-prog.github.io; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
 <title>{t("Timbrature – Manuale", "Timbrature – User manual")}</title><meta name="description" content="{t("Manuale e video guida dell'app Timbrature.", "Manual and video guide for the Timbrature app.")}">
 <style>{CSS}</style></head><body><div class="wrap">
+<div class="back"><a href="./">{t("← Torna all'app", "← Back to the app")}</a></div>
 <header><a class="lang" href="{other[0]}" hreflang="{'en' if it else 'it'}">{other[1]}</a><h1>Timbrature</h1><p>{t("Manuale d'uso e video guida", "User manual and video guide")}</p></header>
-<p><a class="btn" href="{APP}">{t("Installa l'app", "Install the app")}</a></p>
-<div class="tip warn">{t("Se l'app è già installata, aprila sempre dall'<b>icona sulla schermata Home</b>. Aperta da qui, nel browser, è vuota: le tue ore sono solo nell'app sulla Home e non vengono cancellate.", "If the app is already installed, always open it from the <b>Home Screen icon</b>. Opened from here in the browser it is empty: your hours are only in the Home Screen app and are not deleted.")}</div>
+<p class="install"><a class="btn" href="{APP}">{t("Installa l'app", "Install the app")}</a></p>
+<div class="tip warn install">{t("Se l'app è già installata, aprila sempre dall'<b>icona sulla schermata Home</b>. Aperta da qui, nel browser, è vuota: le tue ore sono solo nell'app sulla Home e non vengono cancellate.", "If the app is already installed, always open it from the <b>Home Screen icon</b>. Opened from here in the browser it is empty: your hours are only in the Home Screen app and are not deleted.")}</div>
 <h2 id="video" style="border:0;margin-top:1em">{t("Video guida (1 minuto e mezzo)", "Video guide (90 seconds)")}</h2>
 <video controls playsinline preload="metadata" poster="{APP}guide/{L}-01.jpg"><source src="{APP}{vid}" type="video/mp4"></video>
 <p style="text-align:center;margin-top:0"><a href="{APP}{vid}">{t("Il video non parte? Aprilo da qui", "Video not playing? Open it here")}</a></p>

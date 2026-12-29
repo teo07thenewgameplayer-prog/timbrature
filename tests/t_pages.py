@@ -21,6 +21,8 @@ with sync_playwright() as p:
             check(f"{f}: niente errori o file mancanti", not errs and not bad, errs + bad)
             check(f"{f}: lingua giusta e link all'altra lingua", pg.evaluate("document.documentElement.lang") == lang and pg.locator("a.lang").count() == 1)
             check(f"{f}: niente scorrimento orizzontale", not pg.evaluate("document.documentElement.scrollWidth > innerWidth"))
+            css = pg.evaluate("[...document.styleSheets].flatMap(s=>[...s.cssRules]).map(r=>r.cssText).join(' ')")
+            check(f"{f}: nell'app installata c'è '← Torna all'app' (e nel browser no)", "display-mode: standalone" in css and pg.get_attribute(".back a", "href") == "./" and not pg.is_visible(".back a"))
             pg.close()
         # manifest valido
         ctx = b.new_context(viewport={"width": 390, "height": 844}, locale="it-IT"); pg = ctx.new_page()
