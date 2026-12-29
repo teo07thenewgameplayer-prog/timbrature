@@ -96,13 +96,15 @@ def page(L):
     ]
     other = ("manual.html", "English") if it else ("manuale.html", "Italiano")
     vid = f"guide/video-{L}.mp4"
-    return f"""<!DOCTYPE html><html lang="{L}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
+    return f"""<!DOCTYPE html><html lang="{L}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; img-src 'self' https://teo07thenewgameplayer-prog.github.io; media-src 'self' https://teo07thenewgameplayer-prog.github.io; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
 <title>{t("Timbrature – Manuale", "Timbrature – User manual")}</title><meta name="description" content="{t("Manuale e video guida dell'app Timbrature.", "Manual and video guide for the Timbrature app.")}">
 <style>{CSS}</style></head><body><div class="wrap">
 <header><a class="lang" href="{other[0]}" hreflang="{'en' if it else 'it'}">{other[1]}</a><h1>Timbrature</h1><p>{t("Manuale d'uso e video guida", "User manual and video guide")}</p></header>
-<p><a class="btn" href="{APP}">{t("Apri l'app", "Open the app")}</a></p>
+<p><a class="btn" href="{APP}">{t("Installa l'app", "Install the app")}</a></p>
+<div class="tip warn">{t("Se l'app è già installata, aprila sempre dall'<b>icona sulla schermata Home</b>. Aperta da qui, nel browser, è vuota: le tue ore sono solo nell'app sulla Home e non vengono cancellate.", "If the app is already installed, always open it from the <b>Home Screen icon</b>. Opened from here in the browser it is empty: your hours are only in the Home Screen app and are not deleted.")}</div>
 <h2 id="video" style="border:0;margin-top:1em">{t("Video guida (1 minuto e mezzo)", "Video guide (90 seconds)")}</h2>
-<video src="{vid}" controls playsinline preload="metadata" poster="guide/{L}-01.jpg"></video>
+<video controls playsinline preload="metadata" poster="{APP}guide/{L}-01.jpg"><source src="{APP}{vid}" type="video/mp4"></video>
+<p style="text-align:center;margin-top:0"><a href="{APP}{vid}">{t("Il video non parte? Aprilo da qui", "Video not playing? Open it here")}</a></p>
 <nav class="toc" aria-label="{t("Indice", "Contents")}"><b>{t("Indice", "Contents")}</b><ol>{''.join(f'<li><a href="#{i}">{h}</a></li>' for i,h,_ in secs)}</ol></nav>
 {''.join(f'<h2 id="{i}">{h}</h2>{b}' for i,h,b in secs)}
 <footer>{t("Timbrature è gratuita, senza pubblicità e senza account. I dati restano sul telefono.", "Timbrature is free, with no ads and no account. Your data stays on your phone.")} · <a href="https://github.com/teo07thenewgameplayer-prog/timbrature">GitHub</a></footer>

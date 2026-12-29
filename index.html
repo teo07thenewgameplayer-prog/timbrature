@@ -256,6 +256,11 @@
   </header>
 
   <main>
+  <div class="card safari" id="moveCard" hidden>
+    <b id="moveTitle"></b>
+    <ol class="sub" id="moveSteps" style="margin:6px 0 0;padding-left:1.2em"></ol>
+    <div class="btns" style="flex-direction:column"><button class="btn p" id="moveBk"></button><a class="btn s" id="moveGo" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://teo07thenewgameplayer-prog.github.io/timbrature/"></a></div>
+  </div>
   <div class="card safari" id="safariCard" hidden>
     <b data-en="⚠️ You are using the app inside the browser">⚠️ Stai usando l'app dentro Safari</b>
     <div class="sub" style="margin-top:4px" data-en="Punches made here are &lt;b&gt;not shared&lt;/b&gt; with the app on the Home Screen. Tap Share → &quot;Add to Home Screen&quot; and always use that.">Le timbrature fatte qui <b>non passano</b> all'app sulla schermata Home. Tocca Condividi → "Aggiungi alla schermata Home" e usa sempre quella.</div>
@@ -436,6 +441,17 @@
     const standalone = window.navigator.standalone || matchMedia("(display-mode: standalone)").matches;
     let ok = false; try { ok = localStorage.getItem("timbrature.safariOk") === "1"; } catch (e) {}
     $("safariCard").hidden = standalone || ok;
+    // app aperta da un indirizzo provvisorio (raw.githack.com): i dati vanno spostati sull'indirizzo ufficiale con il backup
+    const OFFICIAL = "teo07thenewgameplayer-prog.github.io";
+    if (/githack\.com$/i.test(location.hostname)) {
+      $("moveCard").hidden = false;
+      $("moveTitle").textContent = T("⚠️ Sposta l'app sull'indirizzo ufficiale", "⚠️ Move the app to the official address");
+      $("moveSteps").innerHTML = T(`<li>Tocca <b>Salva backup</b> e salvalo in File (iCloud Drive).</li><li>Tocca <b>Apri la nuova app</b>: si apre in Safari. Lì tocca Condividi → <b>Aggiungi alla schermata Home</b>.</li><li>Apri la nuova icona → <b>Backup</b> → <b>Ripristina da backup</b> e scegli il file.</li><li>Controlla che ci siano tutte le ore. Solo dopo elimina questa vecchia icona.</li>`,
+        `<li>Tap <b>Save backup</b> and save it in Files (iCloud Drive).</li><li>Tap <b>Open the new app</b>: it opens in Safari. There tap Share → <b>Add to Home Screen</b>.</li><li>Open the new icon → <b>Backup</b> → <b>Restore from backup</b> and pick the file.</li><li>Check that all your hours are there. Only then delete this old icon.</li>`);
+      $("moveBk").textContent = T("1. Salva backup", "1. Save backup");
+      $("moveGo").textContent = T("2. Apri la nuova app", "2. Open the new app");
+      $("moveBk").onclick = doBackup;
+    }
     $("safariOk").onclick = () => { try { localStorage.setItem("timbrature.safariOk", "1"); } catch (e) {} $("safariCard").hidden = true; $("punchBtn").focus({ preventScroll: true }); };
     ready = true;
     render();
@@ -1929,10 +1945,14 @@
   }
 
   // ---------- aggiornamenti ----------
-  const APP_VERSION = "5.3";
+  const APP_VERSION = "5.4";
   $("ver").textContent = APP_VERSION;
   // novità di ogni versione, mostrate una volta dopo l'aggiornamento
   const CHANGELOG = [
+    ["5.4", ["Se l'app è aperta da un indirizzo provvisorio, una guida passo passo per spostare le ore sull'indirizzo ufficiale con il backup.",
+             "Video guida più affidabile nel manuale."],
+            ["If the app is opened from a temporary address, a step-by-step guide moves your hours to the official address with a backup.",
+             "More reliable video guide in the manual."]],
     ["5.3", ["Orari previsti giorno per giorno (Impostazioni → Orario): entrata, uscita e pausa, le ore si calcolano da sole.",
              "Con l'orario impostato: avviso se non hai ancora timbrato, \"Sei ancora al lavoro?\" all'ora giusta da subito, orari proposti quando aggiungi un turno.",
              "Le ore si possono scrivere con i minuti: 8:45 = otto ore e tre quarti."],

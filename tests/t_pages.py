@@ -11,6 +11,8 @@ with sync_playwright() as p:
         for f, lang in [("manuale.html", "it"), ("manual.html", "en")]:
             pg = b.new_page(viewport={"width": 390, "height": 844}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
             bad = []; pg.on("response", lambda r: bad.append(r.url) if r.status >= 400 else None)
+            # il manuale prende video e immagini dall'indirizzo ufficiale: qui li serve la copia locale
+            pg.route("https://teo07thenewgameplayer-prog.github.io/timbrature/**", lambda r: r.fulfill(path=os.path.join(srv, r.request.url.split("/timbrature/")[1].split("?")[0])))
             pg.goto(f"http://localhost:8772/timbrature/{f}"); pg.wait_for_load_state("networkidle")
             imgs = pg.evaluate("Promise.all([...document.images].map(i=>fetch(i.src).then(r=>[i.src,r.ok&&r.headers.get('content-type').startsWith('image')])))")
             check(f"{f}: tutte le immagini esistono ({len(imgs)})", imgs and all(ok for _, ok in imgs), [s for s, ok in imgs if not ok])
