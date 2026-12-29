@@ -63,3 +63,16 @@ with sync_playwright() as p:
     check("backup di 3 settimane fa: avviso fisso, non si può rimandare", pg.is_visible("#bkCard") and not pg.is_visible("#bkLater") and "perdi le ore" in pg.inner_text("#bkCard"))
     pg.close(); b.close()
 summary()
+# --- due tipi di Excel ---
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    pg = page(b, start="2026-11-26T10:00:00"); seed(pg, dict(D))
+    pg.evaluate(SHARE); pg.click("#exportBtn"); pg.click("#xXlsxSend"); pg.wait_for_timeout(300); pg.keyboard.press("Escape")
+    f = pg.evaluate("window.__f"); path = os.path.join(tmp, f["name"]); open(path, "wb").write(base64.b64decode(f["b64"]))
+    wb = load_workbook(path); flat = " ".join(str(c) for ws in wb for r in ws.iter_rows(values_only=True) for c in r if c is not None)
+    check("Excel da inviare: nome, niente backup, niente note", f["name"] == "Ore-2026-11-da-inviare.xlsx" and "_backup" not in wb.sheetnames and "nota & <prova>" not in flat and "Note" not in [c.value for c in wb["Timbrature"][1]], (f["name"], wb.sheetnames))
+    check("Excel da inviare: orari, cantiere e km ci sono", "Via Roma 12" in flat and "36" in flat and "07:30" in flat)
+    pg.click("#backupBtn"); pg.wait_for_timeout(50); pg.set_input_files("#bFile", path); pg.wait_for_timeout(300)
+    check("l'Excel da inviare non viene scambiato per un backup", "non ci sono dati" in pg.inner_text("#bErr"))
+    pg.close(); b.close()
+summary()

@@ -1502,7 +1502,8 @@
       `<cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>` +
       rows.map((row, ri) => `<row r="${ri + 1}">${row.map((v, ci) => cell(v, ri + 1, ci)).join("")}</row>`).join("") + `</sheetData></worksheet>`;
   }
-  function buildXlsx(month) {
+  // forSend = versione da inviare (es. al datore di lavoro): senza note e senza il backup nascosto
+  function buildXlsx(month, forSend) {
     const now = Date.now(), H = 3600000, keys = Object.keys(days).filter(k => k.startsWith(month) && hasData(k)).sort();
     const B = (it, en) => ({ b: T(it, en) }), yes = T("Sì", "Yes");
     const r1 = [[B("Data", "Date"), B("Giorno", "Day"), B("Tipo", "Type"), B("Entrata", "In"), B("Uscita", "Out"), B("Ore", "Hours"), B("Note", "Notes"), B("Cantiere", "Site"), B("Auto propria", "Own car"), { b: "Km" }]];
@@ -1534,8 +1535,9 @@
     if (pay) r3.push([T("Paga oraria lorda", "Gross hourly pay"), { e: pay }], [T("Maggiorazione straordinari %", "Overtime premium %"), Number(settings.ot) || 0],
       [T("Extra notturno %", "Night extra %"), Number(settings.otN) || 0], [T("Extra domenica/festivi %", "Sunday/holiday extra %"), Number(settings.otF) || 0], [B("Stima lordo del mese", "Monthly gross estimate"), { e: st.total }]);
     r3.push(["", ""], [T("Creato con l'app Timbrature", "Created with the Timbrature app"), new Date().toLocaleString(LOC())]);
-    const sheets = [[T("Timbrature", "Punches"), sheetXML(r1, [12, 12, 18, 9, 9, 8, 40, 22, 13, 8])], [T("Giorni", "Days"), sheetXML(r2, [12, 12, 13, 15, 13, 12, 22, 22, 13, 8])], [T("Totali", "Totals"), sheetXML(r3, [32, 22])]];
-    sheets.push(backupSheet(Object.keys(days).filter(k => k.startsWith(month))));
+    const r1s = forSend ? r1.map(r => r.filter((_, i) => i !== 6)) : r1;   // colonna Note tolta
+    const sheets = [[T("Timbrature", "Punches"), sheetXML(r1s, forSend ? [12, 12, 18, 9, 9, 8, 22, 13, 8] : [12, 12, 18, 9, 9, 8, 40, 22, 13, 8])], [T("Giorni", "Days"), sheetXML(r2, [12, 12, 13, 15, 13, 12, 22, 22, 13, 8])], [T("Totali", "Totals"), sheetXML(r3, [32, 22])]];
+    if (!forSend) sheets.push(backupSheet(Object.keys(days).filter(k => k.startsWith(month))));
     return xlsxFrom(sheets);
   }
   // riepilogo dell'anno in Excel: una riga per mese
@@ -1606,10 +1608,13 @@
         <h3>${T("Esporta le ore", "Export hours")}</h3>
         <div class="field"><label>${T("Mese da esportare", "Month to export")}</label><input type="month" id="xMonth" value="${m}" max="${dayKey(new Date()).slice(0, 7)}"></div>
         ${withData.length ? `<div class="sub" style="margin:-4px 0 6px">${T("Mesi con timbrature:", "Months with punches:")}</div><div class="month-tabs" id="xMonths" style="flex-wrap:wrap">${withData.slice(0, 12).map(x => `<button data-xm="${x}" class="${x === m ? "sel" : ""}" aria-pressed="${x === m}">${esc(cap(fmtMonth(x)))}</button>`).join("")}</div>` : ""}
-        <div class="sub" style="margin:6px 0 14px">${has ? T(`<b>${esc(cap(fmtMonth(m)))}</b>: ${plural(n, "timbratura", "timbrature")}. <b>Excel</b>: il file del mese già calcolato (timbrature, giorni, totali), da salvare in File o inviare; contiene anche, in un foglio nascosto, i dati del mese per poterli rimettere nell'app. <b>PDF</b>: un foglio da mostrare o allegare.`,
-          `<b>${esc(cap(fmtMonth(m)))}</b>: ${plural(n, "punch", "punches")}. <b>Excel</b>: the month's file already calculated (punches, days, totals), to save in Files or send; a hidden sheet also holds the month's data so it can be put back in the app. <b>PDF</b>: a sheet to show or attach.`) : T(`Nessun dato per <b>${M}</b>: scegli un altro mese.`, `No data for <b>${M}</b>: choose another month.`)}</div>
+        <div class="sub" style="margin:6px 0 14px">${has ? T(`<b>${esc(cap(fmtMonth(m)))}</b>: ${plural(n, "timbratura", "timbrature")}. Due tipi di Excel già calcolati (timbrature, giorni, totali), oppure il PDF da mostrare o allegare.`,
+          `<b>${esc(cap(fmtMonth(m)))}</b>: ${plural(n, "punch", "punches")}. Two kinds of Excel already calculated (punches, days, totals), or the PDF to show or attach.`) : T(`Nessun dato per <b>${M}</b>: scegli un altro mese.`, `No data for <b>${M}</b>: choose another month.`)}</div>
         <div class="btns" style="flex-direction:column">
-          <button class="btn p" id="xXlsx" ${has ? "" : "disabled"}>${T(`Scarica Excel (.xlsx) di ${M}`, `Download Excel (.xlsx) for ${M}`)}</button>
+          <button class="btn p" id="xXlsx" ${has ? "" : "disabled"}>${T(`💾 Excel per te (con backup) – ${M}`, `💾 Excel for you (with backup) – ${M}`)}</button>
+          <div class="sub" style="margin:-2px 0 4px">${T("Da tenere in File → iCloud Drive: contiene tutto, anche le note, e serve a rimettere le ore nell'app.", "Keep it in Files → iCloud Drive: it has everything, notes included, and can put the hours back in the app.")}</div>
+          <button class="btn s" id="xXlsxSend" ${has ? "" : "disabled"}>${T(`📤 Excel da inviare – ${M}`, `📤 Excel to send – ${M}`)}</button>
+          <div class="sub" style="margin:-2px 0 4px">${T("Per il datore di lavoro o il commercialista: orari, totali, cantieri e km, senza note e senza backup.", "For your employer or accountant: times, totals, sites and km, without notes and without backup.")}</div>
           <button class="btn s" id="xPrint" ${has ? "" : "disabled"}>${T("Stampa / salva PDF", "Print / save PDF")}</button>
         </div>
         <details class="more" id="xMore"><summary>${T("Altri formati (testo)", "Other formats (text)")}</summary>
@@ -1627,6 +1632,10 @@
       };
       $("xXlsx").onclick = () => {
         try { shareFile(`${T("Ore", "Hours")}-${m}.xlsx`, buildXlsx(m), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"); }
+        catch (e) { toast(T("Creazione del file non riuscita", "Could not create the file")); }
+      };
+      $("xXlsxSend").onclick = () => {
+        try { shareFile(`${T("Ore", "Hours")}-${m}-${T("da-inviare", "to-send")}.xlsx`, buildXlsx(m, true), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"); }
         catch (e) { toast(T("Creazione del file non riuscita", "Could not create the file")); }
       };
       $("xPrint").onclick = () => printMonth(m);
@@ -2019,10 +2028,12 @@
   }
 
   // ---------- aggiornamenti ----------
-  const APP_VERSION = "5.5";
+  const APP_VERSION = "5.6";
   $("ver").textContent = APP_VERSION;
   // novità di ogni versione, mostrate una volta dopo l'aggiornamento
   const CHANGELOG = [
+    ["5.6", ["Due Excel: \"per te\" (con note e backup, da tenere in iCloud Drive) e \"da inviare\" (senza note né backup, per il datore di lavoro)."],
+            ["Two Excel files: \"for you\" (with notes and backup, to keep in iCloud Drive) and \"to send\" (without notes or backup, for your employer)."]],
     ["5.5", ["Ogni Excel esportato ora contiene anche le ore del mese in forma di backup: se l'app viene eliminata, in Backup → Ripristina puoi scegliere uno o più Excel e le ore tornano.",
              "Promemoria del backup ogni settimana; dopo 14 giorni senza backup l'avviso resta finché non lo fai.",
              "L'app chiede al telefono di non cancellare mai i suoi dati da solo."],
