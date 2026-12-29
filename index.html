@@ -127,9 +127,9 @@
   .veil.show{display:flex}
   .sheet{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;
     padding:20px 18px calc(env(safe-area-inset-bottom) + 20px);border-top:1px solid var(--line)}
-  .sheet{max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .sheet{max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
   .sheet h3{margin:0 0 14px;font-size:1.1875rem;padding-right:52px}
-  .sx{position:sticky;top:-20px;float:right;margin:-8px -6px 0 0;width:44px;height:44px;border-radius:50%;border:0;background:var(--card2);color:var(--text);font-size:1.0625rem;cursor:pointer;z-index:2}
+  .sx{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--card2);color:var(--text);font-size:1.0625rem;cursor:pointer;z-index:2}
   #sheet:focus{outline:none}
   .info [id^="i-"]{scroll-margin-top:64px}
   .sheet .btns.sticky{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));background:var(--card);margin:16px -18px 0;padding:12px 18px calc(env(safe-area-inset-bottom) + 12px);border-top:1px solid var(--line)}
@@ -142,6 +142,13 @@
   .field input[aria-invalid=true]{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
   .day-h .tot.abs{color:var(--muted);font-weight:600}
   .btn.warn{background:transparent;color:var(--text);border:2px solid var(--warn)}
+  .plan{display:grid;gap:6px}
+  .warn-t{color:var(--warn)}
+  .prow{display:grid;grid-template-columns:1fr 1fr 4em;gap:4px 6px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+  .prow b{grid-column:1/3;font-size:0.9375rem} .prow .ph{grid-column:3}
+  .phead{display:grid;grid-template-columns:1fr 1fr 4em;gap:6px;color:var(--muted);font-size:0.8125rem}
+  .prow input{width:100%;min-width:0;background:var(--card2);border:1px solid var(--edge);color:var(--text);border-radius:10px;padding:10px 6px;font:inherit;font-size:0.9375rem;min-height:44px}
+  .prow .ph{color:var(--muted);font-size:0.8125rem;text-align:right;white-space:nowrap}
   .seg.wrap{flex-wrap:wrap} .seg.wrap button{flex:1 1 45%}
   @media (max-width:359px){ .two{grid-template-columns:1fr} }
   html.ts2 .two{grid-template-columns:1fr}
@@ -505,6 +512,21 @@
     return Array.isArray(w) && w.length === 7 ? w.map(x => Number(x) || 0) : [t, t, t, t, t, 0, 0];
   }
   const dayTargetH = k => holidayName(k) ? 0 : weekHours()[(keyToDate(k).getDay() + 6) % 7];
+  // orario previsto del giorno (facoltativo): entrata, uscita e minuti di pausa, in minuti dalla mezzanotte
+  const hmToMin = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ""); return m && +m[1] < 24 && +m[2] < 60 ? +m[1] * 60 + +m[2] : null; };
+  const minToHm = m => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+  function planFor(k) {
+    if (!Array.isArray(settings.plan) || holidayName(k)) return null;
+    const x = settings.plan[(keyToDate(k).getDay() + 6) % 7];
+    if (!x) return null;
+    const i = hmToMin(x.in), o = hmToMin(x.out);
+    return i != null && o != null && o > i ? { in: i, out: o, brk: Math.max(0, Math.min(o - i, +x.brk || 0)) } : null;
+  }
+  // ore scritte come 8, 8,5, 8.75 oppure 8:45 (= 8 ore e 45 minuti)
+  const parseHours = v => { const t = String(v ?? "").trim().replace(",", "."); if (t === "") return 0;
+    const hm2 = /^(\d{1,2}):([0-5]\d)$/.exec(t); if (hm2) return +hm2[1] + +hm2[2] / 60;
+    return /^\d+(\.\d+)?$/.test(t) ? parseFloat(t) : NaN; };
+  const fmtHours = h => { h = Number(h) || 0; const m = Math.round(h * 60); return m % 60 ? `${Math.floor(m / 60)}:${pad(m % 60)}` : String(m / 60); };
   const targetFor = k => dayTargetH(k) * 3600000;
   // minuti notturni (22–06) e festivi/domenicali di un turno
   function splitMs(p, now) {
@@ -627,7 +649,7 @@
   let stillDismissed = (() => { try { return +localStorage.getItem("timbrature.still") || 0; } catch (e) { return 0; } })();
   function stillState(open, now) {
     if (!open || open.k !== dayKey(new Date(now))) return null;
-    const p = days[open.k].p[open.idx], u = usualExitMin();
+    const p = days[open.k].p[open.idx], u = planFor(open.k)?.out ?? usualExitMin();
     const at = keyToDate(open.k); at.setHours(0, u ?? 0, 0, 0);
     if (u == null || stillDismissed === p.i || at.getTime() <= p.i || now < at.getTime() + 45 * 60000) return null;
     return { p, at };
@@ -814,7 +836,8 @@
       $("dot").classList.add("on");
       {
         const first = open.k === today && tp.length ? tp[0].i : p.i;
-        $("statusTxt").innerHTML = `${T("In servizio dalle", "At work since")} <b>${hm(first)}</b>${open.k !== today ? " (" + esc(fmtDay(open.k)) + ")" : ""}${pauseToday && open.k === today ? ` · ${T("pausa", "break")} ${dur(pauseToday)}` : ""}`;
+        const plT = open.k === today ? planFor(today) : null, fm = new Date(first).getHours() * 60 + new Date(first).getMinutes();
+        $("statusTxt").innerHTML = `${T("In servizio dalle", "At work since")} <b>${hm(first)}</b>${plT && Math.abs(fm - plT.in) >= 5 ? ` (${T("previsto", "planned")} ${minToHm(plT.in)})` : ""}${open.k !== today ? " (" + esc(fmtDay(open.k)) + ")" : ""}${pauseToday && open.k === today ? ` · ${T("pausa", "break")} ${dur(pauseToday)}` : ""}`;
         btn.className = "punch-btn out";
         const exitAt = open.k === today ? predictedExit(now, workedToday, tgtToday, tp) : null;
         // sottotitolo: sempre riferito alla giornata (mai al solo tratto dopo la pausa)
@@ -837,6 +860,11 @@
       } else {
         $("statusTxt").innerHTML = !ready ? T("Caricamento…", "Loading…") : (last && last.o != null
           ? `${T("Fuori servizio · uscito alle", "Off duty · left at")} <b>${hm(last.o)}</b>` : T("Fuori servizio", "Off duty"));
+        // con l'orario previsto: ricorda l'entrata se non hai ancora timbrato
+        const pl = planFor(today), nm = new Date(now).getHours() * 60 + new Date(now).getMinutes();
+        if (ready && pl && !tp.length && !days[today]?.t) $("statusTxt").innerHTML += nm >= pl.in + 10 && nm < pl.out
+          ? ` · <b class="warn-t">${T(`entrata prevista alle ${minToHm(pl.in)}: non hai ancora timbrato`, `planned start ${minToHm(pl.in)}: not clocked in yet`)}</b>`
+          : nm < pl.in ? ` · ${T("entrata prevista alle", "planned start")} <b>${minToHm(pl.in)}</b>` : "";
         btn.innerHTML = T(`Timbra entrata<small>Inizia il turno ora</small>`, `Clock in<small>Start your shift now</small>`);
       }
     }
@@ -1055,24 +1083,29 @@
     // orari proposti: quelli abituali (non 09–18); se oggi non sono ancora passati, propone ieri
     const usualIn = (() => { const m = []; for (const kk of Object.keys(days).sort().reverse()) { const ps = days[kk].p; if (ps.length) { const d = new Date(ps[0].i); m.push(d.getHours() * 60 + d.getMinutes()); } if (m.length >= 15) break; }
       return m.length >= 3 ? m.sort((a, b) => a - b)[Math.floor(m.length / 2)] : 8 * 60; })();
-    const usualOut = usualExitMin() ?? Math.min(23 * 60, usualIn + Math.round((Number(settings.target) || 8) * 60) + 60);
+    const usualOut = (k && planFor(k)?.out) ?? usualExitMin() ?? Math.min(23 * 60, usualIn + Math.round((Number(settings.target) || 8) * 60) + 60);
     const hhmmOf = m => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
     const upz = (() => { const u = usualPause() || { start: 12 * 60, len: 3600000 };   // senza storico: pausa 12–13 (si può svuotare)
       return u.start > usualIn && u.start + u.len / 60000 < usualOut ? u : null; })();   // pausa pranzo abituale già proposta
     const nowD = new Date(), nowMin = nowD.getHours() * 60 + nowD.getMinutes();
     let dateVal = editing ? k : (presetDate || dayKey(nowD));
     if (!editing && !presetDate && nowMin < usualOut) { const y = new Date(nowD); y.setDate(y.getDate() - 1); dateVal = dayKey(y); }
+    // con l'orario previsto impostato, si propone quello del giorno scelto
+    const defsFor = dk => { const pl = planFor(dk); if (!pl) return { i: usualIn, o: usualOut, ps: upz ? upz.start : null, pe: upz ? upz.start + Math.round(upz.len / 60000) : null };
+      const ps0 = pl.brk ? Math.min(Math.max(usualPause()?.start ?? 12 * 60, pl.in + 30), pl.out - pl.brk - 30) : null;
+      return { i: pl.in, o: pl.out, ps: ps0, pe: ps0 != null ? ps0 + pl.brk : null }; };
+    const df = defsFor(dateVal);
     sheet.innerHTML = `
       <h3>${forgot ? T("A che ora sei uscito?", "What time did you leave?") : editing ? T("Modifica timbratura", "Edit punch") : T("Aggiungi", "Add")}</h3>
       ${!editing ? `<div class="seg" style="margin-bottom:14px"><button class="sel">${T("Turno di lavoro", "Work shift")}</button><button id="toAbs">${T("Ferie / assenza", "Leave / absence")}</button></div>` : ""}
       ${forgot ? `<div class="sub" style="margin-bottom:12px">${T(`Il turno iniziato ${esc(fmtDay(k))} alle ${hm(days[k].p[idx].i)} non è mai stato chiuso.`, `The shift started ${esc(fmtDay(k))} at ${hm(days[k].p[idx].i)} was never closed.`)}</div>` : ""}
       <div class="field"><label>${T("Giorno", "Day")}</label><input type="date" id="fDate" value="${dateVal}"></div>
-      <div class="field"><label>${T("Entrata", "Clock in")}</label><input type="time" id="fIn" value="${p ? hm(p.i) : hhmmOf(usualIn)}"></div>
-      <div class="field"><label>${T("Uscita", "Clock out")} ${editing && p.o == null && !forgot ? T("(vuoto = turno ancora in corso)", "(empty = shift still running)") : ""}</label><input type="time" id="fOut" value="${p ? (p.o != null ? hm(p.o) : forgot && usualExitMin() != null ? pad(Math.floor(usualExitMin() / 60)) + ":" + pad(usualExitMin() % 60) : "") : hhmmOf(usualOut)}"></div>
-      ${forgot && usualExitMin() != null ? `<div class="sub" style="margin:-4px 0 8px">${T("Ti ho proposto l'ora in cui esci di solito: correggila se serve.", "This is the time you usually leave: change it if needed.")}</div>` : ""}
+      <div class="field"><label>${T("Entrata", "Clock in")}</label><input type="time" id="fIn" value="${p ? hm(p.i) : hhmmOf(df.i)}"></div>
+      <div class="field"><label>${T("Uscita", "Clock out")} ${editing && p.o == null && !forgot ? T("(vuoto = turno ancora in corso)", "(empty = shift still running)") : ""}</label><input type="time" id="fOut" value="${p ? (p.o != null ? hm(p.o) : forgot && (planFor(k) || usualExitMin() != null) ? hhmmOf(usualOut) : "") : hhmmOf(df.o)}"></div>
+      ${forgot && (planFor(k) || usualExitMin() != null) ? `<div class="sub" style="margin:-4px 0 8px">${planFor(k) ? T("Ti ho proposto l'uscita prevista dal tuo orario: correggila se serve.", "This is the planned clock-out from your schedule: change it if needed.") : T("Ti ho proposto l'ora in cui esci di solito: correggila se serve.", "This is the time you usually leave: change it if needed.")}</div>` : ""}
       ${!editing && !forgot ? `<div class="two">
-        <div class="field"><label>${T("Pausa dalle (facoltativo)", "Break from (optional)")}</label><input type="time" id="fPs" value="${upz ? hhmmOf(upz.start) : ""}"></div>
-        <div class="field"><label>${T("Pausa alle", "Break until")}</label><input type="time" id="fPe" value="${upz ? hhmmOf(upz.start + Math.round(upz.len / 60000)) : ""}"></div>
+        <div class="field"><label>${T("Pausa dalle (facoltativo)", "Break from (optional)")}</label><input type="time" id="fPs" value="${df.ps != null ? hhmmOf(df.ps) : ""}"></div>
+        <div class="field"><label>${T("Pausa alle", "Break until")}</label><input type="time" id="fPe" value="${df.pe != null ? hhmmOf(df.pe) : ""}"></div>
       </div>
       <div class="sub" style="margin-top:-4px">${T("Con la pausa l'app crea due turni (prima e dopo) e la pausa non viene contata. Svuota i due campi se non hai fatto pausa.", "With a break the app creates two shifts (before and after) and the break is not counted. Clear both fields if you took no break.")}</div>` : ""}
       <div class="err" id="fErr"></div>
@@ -1085,6 +1118,12 @@
     showSheet();
     $("fCancel").onclick = closeSheet;
     if (!editing) $("toAbs").onclick = () => openAbsenceSheet(null, $("fDate").value);
+    if (!editing && !forgot) {
+      let touched = false;
+      ["fIn", "fOut", "fPs", "fPe"].forEach(id => $(id) && $(id).addEventListener("input", () => { touched = true; }));
+      $("fDate").addEventListener("change", () => { if (touched || !/^\d{4}-\d{2}-\d{2}$/.test($("fDate").value)) return; const x = defsFor($("fDate").value);
+        $("fIn").value = hhmmOf(x.i); $("fOut").value = hhmmOf(x.o); $("fPs").value = x.ps != null ? hhmmOf(x.ps) : ""; $("fPe").value = x.pe != null ? hhmmOf(x.pe) : ""; });
+    }
     if (editing && $("fDel")) {
       let armed = false;
       $("fDel").onclick = async () => {
@@ -1304,9 +1343,17 @@
       <div class="sub" style="margin:-6px 0 12px">${T("Le buste paga di solito usano le ore decimali (8,50 = otto ore e mezza).", "Payslips usually use decimal hours (8.50 = eight and a half hours).")}</div>
       <div class="field"><label>${T("Il tuo nome (compare sul PDF del mese)", "Your name (shown on the monthly PDF)")}</label><input type="text" id="sPerson" maxlength="60" autocomplete="name" value="${esc(settings.person || "")}"></div>
       <h4>${T("Orario", "Schedule")}</h4>
-      <div class="field"><label>${T("Ore lavorative al giorno (lun–ven)", "Working hours per day (Mon–Fri)")}</label><input type="text" id="sTarget" inputmode="decimal" value="${num(settings.target)}"></div>
+      <div class="field"><label>${T("Ore lavorative al giorno (lun–ven)", "Working hours per day (Mon–Fri)")}</label><input type="text" id="sTarget" inputmode="decimal" value="${fmtHours(settings.target)}"></div>
       <div class="field"><label>${T("Ore per ogni giorno (0 = riposo)", "Hours for each day (0 = rest)")}</label><div class="week">${weekHours().map((h, i) =>
-        `<div><label>${wd7()[i]}</label><input type="text" inputmode="decimal" id="sW${i}" value="${num(h)}"></div>`).join("")}</div></div>
+        `<div><label>${wd7()[i]}</label><input type="text" inputmode="decimal" id="sW${i}" value="${fmtHours(h)}"></div>`).join("")}</div></div>
+      <div class="sub" style="margin:-6px 0 10px">${T("Scrivi le ore con i minuti così: <b>8:45</b> = otto ore e tre quarti (8,75 in decimali). Attenzione: 8,45 vuol dire 8 ore e 27 minuti.", "Write hours with minutes like this: <b>8:45</b> = eight and three quarter hours (8.75 as decimals). Careful: 8.45 means 8 hours 27 minutes.")}</div>
+      <details class="more" id="sPlanBox" ${Array.isArray(settings.plan) && settings.plan.some(Boolean) ? "open" : ""}><summary>${T("Orari previsti giorno per giorno (facoltativo)", "Planned times day by day (optional)")}</summary>
+        <div class="sub" style="margin-bottom:8px">${T("Entrata, uscita e minuti di pausa: le ore del giorno si calcolano da sole. Servono per l'uscita prevista, l'avviso \"Sei ancora al lavoro?\", gli orari proposti quando aggiungi un turno e l'avviso se non hai ancora timbrato.", "Clock-in, clock-out and break minutes: the day's hours are calculated automatically. Used for the expected finish, the \"Still at work?\" reminder, the times suggested when adding a shift and the reminder if you haven't clocked in yet.")}</div>
+        <div class="plan"><div class="phead" aria-hidden="true"><span>${T("Entrata", "Clock in")}</span><span>${T("Uscita", "Clock out")}</span><span>${T("Pausa (min)", "Break (min)")}</span></div>${wd7().map((n, i) => { const x = (Array.isArray(settings.plan) && settings.plan[i]) || {};
+          return `<div class="prow"><b>${n}</b><span class="ph" id="sPh${i}"></span><input type="time" id="sPi${i}" aria-label="${n} ${T("entrata", "clock-in")}" value="${esc(x.in || "")}"><input type="time" id="sPo${i}" aria-label="${n} ${T("uscita", "clock-out")}" value="${esc(x.out || "")}"><input type="text" inputmode="numeric" id="sPb${i}" aria-label="${n} ${T("minuti di pausa", "break minutes")}" placeholder="0" value="${x.in && x.brk ? +x.brk : ""}"></div>`; }).join("")}</div>
+        <div class="sub" style="margin-top:6px">${T("Lascia vuoto un giorno di riposo.", "Leave rest days empty.")}</div>
+        <button class="btn s" id="sPlanCopy" style="width:100%;margin-top:8px">${T("Copia il lunedì su martedì–giovedì", "Copy Monday to Tuesday–Thursday")}</button>
+      </details>
       <div class="field"><label>${T("Arrotondamento (come il badge aziendale)", "Rounding (like the company badge)")}</label>${seg("sRound", [0, 5, 10, 15, 30].map(m => [m, m ? m + " min" : T("No", "Off")]), "r")}</div>
       <div class="sub" style="margin-top:-4px">${T("Con l'arrotondamento l'entrata va al blocco successivo e l'uscita a quello precedente (es. 15 min: 08:07 → 08:15, 17:08 → 17:00).", "With rounding, clock-in goes to the next block and clock-out to the previous one (e.g. 15 min: 08:07 → 08:15, 17:08 → 17:00).")}</div>
       <div class="field" style="margin-top:12px"><label>${T("Festività nazionali", "Public holidays")}</label>${seg("sHol", [["it", T("Italia", "Italy")], ["none", T("Nessuna (lavoro all'estero)", "None (working abroad)")]], "h")}</div>
@@ -1344,20 +1391,37 @@
       paint();
       $(id).onclick = e => { const b = e.target.closest("button"); if (b) { set(b.dataset[attr]); paint(); } };
     }
+    const planRow = i => { const a = hmToMin($("sPi" + i).value), b = hmToMin($("sPo" + i).value), br = $("sPb" + i).value.trim() === "" ? 0 : +$("sPb" + i).value;
+      return a != null && b != null && b > a && Number.isInteger(br) && br >= 0 && br < b - a ? { a, b, br } : null; };
+    const planSync = () => { for (let i = 0; i < 7; i++) { const r = planRow(i); $("sPh" + i).textContent = r ? fmtHours((r.b - r.a - r.br) / 60) + "h" : "";
+      if (r) $("sW" + i).value = fmtHours((r.b - r.a - r.br) / 60); } };
+    sheet.querySelectorAll(".plan input").forEach(x => x.addEventListener("input", planSync));
+    planSync();
+    $("sPlanCopy").onclick = () => { for (let i = 1; i <= 3; i++) { $("sPi" + i).value = $("sPi0").value; $("sPo" + i).value = $("sPo0").value; $("sPb" + i).value = $("sPb0").value; } planSync(); sheetDirty = true; };
     const t0 = $("sTarget").value, follow = [0, 1, 2, 3, 4].filter(i => $("sW" + i).value === t0);   // giorni uguali alle ore di lun–ven all'apertura
-    $("sTarget").addEventListener("input", () => { const v = $("sTarget").value.trim(); if (!/^\d{1,2}([.,]\d{1,2})?$/.test(v)) return; follow.forEach(i => { $("sW" + i).value = v; }); });
+    $("sTarget").addEventListener("input", () => { const v = $("sTarget").value.trim(); if (isNaN(parseHours(v)) || v === "") return; follow.forEach(i => { if (!planRow(i)) $("sW" + i).value = v; }); });
     $("sColors").onclick = e => { const b = e.target.closest("[data-c]"); if (b) { color = b.dataset.c; sheet.querySelectorAll(".sw").forEach(x => x.classList.toggle("sel", x === b)); } };
     $("sCancel").onclick = closeSheet;
     $("sSave").onclick = async () => {
       const parse = id => { const t = String($(id).value).trim().replace(",", "."); return t === "" ? 0 : /^\d+(\.\d+)?$/.test(t) ? parseFloat(t) : NaN; };   // "8x" non è un numero
-      const target = parse("sTarget"), pay = parse("sPay"), ot = parse("sOt"), otN = parse("sOtN"), otF = parse("sOtF");
+      const parseH = id => parseHours($(id).value);   // ore: anche 8:45
+      const target = parseH("sTarget"), pay = parse("sPay"), ot = parse("sOt"), otN = parse("sOtN"), otF = parse("sOtF");
       sheet.querySelectorAll("[aria-invalid]").forEach(x => x.removeAttribute("aria-invalid"));
       const err = (it, en, id) => { const e = $("sErr"); e.textContent = T(it, en); const f = id && $(id);
         if (f) { f.setAttribute("aria-invalid", "true"); f.setAttribute("aria-describedby", "sErr"); const d = f.closest("details"); if (d) d.open = true;
           (f.closest(".week") ? f.closest(".field") : f.closest(".field") || f).after(e); f.focus(); f.scrollIntoView({ block: "center" }); } };
       const kmRate = parse("sKmRate");
       if (isNaN(target) || target < 0 || target > 24) return err("Ore al giorno: scrivi un numero tra 0 e 24 (es. 8 o 7,5).", "Hours per day: enter a number between 0 and 24 (e.g. 8 or 7.5).", "sTarget");
-      const week = WD_IT.map((_, i) => parse("sW" + i));
+      const week = WD_IT.map((_, i) => parseH("sW" + i));
+      // orari previsti: una riga è valida solo se entrata < uscita e la pausa ci sta
+      const plan = [];
+      for (let i = 0; i < 7; i++) {
+        const a = $("sPi" + i).value, b = $("sPo" + i).value, br = $("sPb" + i).value.trim();
+        if (!a && !b) { plan.push(null); continue; }
+        const r = planRow(i);
+        if (!r || (br !== "" && !/^\d{1,3}$/.test(br))) return err(`${WD_IT[i]}: entrata, uscita e pausa non tornano (es. 07:00, 17:00, 60).`, `${WD_EN[i]}: clock-in, clock-out and break don't add up (e.g. 07:00, 17:00, 60).`, !a ? "sPi" + i : !b ? "sPo" + i : "sPb" + i);
+        plan.push({ in: a, out: b, brk: r.br }); week[i] = Math.round((r.b - r.a - r.br) / 60 * 100) / 100;
+      }
       if (week.some(h => isNaN(h) || h < 0 || h > 24)) return err("Ore per giorno: numeri tra 0 e 24.", "Hours per day: numbers between 0 and 24.", "sW" + week.findIndex(h => isNaN(h) || h < 0 || h > 24));
       if (isNaN(pay) || pay < 0 || pay > 1000) return err("Paga oraria non valida (es. 9,50).", "Invalid hourly pay (e.g. 9.50).", "sPay");
       if (isNaN(ot) || ot < 0 || ot > 300) return err("Maggiorazione non valida (es. 25).", "Invalid premium (e.g. 25).", "sOt");
@@ -1372,7 +1436,7 @@
         patron = `${pad(mm)}-${pad(dd)}`;
       }
       const snap = snapshot();
-      settings = Object.assign({}, settings, { askCar, kmRate, target, week, round, otN, otF, pay, ot, color, theme, textSize, lang, fmt, hol, patron, cur, person: $("sPerson").value.trim().slice(0, 60), name: $("sName").value.trim().slice(0, 40) || DEFAULTS.name });
+      settings = Object.assign({}, settings, { askCar, kmRate, target, week, round, otN, otF, pay, ot, color, theme, textSize, lang, fmt, hol, patron, cur, plan: plan.some(Boolean) ? plan : null, person: $("sPerson").value.trim().slice(0, 60), name: $("sName").value.trim().slice(0, 40) || DEFAULTS.name });
       if (!commit(snap)) { $("sErr").textContent = failMsg(); return; }
       closeSheet(); render(); undoToast(T("Impostazioni salvate", "Settings saved"), snap);
     };
@@ -1630,6 +1694,8 @@
     if (typeof js.patron === "string" && /^(\d{2}-\d{2})?$/.test(js.patron)) okS.patron = js.patron;
     if (CURS.includes(js.cur)) okS.cur = js.cur;
     if (typeof js.person === "string") okS.person = js.person.slice(0, 60);
+    if (Array.isArray(js.plan) && js.plan.length === 7) okS.plan = js.plan.map(x => x && typeof x === "object" && /^\d{2}:\d{2}$/.test(x.in) && /^\d{2}:\d{2}$/.test(x.out) && x.out > x.in
+      ? { in: x.in, out: x.out, brk: Math.max(0, Math.min(600, Math.round(+x.brk) || 0)) } : null);
     return okS;
   }
   // legge dati (backup, copia di sicurezza): restituisce i giorni validi o null
@@ -1715,7 +1781,7 @@
 
   // ---------- info ----------
   function openInfo(anchor) {
-    const wh = weekHours().map((h, i) => `${wd7()[i]} ${num1(h)}h`).join(" · ");
+    const wh = weekHours().map((h, i) => `${wd7()[i]} ${fmtHours(h)}h`).join(" · ");
     const rnd = Number(settings.round) || 0;
     const manual = LANG === "en" ? "manual.html" : "manuale.html";
     sheet.innerHTML = `<div class="info">
@@ -1741,6 +1807,8 @@
       <h4>🧮 How hours are counted</h4>
       <ul>
         <li>Only <b>whole minutes</b> count (08:00:50 is 08:00).</li>
+        <li><b>Planned times</b> (optional): in Settings → Schedule enter clock-in, clock-out and break minutes for each day (e.g. Mon–Thu 07:00–17:00 with 60 min, Fri 07:00–12:30). Hours are calculated automatically; the app reminds you if you haven't clocked in, suggests those times when you add a shift and asks "Still at work?" 45 minutes after the planned finish.</li>
+        <li>Hours can be written with minutes: <b>8:45</b> = 8 hours 45 minutes (8.45 would mean 8 hours 27 minutes).</li>
         <li><b>Expected hours per day</b>: ${wh}. Change them in Settings; 0 = rest day.</li>
         <li>Anything above the expected hours is <b>overtime</b>. On rest days and <b>public holidays</b> all hours worked are overtime. Italian public holidays can be turned off in Settings if you work abroad.</li>
         <li><b>Rounding</b>: ${rnd ? `on, ${rnd} minutes: clock-in goes to the next block and clock-out to the previous one.` : "off (turn it on in Settings if your company rounds punches)."}</li>
@@ -1803,6 +1871,8 @@
       <h4>🧮 Come conta le ore</h4>
       <ul>
         <li>Conta i <b>minuti interi</b> (08:00:50 vale 08:00).</li>
+        <li><b>Orari previsti</b> (facoltativo): in Impostazioni → Orario puoi scrivere entrata, uscita e minuti di pausa di ogni giorno (es. lun–gio 07:00–17:00 con 60 min, ven 07:00–12:30). Le ore si calcolano da sole; l'app ti avvisa se non hai ancora timbrato, propone quegli orari quando aggiungi un turno e chiede "Sei ancora al lavoro?" 45 minuti dopo l'uscita prevista.</li>
+        <li>Le ore si scrivono anche con i minuti: <b>8:45</b> = 8 ore e 45 minuti (8,45 invece vuol dire 8 ore e 27 minuti).</li>
         <li><b>Ore previste per giorno</b>: ${wh}. Si cambiano in Impostazioni; 0 = giorno di riposo. Se non hai mai scelto l'orario, l'app conta lunedì–venerdì e il weekend come riposo.</li>
         <li>Oltre le ore previste è <b>straordinario</b>. Nei giorni di riposo e nelle <b>festività nazionali</b> (Natale, Pasquetta, 25 aprile…) tutte le ore lavorate sono straordinario.</li>
         <li><b>Arrotondamento</b>: ${rnd ? `attivo a ${rnd} minuti: l'entrata va al blocco successivo e l'uscita a quello precedente (es. 08:07 → 08:${pad(Math.ceil(7 / rnd) * rnd)}).` : "disattivato (si attiva in Impostazioni se la tua azienda arrotonda le timbrature)."}</li>
@@ -1859,10 +1929,16 @@
   }
 
   // ---------- aggiornamenti ----------
-  const APP_VERSION = "5.2";
+  const APP_VERSION = "5.3";
   $("ver").textContent = APP_VERSION;
   // novità di ogni versione, mostrate una volta dopo l'aggiornamento
   const CHANGELOG = [
+    ["5.3", ["Orari previsti giorno per giorno (Impostazioni → Orario): entrata, uscita e pausa, le ore si calcolano da sole.",
+             "Con l'orario impostato: avviso se non hai ancora timbrato, \"Sei ancora al lavoro?\" all'ora giusta da subito, orari proposti quando aggiungi un turno.",
+             "Le ore si possono scrivere con i minuti: 8:45 = otto ore e tre quarti."],
+            ["Planned times day by day (Settings → Schedule): clock-in, clock-out and break, hours are calculated automatically.",
+             "With a schedule: reminder if you haven't clocked in, \"Still at work?\" at the right time from day one, suggested times when adding a shift.",
+             "Hours can be written with minutes: 8:45 = eight and three quarter hours."]],
     ["5.2", ["Totali di settimana e mese coerenti con lo storico anche quando lo straordinario è da confermare.",
              "Il giorno con l'uscita dimenticata è segnato nello storico; le pause si contano a minuti interi.",
              "Più sicurezza: protezioni contro codice nascosto nei testi e nei backup, l'app non si apre dentro altri siti, un link non può timbrare al posto tuo."],
