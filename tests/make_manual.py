@@ -79,9 +79,10 @@ def page(L):
 <li>{t("<b>Testo più grande</b>, tema scuro/chiaro, colore e nome dell'app.", "<b>Larger text</b>, dark/light theme, colour and app name.")}</li></ul>"""),
       ("backup", t("Dati, backup e sicurezza", "Data, backup and safety"), f"""
 <p>{t("Le timbrature restano <b>solo sul tuo telefono</b>: nessuno le vede. Per non perderle:", "Your punches stay <b>only on your phone</b>: nobody else sees them. To never lose them:")}</p>
-<ul><li>{t("Fai ogni tanto un <b>Backup</b> e salvalo in File → iCloud Drive (l'app te lo ricorda una volta al mese). Con <b>Ripristina</b> lo rimetti su un telefono nuovo.", "Make a <b>Backup</b> now and then and save it in Files → iCloud Drive (the app reminds you once a month). <b>Restore</b> puts it back on a new phone.")}</li>
+<ul><li>{t("Fai ogni tanto un <b>Backup</b> e salvalo in File → iCloud Drive (l'app te lo ricorda ogni settimana). Con <b>Ripristina</b> lo rimetti su un telefono nuovo.", "Make a <b>Backup</b> now and then and save it in Files → iCloud Drive (the app reminds you every week). <b>Restore</b> puts it back on a new phone.")}</li>
 <li>{t("L'app tiene da sola una <b>copia automatica</b> al giorno (le ultime 3) e salva i dati prima di ogni ripristino: le trovi in <b>Backup</b>.", "The app keeps an <b>automatic copy</b> each day (the last 3) and saves your data before any restore: you find them in <b>Backup</b>.")}</li>
-<li>{t("Non cancellare l'icona dalla Home: su iPhone cancellerebbe anche i dati.", "Do not delete the Home Screen icon: on iPhone that would delete the data too.")}</li>
+<li><b>{t("Non cancellare l'icona dalla Home: su iPhone cancella anche tutte le ore che non sono in un backup.", "Do not delete the Home Screen icon: on iPhone it also deletes every hour that is not in a backup.")}</b></li>
+<li>{t("Anche ogni <b>Excel esportato</b> contiene le ore del suo mese: in Backup → <b>Ripristina da backup o da Excel</b> scegli uno o più Excel e le ore mancanti tornano nell'app.", "Every <b>exported Excel file</b> also contains its month's hours: in Backup → <b>Restore from backup or Excel</b> pick one or more Excel files and the missing hours come back.")}</li>
 <li>{t("Gli aggiornamenti non toccano mai i dati.", "Updates never touch your data.")}</li></ul>"""),
       ("more", t("Altre cose utili", "Other useful things"), f"""
 <ul><li>{t("<b>Funziona senza internet</b>, anche in cantiere senza campo.", "<b>Works without internet</b>, even on a site with no signal.")}</li>

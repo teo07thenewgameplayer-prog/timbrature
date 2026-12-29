@@ -129,7 +129,7 @@ with sync_playwright() as p:
         pg.keyboard.press("Escape"); pg.wait_for_timeout(30)
     pg.evaluate(SHARE); pg.click("#exportBtn"); pg.click("#xXlsx"); pg.wait_for_timeout(300); pg.keyboard.press("Escape")
     f = pg.evaluate("window.__f"); wb = load_workbook(io.BytesIO(base64.b64decode(f["b64"])))
-    check("EN: Excel in inglese", wb.sheetnames == ["Punches", "Days", "Totals"] and f["name"].startswith("Hours-"), wb.sheetnames)
+    check("EN: Excel in inglese", wb.sheetnames == ["Punches", "Days", "Totals", "_backup"] and f["name"].startswith("Hours-"), wb.sheetnames)
     pg.click("#settingsBtn"); pg.wait_for_timeout(50); pg.click("#sLang [data-l='it']"); pg.click("#sSave"); pg.wait_for_timeout(50)
     check("cambio lingua → italiano subito", pg.inner_text("#hStorico") == "Storico" and "Timbra uscita" in pg.inner_text("#punchBtn"))
     check("nessun errore JS (EN)", not pg._errs, pg._errs)

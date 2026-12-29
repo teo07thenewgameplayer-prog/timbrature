@@ -115,9 +115,10 @@
   .tools.two-up{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 14px}
   .tool{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:12px 6px;min-height:52px;font-size:0.875rem;cursor:pointer;text-transform:none}
   .bkbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 18px;margin-bottom:14px;font-size:0.875rem}
-  .bkbar .p{min-height:40px;padding:0 14px;border-radius:12px;border:0;background:var(--accent-bg);color:#fff;font-weight:600;font-size:0.875rem;cursor:pointer}
+  .bkbar .p{min-height:44px;padding:0 14px;border-radius:12px;border:0;background:var(--accent-bg);color:#fff;font-weight:600;font-size:0.875rem;cursor:pointer}
   .safari{border-color:var(--warn)}
   .bkbar .acts{display:flex;gap:4px}
+  .bkbar.urgent{border:2px solid var(--warn)} .bkwarn{font-weight:600}
   .showall{display:block;width:100%;min-height:48px;margin:0 0 10px;background:var(--card);border:1px dashed var(--line);border-radius:14px;color:var(--accent-text);font-weight:600;font-size:0.9375rem;cursor:pointer}
   .mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 4px 8px}
   .mrow .mtot{margin:0}
@@ -1534,6 +1535,7 @@
       [T("Extra notturno %", "Night extra %"), Number(settings.otN) || 0], [T("Extra domenica/festivi %", "Sunday/holiday extra %"), Number(settings.otF) || 0], [B("Stima lordo del mese", "Monthly gross estimate"), { e: st.total }]);
     r3.push(["", ""], [T("Creato con l'app Timbrature", "Created with the Timbrature app"), new Date().toLocaleString(LOC())]);
     const sheets = [[T("Timbrature", "Punches"), sheetXML(r1, [12, 12, 18, 9, 9, 8, 40, 22, 13, 8])], [T("Giorni", "Days"), sheetXML(r2, [12, 12, 13, 15, 13, 12, 22, 22, 13, 8])], [T("Totali", "Totals"), sheetXML(r3, [32, 22])]];
+    sheets.push(backupSheet(Object.keys(days).filter(k => k.startsWith(month))));
     return xlsxFrom(sheets);
   }
   // riepilogo dell'anno in Excel: una riga per mese
@@ -1543,14 +1545,22 @@
     for (const m of ys.months) rows.push([cap(fmtMonth(m.m)), { h: m.st.worked / H }, { h: m.st.ot / H }, { h: (m.st.abs.ferie || 0) / H }, { h: (m.st.abs.malattia || 0) / H }, { h: (m.st.abs.permesso || 0) / H }, m.st.days, Math.round(m.st.km * 10) / 10, Number(settings.pay) ? { e: m.st.total } : ""]);
     const t = ys.tot;
     rows.push([{ b: T("Totale", "Total") }, { h: t.worked / H }, { h: t.ot / H }, { h: (t.abs.ferie || 0) / H }, { h: (t.abs.malattia || 0) / H }, { h: (t.abs.permesso || 0) / H }, t.days, Math.round(t.km * 10) / 10, Number(settings.pay) ? { e: t.total } : ""]);
-    return xlsxFrom([[String(year), sheetXML(rows, [18, 13, 13, 13, 13, 14, 8, 14, 14])]]);
+    return xlsxFrom([[String(year), sheetXML(rows, [18, 13, 13, 13, 13, 14, 8, 14, 14])], backupSheet(Object.keys(days).filter(k => k.startsWith(year + "-")))]);
+  }
+  // foglio nascosto con i dati in formato backup: così ogni Excel esportato serve anche a rimettere le ore nell'app
+  const BK_MARK = "TBK1|";
+  function backupSheet(dayKeys) {
+    const sel = {}; dayKeys.forEach(k => { if (days[k]) sel[k] = days[k]; });
+    const json = JSON.stringify({ app: "timbrature", v: 1, days: sel, settings }), parts = [];
+    for (let i = 0; i < json.length; i += 30000) parts.push(json.slice(i, i + 30000));
+    return ["_backup", sheetXML(parts.map((c, i) => [`${BK_MARK}${i}|${parts.length}|${c}`]), [30]), true];
   }
   function xlsxFrom(sheets) {
     const ns = 'xmlns="http://schemas.openxmlformats.org/package/2006/relationships"';
     const files = [
       { name: "[Content_Types].xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>` },
       { name: "_rels/.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships ${ns}><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
-      { name: "xl/workbook.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map(([n], i) => `<sheet name="${n}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets></workbook>` },
+      { name: "xl/workbook.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map(([n, , hid], i) => `<sheet name="${n}" sheetId="${i + 1}"${hid ? ' state="hidden"' : ""} r:id="rId${i + 1}"/>`).join("")}</sheets></workbook>` },
       { name: "xl/_rels/workbook.xml.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships ${ns}>${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
       { name: "xl/styles.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="3"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="0.00"/><numFmt numFmtId="166" formatCode="#,##0.00 &quot;${xmlEsc(curSym())}&quot;"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="166" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>` },
       ...sheets.map(([, x], i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, data: x }))
@@ -1596,8 +1606,8 @@
         <h3>${T("Esporta le ore", "Export hours")}</h3>
         <div class="field"><label>${T("Mese da esportare", "Month to export")}</label><input type="month" id="xMonth" value="${m}" max="${dayKey(new Date()).slice(0, 7)}"></div>
         ${withData.length ? `<div class="sub" style="margin:-4px 0 6px">${T("Mesi con timbrature:", "Months with punches:")}</div><div class="month-tabs" id="xMonths" style="flex-wrap:wrap">${withData.slice(0, 12).map(x => `<button data-xm="${x}" class="${x === m ? "sel" : ""}" aria-pressed="${x === m}">${esc(cap(fmtMonth(x)))}</button>`).join("")}</div>` : ""}
-        <div class="sub" style="margin:6px 0 14px">${has ? T(`<b>${esc(cap(fmtMonth(m)))}</b>: ${plural(n, "timbratura", "timbrature")}. <b>Excel</b>: il file del mese già calcolato (timbrature, giorni, totali), da salvare in File o inviare. <b>PDF</b>: un foglio da mostrare o allegare.`,
-          `<b>${esc(cap(fmtMonth(m)))}</b>: ${plural(n, "punch", "punches")}. <b>Excel</b>: the month's file already calculated (punches, days, totals), to save in Files or send. <b>PDF</b>: a sheet to show or attach.`) : T(`Nessun dato per <b>${M}</b>: scegli un altro mese.`, `No data for <b>${M}</b>: choose another month.`)}</div>
+        <div class="sub" style="margin:6px 0 14px">${has ? T(`<b>${esc(cap(fmtMonth(m)))}</b>: ${plural(n, "timbratura", "timbrature")}. <b>Excel</b>: il file del mese già calcolato (timbrature, giorni, totali), da salvare in File o inviare; contiene anche, in un foglio nascosto, i dati del mese per poterli rimettere nell'app. <b>PDF</b>: un foglio da mostrare o allegare.`,
+          `<b>${esc(cap(fmtMonth(m)))}</b>: ${plural(n, "punch", "punches")}. <b>Excel</b>: the month's file already calculated (punches, days, totals), to save in Files or send; a hidden sheet also holds the month's data so it can be put back in the app. <b>PDF</b>: a sheet to show or attach.`) : T(`Nessun dato per <b>${M}</b>: scegli un altro mese.`, `No data for <b>${M}</b>: choose another month.`)}</div>
         <div class="btns" style="flex-direction:column">
           <button class="btn p" id="xXlsx" ${has ? "" : "disabled"}>${T(`Scarica Excel (.xlsx) di ${M}`, `Download Excel (.xlsx) for ${M}`)}</button>
           <button class="btn s" id="xPrint" ${has ? "" : "disabled"}>${T("Stampa / salva PDF", "Print / save PDF")}</button>
@@ -1690,6 +1700,33 @@
     if ($("yXlsx")) $("yXlsx").onclick = () => { try { shareFile(`${T("Ore", "Hours")}-${year}.xlsx`, buildYearXlsx(year), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"); } catch (e) { toast(T("Creazione del file non riuscita", "Could not create the file")); } };
     sheet.querySelectorAll("button[data-ym]").forEach(b => b.onclick = () => { selMonth = b.dataset.ym; closeSheet(); render(); document.getElementById("hStorico").scrollIntoView({ behavior: smooth(), block: "start" }); });
   }
+  async function readXlsxBackup(buf) {
+    const u8 = new Uint8Array(buf), dv = new DataView(buf);
+    let e = -1; for (let i = u8.length - 22; i >= Math.max(0, u8.length - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+    if (e < 0) return null;
+    const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true);
+    const dec = new TextDecoder(), texts = [];
+    for (let k = 0; k < n && p + 46 <= u8.length; k++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) break;
+      const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+      const name = dec.decode(u8.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+      if (!/^xl\/(worksheets\/sheet\d+|sharedStrings)\.xml$/.test(name)) continue;
+      const start = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), raw = u8.subarray(start, start + csize);
+      let bytes = raw;
+      if (method === 8) { if (typeof DecompressionStream === "undefined") continue; bytes = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()); }
+      else if (method !== 0) continue;
+      texts.push(dec.decode(bytes));
+    }
+    const unx = t => t.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d)).replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&amp;/g, "&");
+    const chunks = {}; let total = 0;
+    for (const x of texts) for (const m of x.matchAll(/<t(?:\s[^>]*)?>([^<]*)<\/t>/g)) {
+      const t = unx(m[1]); if (!t.startsWith(BK_MARK)) continue;
+      const mm = /^TBK1\|(\d+)\|(\d+)\|/.exec(t); if (!mm) continue;
+      chunks[+mm[1]] = t.slice(mm[0].length); total = +mm[2];
+    }
+    if (!total || Object.keys(chunks).length !== total) return null;
+    return parseData(Array.from({ length: total }, (_, i) => chunks[i]).join(""), true);
+  }
   // impostazioni lette da un backup: si tengono solo valori validi
   function cleanSettings(js) {
     const okS = {}; js = js || {};
@@ -1743,10 +1780,11 @@
     try { const d = parseData(localStorage.getItem(RESCUE_KEY + ".before") || ""); if (d) copies.push({ id: "before", label: T("Dati di prima dell'ultimo ripristino", "Data before the last restore"), data: d }); } catch (e) {}
     sheet.innerHTML = `
       <h3>${T("Backup dei dati", "Data backup")}</h3>
+      <div class="card safari" style="margin:0 0 12px;padding:12px 14px"><b>${T("⚠️ Se elimini l'icona dell'app, le ore che non sono in un backup vanno perse.", "⚠️ If you delete the app icon, hours that are not in a backup are lost.")}</b><div class="sub" style="margin-top:4px">${T("Anche ogni Excel esportato contiene le ore del suo mese e serve a rimetterle nell'app.", "Every exported Excel file also contains its month's hours and can put them back in the app.")}</div></div>
       <div class="sub" style="margin-bottom:14px">${T("I dati sono salvati solo su questo telefono. Fai ogni tanto un backup e salvalo in File → iCloud Drive: se il telefono si rompe o lo cambi, potrai ripristinarlo.", "Your data is stored only on this phone. Make a backup now and then and save it in Files → iCloud Drive: if the phone breaks or you change it, you can restore it.")}<br><b>${T("Ultimo backup:", "Last backup:")}</b> ${lastBackup() ? D(lastBackup()) : T("mai", "never")}.</div>
       <div class="btns" style="flex-direction:column">
         <button class="btn p" id="bSave">${T("Salva backup", "Save backup")}</button>
-        <button class="btn s" id="bPick">${T("Ripristina da backup", "Restore from backup")}</button><input type="file" id="bFile" accept=".json,application/json" hidden>
+        <button class="btn s" id="bPick">${T("Ripristina da backup o da Excel", "Restore from backup or Excel")}</button><input type="file" id="bFile" accept=".json,.xlsx,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden>
       </div>
       <div class="err" id="bErr"></div>
       ${copies.length ? `<h4>${T("Copie di sicurezza sul telefono", "Safety copies on this phone")}</h4>
@@ -1763,8 +1801,32 @@
         replaceData(copies.find(c => c.id === b.dataset.copy).data, T("Copia ripristinata", "Copy restored"), $("bErr")); };
     });
     $("bFile").onchange = async e => {
-      const f = e.target.files[0]; if (!f) return;
+      const files = [...e.target.files]; if (!files.length) return;
       $("bErr").style.color = "";
+      const isX = f => /\.xlsx$/i.test(f.name) || /spreadsheetml/.test(f.type);
+      // uno o più Excel esportati dall'app: si AGGIUNGONO i giorni che mancano, quelli già presenti non si toccano
+      if (files.some(isX) || files.length > 1) {
+        const inc = {}; let st = null, bad = 0;
+        for (const f of files) {
+          const d = isX(f) ? await readXlsxBackup(await f.arrayBuffer()).catch(() => null) : parseData(await f.text(), true);
+          if (!d) { bad++; continue; }
+          Object.assign(inc, d.days); st = st || d.settings;
+        }
+        const add = Object.keys(inc).filter(k => !days[k] || !hasData(k));
+        if (!Object.keys(inc).length) { $("bErr").textContent = T("In questi file non ci sono dati dell'app (solo gli Excel esportati da Timbrature dalla versione 5.5 in poi).", "These files contain no app data (only Excel files exported by Timbrature 5.5 or later)."); return; }
+        $("bErr").style.color = "var(--text)";
+        $("bErr").innerHTML = add.length ? `${T(`Trovati ${plural(Object.keys(inc).length, "giorno", "giorni")}: ${plural(add.length, "giorno nuovo", "giorni nuovi")} da aggiungere. I giorni che hai già non vengono toccati.`, `Found ${plural(Object.keys(inc).length, "day", "days")}: ${plural(add.length, "new day", "new days")} to add. Days you already have are not changed.`)}${bad ? T(` (${bad} file non letti)`, ` (${bad} files not read)`) : ""} <button class="edit" id="bOk">${T("Aggiungi", "Add")}</button>`
+          : T("Tutti questi giorni sono già nell'app: niente da aggiungere.", "All these days are already in the app: nothing to add.");
+        if (add.length) $("bOk").onclick = () => {
+          const snap = snapshot(), fresh = !Object.keys(days).some(hasData);
+          add.forEach(k => { days[k] = inc[k]; });
+          if (fresh && st) settings = Object.assign({}, DEFAULTS, st);   // telefono nuovo: anche le impostazioni
+          if (!commit(snap)) { $("bErr").textContent = failMsg(); return; }
+          closeSheet(); render(); undoToast(T(`Aggiunti ${plural(add.length, "giorno", "giorni")}`, `Added ${plural(add.length, "day", "days")}`), snap);
+        };
+        return;
+      }
+      const f = files[0];
       const armed = parseData(await f.text(), true);
       if (!armed) { $("bErr").textContent = T("File di backup non valido.", "Invalid backup file."); return; }
       $("bErr").style.color = "var(--text)";
@@ -1785,15 +1847,23 @@
   function renderBackupReminder(now) {
     const card = $("bkCard"), keys = Object.keys(days).filter(k => days[k].p.length || days[k].t).sort();
     const DAY = 86400000, last = lastBackup(), snooze = lsGet(BK_SNOOZE);
-    // promemoria: nessun backup e dati da almeno 7 giorni, oppure ultimo backup più vecchio di 30 giorni
+    // promemoria ogni settimana; dopo 14 giorni senza backup (o mai, con dati da più di una settimana) non si può più rimandare
     const firstData = keys.length ? keyToDate(keys[0]).getTime() : now;
-    const due = keys.length >= 3 && (last ? now - last > 30 * DAY : now - firstData > 7 * DAY);
-    if (!due || now < snooze) { card.hidden = true; return; }
+    const age = last ? now - last : now - firstData;
+    const due = keys.length >= 2 && age > (last ? 7 : 2) * DAY;
+    const urgent = due && age > (last ? 14 : 7) * DAY;
+    if (!due || (!urgent && now < snooze)) { card.hidden = true; return; }
     card.hidden = false;
-    $("bkTitle").textContent = last ? `${T("Ultimo backup:", "Last backup:")} ${new Date(last).toLocaleDateString(LOC(), { day: "numeric", month: "long" })}` : T("Nessun backup ancora", "No backup yet");
+    card.classList.toggle("urgent", urgent);
+    $("bkTitle").innerHTML = (last ? `${T("Ultimo backup:", "Last backup:")} ${esc(new Date(last).toLocaleDateString(LOC(), { day: "numeric", month: "long" }))}` : T("Nessun backup ancora", "No backup yet"))
+      + (urgent ? `<br><span class="bkwarn">${T("Se elimini l'app o perdi il telefono, perdi le ore. Fai il backup e salvalo in iCloud Drive.", "If you delete the app or lose the phone, you lose your hours. Back up and save it to iCloud Drive.")}</span>` : "");
+    $("bkLater").hidden = urgent;
     $("bkNow").onclick = doBackup;
-    $("bkLater").onclick = () => { lsSet(BK_SNOOZE, Date.now() + 7 * DAY); render(); };
+    $("bkLater").onclick = () => { lsSet(BK_SNOOZE, Date.now() + DAY); render(); };
   }
+
+  // chiede al telefono di non cancellare mai da solo i dati dell'app (es. quando lo spazio è poco)
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {}); } catch (e) {}
 
   // ---------- info ----------
   function openInfo(anchor) {
@@ -1861,7 +1931,9 @@
       <ul>
         <li>Your punches stay <b>only on this phone</b>: nobody else sees them.</li>
         <li>Always use the app from its <b>Home Screen icon</b>, not from the browser, and do not delete the icon.</li>
-        <li>Make a <b>Backup</b> now and then and save it in Files → iCloud Drive. The app reminds you once a month.</li>
+        <li><b>Careful: if you delete the app icon, hours that are not in a backup are lost.</b></li>
+        <li>Make a <b>Backup</b> every week and save it in Files → iCloud Drive. The app reminds you every week.</li>
+        <li>Every <b>exported Excel file</b> also contains its month's hours: in Backup → <b>Restore from backup or Excel</b> pick one or more Excel files and the missing hours come back (existing ones are not changed).</li>
         <li>The app also keeps a daily <b>safety copy</b> on the phone and saves your data before any restore: you find them in <b>Backup</b>.</li>
         <li><b>Works offline</b> too (e.g. on a site with no signal).</li>
       </ul>
@@ -1929,7 +2001,9 @@
       <ul>
         <li>Le timbrature restano <b>solo su questo iPhone</b>: nessuno le vede, nemmeno chi ha fatto l'app.</li>
         <li>Usa sempre l'app dall'<b>icona sulla schermata Home</b>, non da Safari, e non cancellare l'icona: perderesti i dati.</li>
-        <li>Fai ogni tanto un <b>Backup</b> e salvalo in File → iCloud Drive: se cambi telefono potrai ripristinarlo. L'app te lo ricorda una volta al mese.</li>
+        <li><b>Attenzione: se elimini l'icona dell'app, le ore che non sono in un backup vanno perse.</b></li>
+        <li>Fai un <b>Backup</b> ogni settimana e salvalo in File → iCloud Drive: se cambi telefono o elimini l'app potrai ripristinarlo. L'app te lo ricorda ogni settimana.</li>
+        <li>Anche ogni <b>Excel esportato</b> contiene le ore del suo mese: in Backup → <b>Ripristina da backup o da Excel</b> puoi scegliere uno o più Excel e le ore mancanti tornano nell'app (quelle che ci sono già non vengono toccate).</li>
         <li>In più l'app tiene da sola una <b>copia di sicurezza</b> al giorno sul telefono, e mette da parte i dati prima di ogni ripristino: le trovi in <b>Backup</b>.</li>
         <li><b>Funziona anche senza internet</b> (es. in cantiere senza campo): le timbrature si salvano sul telefono; gli aggiornamenti arrivano quando torna la connessione. Serve aver aperto l'app almeno una volta con internet.</li>
       </ul>
@@ -1945,10 +2019,16 @@
   }
 
   // ---------- aggiornamenti ----------
-  const APP_VERSION = "5.4";
+  const APP_VERSION = "5.5";
   $("ver").textContent = APP_VERSION;
   // novità di ogni versione, mostrate una volta dopo l'aggiornamento
   const CHANGELOG = [
+    ["5.5", ["Ogni Excel esportato ora contiene anche le ore del mese in forma di backup: se l'app viene eliminata, in Backup → Ripristina puoi scegliere uno o più Excel e le ore tornano.",
+             "Promemoria del backup ogni settimana; dopo 14 giorni senza backup l'avviso resta finché non lo fai.",
+             "L'app chiede al telefono di non cancellare mai i suoi dati da solo."],
+            ["Every exported Excel file now also contains the month's hours as a backup: if the app is deleted, in Backup → Restore you can pick one or more Excel files and the hours come back.",
+             "Weekly backup reminder; after 14 days without a backup the warning stays until you do it.",
+             "The app asks the phone never to delete its data on its own."]],
     ["5.4", ["Se l'app è aperta da un indirizzo provvisorio, una guida passo passo per spostare le ore sull'indirizzo ufficiale con il backup.",
              "Video guida più affidabile nel manuale."],
             ["If the app is opened from a temporary address, a step-by-step guide moves your hours to the official address with a backup.",

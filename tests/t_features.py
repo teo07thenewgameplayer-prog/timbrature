@@ -51,7 +51,7 @@ with sync_playwright() as p:
     f = pg.evaluate("window.__f"); open("/tmp/t4.xlsx", "wb").write(base64.b64decode(f["b64"]))
     from openpyxl import load_workbook
     wb = load_workbook("/tmp/t4.xlsx"); tot = {r[0]: r[1] for r in wb["Totali"].iter_rows(values_only=True)}
-    check("Excel creato e leggibile (3 fogli, ore e km)", wb.sheetnames == ["Timbrature","Giorni","Totali"] and abs(tot["Ore lavorate"] - 27) < 0.01 and tot.get("Km totali con auto propria") == 36.5, (wb.sheetnames, tot.get("Ore lavorate")))
+    check("Excel creato e leggibile (3 fogli + backup nascosto, ore e km)", wb.sheetnames == ["Timbrature","Giorni","Totali","_backup"] and wb["_backup"].sheet_state == "hidden" and abs(tot["Ore lavorate"] - 27) < 0.01 and tot.get("Km totali con auto propria") == 36.5, (wb.sheetnames, tot.get("Ore lavorate")))
     # backup completo e ripristino
     pg.click("#backupBtn"); pg.click("#bSave"); pg.wait_for_timeout(200); pg.keyboard.press("Escape")
     bk = base64.b64decode(pg.evaluate("window.__f.b64")); open("/tmp/bk4.json", "wb").write(bk)
@@ -72,7 +72,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={"width": 390, "height": 844}); pg.goto(URL)
     pg.evaluate("localStorage.setItem('timbrature.v1', JSON.stringify({days:{'2026-11-10':{p:[{i:1794300000000,o:1794310000000}]}},settings:{target:8}}));localStorage.setItem('timbrature.ver','4.2')"); pg.reload(); pg.wait_for_timeout(200)
     t = pg.inner_text("#sheet") if pg.is_visible("#wnOk") else ""
-    check("finestra novità: solo 5.0 per chi aveva la 4.2 (in italiano anche col telefono in inglese)", "versione 5.4" in t and "Versione 5.0" in t and "Versione 4.2" not in t, t[:60])
+    check("finestra novità: solo 5.0 per chi aveva la 4.2 (in italiano anche col telefono in inglese)", "versione 5.5" in t and "Versione 5.0" in t and "Versione 4.2" not in t, t[:60])
     pg.close()
     # offline (server locale)
     srv = "/tmp/srv4/timbrature"; shutil.rmtree("/tmp/srv4", ignore_errors=True); os.makedirs(srv)
