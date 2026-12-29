@@ -95,7 +95,7 @@ def page(L):
     ]
     other = ("manual.html", "English") if it else ("manuale.html", "Italiano")
     vid = f"guide/video-{L}.mp4"
-    return f"""<!DOCTYPE html><html lang="{L}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    return f"""<!DOCTYPE html><html lang="{L}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
 <title>{t("Timbrature – Manuale", "Timbrature – User manual")}</title><meta name="description" content="{t("Manuale e video guida dell'app Timbrature.", "Manual and video guide for the Timbrature app.")}">
 <style>{CSS}</style></head><body><div class="wrap">
 <header><a class="lang" href="{other[0]}" hreflang="{'en' if it else 'it'}">{other[1]}</a><h1>Timbrature</h1><p>{t("Manuale d'uso e video guida", "User manual and video guide")}</p></header>

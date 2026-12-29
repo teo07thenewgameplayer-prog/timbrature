@@ -50,9 +50,9 @@ with sync_playwright() as p:
     pg.clock.install(time=T("2026-11-26T07:40:00")); pg.goto(URL); seed(pg, {})
     pg.goto(URL + "?punch=1"); pg.clock.run_for(2000); pg.wait_for_timeout(100)
     ps = data(pg)["days"].get("2026-11-26", {}).get("p", [])
-    check("?punch=1 timbra subito e pulisce l'indirizzo", len(ps) == 1 and "punch" not in pg.url and pg.is_visible("#cfUndo"), (len(ps), pg.url[-20:]))
+    check("un link ?punch=1 NON timbra (sicurezza) e l'indirizzo viene pulito", len(ps) == 0 and "punch" not in pg.url, (len(ps), pg.url[-20:]))
     pg.reload(); pg.clock.run_for(2000)
-    check("ricaricando non timbra di nuovo", len(data(pg)["days"]["2026-11-26"]["p"]) == 1)
+    check("ricaricando non timbra", not data(pg)["days"].get("2026-11-26"))
     pg.close()
     # focus non perso con il ridisegno ogni 15 secondi
     pg = page(b, start="2026-11-26T15:30:00"); d = dict(DAYS); d["2026-11-26"] = {"p": [shift("2026-11-26", "07:45", None)]}; seed(pg, d)

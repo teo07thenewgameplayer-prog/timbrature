@@ -49,7 +49,7 @@ with sync_playwright() as p:
     d = dict(DAYS); d["2026-11-26"] = {"p": [shift("2026-11-26", "07:30", "12:00"), shift("2026-11-26", "12:45", None)]}
     pg = page(b, start="2026-11-26T18:00:00"); seed(pg, d)
     check("avviso ancora al lavoro visibile", pg.is_visible("#still"))
-    check("straordinario segnato come da verificare", "straordinario?" in pg.inner_text("#punchBtn"), pg.inner_text("#punchBtn"))
+    check("straordinario segnato come da verificare", "da confermare" in pg.inner_text("#punchBtn"), pg.inner_text("#punchBtn"))
     check("barra non verde finché è da verificare", "done" not in (pg.get_attribute("#todayBar", "class") or ""))
     check("annuncio per VoiceOver", "ancora al lavoro" in pg.inner_text("#srLive").lower() or "esci" in pg.evaluate("document.getElementById('srLive').textContent"), pg.evaluate("document.getElementById('srLive').textContent"))
     pg.click("#stillYes"); pg.wait_for_timeout(30)

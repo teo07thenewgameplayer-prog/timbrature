@@ -58,7 +58,7 @@ with sync_playwright() as p:
     # straordinario non confermato fuori dal saldo
     d = dict(DAYS); d["2026-11-26"] = {"p": [shift("2026-11-26", "07:30", "12:00"), shift("2026-11-26", "12:45", None)]}
     pg = page(b, start="2026-11-26T18:00:00"); seed(pg, d)
-    check("ancora al lavoro: scheda Oggi coerente (da verificare)", "da verificare" in pg.inner_text("#todayMsg"))
+    check("ancora al lavoro: scheda Oggi coerente (da verificare)", "da confermare" in pg.inner_text("#todayMsg"))
     bal1 = pg.inner_text("#mBal"); pg.click("#stillYes"); pg.wait_for_timeout(30); bal2 = pg.inner_text("#mBal")
     check("ancora al lavoro: saldo senza lo straordinario non confermato", bal1 != bal2, (bal1, bal2))
     pg.close()
@@ -110,5 +110,23 @@ with _sp() as p:
     pg = page(b, start="2026-11-26T07:30:00"); seed(pg, dict(DAYS)); tap(pg)
     pg.clock.run_for(9000)
     check("Annulla sparisce dopo 8 secondi", not pg.is_visible("#cfUndo") and pg.is_visible("#confirm"))
+    pg.close(); b.close()
+# --- terzo giro ---
+with _sp() as p:
+    b = p.chromium.launch()
+    d = dict(DAYS); d["2026-11-26"] = {"p": [{"i": ms("2026-11-26T07:30:00"), "o": ms("2026-11-26T12:00:45")}, {"i": ms("2026-11-26T13:00:10"), "o": None}]}
+    d["2026-11-20"] = {"p": [shift("2026-11-20", "07:30", None)]}
+    pg = page(b, start="2026-11-26T18:30:00"); seed(pg, d)
+    sm = pg.inner_text("#histTot")
+    check("Mese = riepilogo dello storico anche con straordinario da confermare", pg.inner_text("#mTot") in sm, (pg.inner_text("#mTot"), sm[:60]))
+    check("pausa a minuti interi (12:00 → 13:00 = 1h 00m)", "pausa 1h 00m" in pg.inner_text("#statusTxt"), pg.inner_text("#statusTxt"))
+    pg.click(".showall") if pg.is_visible(".showall") else None; pg.wait_for_timeout(30)
+    check("giorno con uscita dimenticata segnato nello storico", "manca l'uscita" in pg.inner_text(".day[data-day='2026-11-20'] .tot"))
+    pg.click("#settingsBtn"); pg.fill("#sTarget", "8x"); pg.click("#sSave"); pg.wait_for_timeout(30)
+    check("\"8x\" rifiutato come numero", pg.get_attribute("#sTarget", "aria-invalid") == "true")
+    pg.close()
+    pg = page(b, start="2026-11-26T10:00:00"); seed(pg, {})
+    pg.click("#addBtn"); pg.wait_for_timeout(30)
+    check("utente nuovo: pausa 12–13 già proposta", pg.input_value("#fPs") == "12:00" and pg.input_value("#fPe") == "13:00")
     pg.close(); b.close()
 summary()

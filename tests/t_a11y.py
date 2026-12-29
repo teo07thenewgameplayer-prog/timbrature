@@ -26,7 +26,7 @@ with sync_playwright() as p:
     pg.click("#punchBtn"); pg.wait_for_timeout(30)
     check("Riprova: avviso sparisce quando si può salvare", not pg.is_visible("#saveErr"))
     pg.evaluate("()=>{Storage.prototype._set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='timbrature.v1')throw new Error('Q');return this._set(k,v)}}")
-    pg.click("#addBtn"); pg.fill("#fDate", "2026-11-25"); pg.fill("#fIn", "08:00"); pg.fill("#fOut", "16:00"); pg.click("#fSave"); pg.wait_for_timeout(30)
+    pg.click("#addBtn"); pg.fill("#fDate", "2026-11-25"); pg.fill("#fIn", "08:00"); pg.fill("#fOut", "16:00"); pg.fill("#fPs", ""); pg.fill("#fPe", ""); pg.click("#fSave"); pg.wait_for_timeout(30)
     check("finestra: errore di salvataggio mostrato, finestra resta aperta", pg.is_visible("#fSave") and "Non salvato" in pg.inner_text("#fErr"))
     pg.evaluate("()=>{Storage.prototype.setItem=Storage.prototype._set}"); pg.keyboard.press("Escape")
     pg.close()

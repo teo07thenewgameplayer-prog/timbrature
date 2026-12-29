@@ -6,6 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Timbrature">
 <meta name="theme-color" content="#0f1115">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="Timbrature: clock in and out, daily hours, overtime and Excel export. Data stays on your phone.">
 <title>Timbrature</title>
@@ -129,6 +131,7 @@
   .sheet h3{margin:0 0 14px;font-size:1.1875rem;padding-right:52px}
   .sx{position:sticky;top:-20px;float:right;margin:-8px -6px 0 0;width:44px;height:44px;border-radius:50%;border:0;background:var(--card2);color:var(--text);font-size:1.0625rem;cursor:pointer;z-index:2}
   #sheet:focus{outline:none}
+  .info [id^="i-"]{scroll-margin-top:64px}
   .sheet .btns.sticky{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));background:var(--card);margin:16px -18px 0;padding:12px 18px calc(env(safe-area-inset-bottom) + 12px);border-top:1px solid var(--line)}
   details.more{margin:14px 0 4px;border:1px solid var(--line);border-radius:14px;padding:0 14px}
   details.more>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:600;list-style:none}
@@ -343,7 +346,7 @@
   const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
   const fmtDay = k => keyToDate(k).toLocaleDateString(LOC(), { weekday:"long", day:"numeric", month:"long" });
   const fmtMonth = k => keyToDate(k + "-01").toLocaleDateString(LOC(), { month:"long", year:"numeric" });
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
   // messaggio breve; con action = { label, fn } mostra un pulsante (es. "Annulla")
   const toast = (msg, action, ms) => {
     const t = $("toast"), b = $("toastAct");
@@ -803,7 +806,7 @@
     btn.disabled = !ready;
     const tp = days[today]?.p || [];
     const workedToday = dayMs(today, now), tgtToday = Math.max(0, targetFor(today) - absMs(today));
-    const pauseToday = tp.reduce((s2, p, i) => i && tp[i - 1].o != null && p.i > tp[i - 1].o ? s2 + (p.i - tp[i - 1].o) : s2, 0);
+    const pauseToday = tp.reduce((s2, p, i) => i && tp[i - 1].o != null && p.i > tp[i - 1].o ? s2 + (toMin(p.i) - toMin(tp[i - 1].o)) : s2, 0);   // minuti interi, come gli orari mostrati
     const stillOn = stillState(open, now);
     unconfirmedDay = stillOn ? today : null;
     if (open) {
@@ -816,7 +819,7 @@
         const exitAt = open.k === today ? predictedExit(now, workedToday, tgtToday, tp) : null;
         // sottotitolo: sempre riferito alla giornata (mai al solo tratto dopo la pausa)
         const sub = exitAt ? T(`Uscita prevista alle ${hm(exitAt.at)}${exitAt.withPause ? " (con la pausa)" : ""}`, `Expected finish ${hm(exitAt.at)}${exitAt.withPause ? " (with break)" : ""}`)
-          : open.k === today && tgtToday && workedToday >= tgtToday ? (stillOn ? T(`Oggi ${dur(workedToday)} · straordinario? da verificare`, `Today ${dur(workedToday)} · overtime? to be checked`) : T(`Oggi ${dur(workedToday)} · straordinario ${signed(workedToday - tgtToday)}`, `Today ${dur(workedToday)} · overtime ${signed(workedToday - tgtToday)}`))
+          : open.k === today && tgtToday && workedToday >= tgtToday ? (stillOn ? T(`Oggi ${dur(workedToday)} · straordinario da confermare`, `Today ${dur(workedToday)} · overtime to confirm`) : T(`Oggi ${dur(workedToday)} · straordinario ${signed(workedToday - tgtToday)}`, `Today ${dur(workedToday)} · overtime ${signed(workedToday - tgtToday)}`))
           : open.k === today ? `${T("Oggi", "Today")} ${dur(workedToday)}` : T(`Turno in corso da ${dur(punchMs(p, now))}`, `Shift running for ${dur(punchMs(p, now))}`);
         btn.innerHTML = `${T("Timbra uscita", "Clock out")}<small>${sub}</small>`;
       }
@@ -876,7 +879,7 @@
     }
     else if (days[today]?.t && !tMs) $("todayMsg").innerHTML = `${T("Oggi", "Today")}: <b>${ABS_ICON[days[today].t]} ${ABS[days[today].t]}</b> (${num1(days[today].h)}h)`;
     else if (!tgt) $("todayMsg").innerHTML = tMs ? T(`${rest()}: tutte le ore sono <b>straordinario</b>`, `${rest()}: all hours are <b>overtime</b>`) : rest();
-    else if (tMs >= tgt && stillOn) $("todayMsg").innerHTML = T(`Obiettivo di ${tgH}h raggiunto · straordinario <b>da verificare</b> (sei ancora al lavoro?)`, `${tgH}h target reached · overtime <b>to be checked</b> (still at work?)`);
+    else if (tMs >= tgt && stillOn) $("todayMsg").innerHTML = T(`Obiettivo di ${tgH}h raggiunto · straordinario <b>da confermare</b> (sei ancora al lavoro?)`, `${tgH}h target reached · overtime <b>to confirm</b> (still at work?)`);
     else if (tMs >= tgt) $("todayMsg").innerHTML = T(`Obiettivo di ${tgH}h raggiunto · <b>${signed(tMs - tgt)}</b> di straordinario`, `${tgH}h target reached · <b>${signed(tMs - tgt)}</b> overtime`);
     else $("todayMsg").innerHTML = T(`Mancano <b>${dur(tgt - tMs)}</b> alle ${tgH}h`, `<b>${dur(tgt - tMs)}</b> to go to ${tgH}h`);
     setHTML($("todayList"), punchRows(today, now) || "");
@@ -884,12 +887,14 @@
     // week / month
     const d = new Date(now);
     const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
+    // stessa regola dello storico: lo straordinario di oggi non ancora confermato non entra nei totali
+    const shown = k => { const w = dayMs(k, now); return k === unconfirmedDay ? Math.min(w, Math.max(0, targetFor(k) - absMs(k))) : w; };
     let wMs = 0;
-    for (let i = 0; i < 7; i++) { const x = new Date(monday); x.setDate(monday.getDate() + i); wMs += dayMs(dayKey(x), now); }
+    for (let i = 0; i < 7; i++) { const x = new Date(monday); x.setDate(monday.getDate() + i); wMs += shown(dayKey(x)); }
     $("wTot").textContent = dur(wMs);
     const mKey = today.slice(0, 7);
     const mDays = Object.keys(days).filter(k => k.startsWith(mKey) && (days[k].p.length || days[k].t));
-    const mMs = mDays.reduce((s, k) => s + dayMs(k, now), 0);
+    const mMs = mDays.reduce((s, k) => s + shown(k), 0);
     $("mTot").textContent = dur(mMs);
     // giorni passati: ore lavorate + assenze - obiettivo; oggi: solo l'eventuale straordinario; giorni futuri esclusi
     const unknown = k => days[k].p.some(p => p.o == null && now - p.i > FORGOT);   // giorno con uscita dimenticata: escluso finché non è corretto
@@ -912,7 +917,7 @@
     return arr.map((p, idx) => {
       const prev = idx > 0 ? arr[idx - 1] : null;
       const pause = prev && prev.o != null && p.i > prev.o
-        ? `<div class="row pause"><div class="d">☕ ${T("Pausa", "Break")} ${hm(prev.o)} → ${hm(p.i)}</div><div class="d">${dur(p.i - prev.o)}</div></div>` : "";
+        ? `<div class="row pause"><div class="d">☕ ${T("Pausa", "Break")} ${hm(prev.o)} → ${hm(p.i)}</div><div class="d">${dur(toMin(p.i) - toMin(prev.o))}</div></div>` : "";
       return pause + `
       <div class="row">
         <div><div class="t">${hm(p.i)} → ${p.o != null ? hm(p.o) : `<span class="live">${T("in corso", "running")}</span>`}</div>
@@ -959,7 +964,7 @@
       const absRow = d.t ? `<div class="row"><div><div class="t">${ABS_ICON[d.t]} ${ABS[d.t]}</div><div class="d">${num1(d.h)}h ${T("pagate", "paid")}</div></div><button class="edit" data-abs="${k}">${T("Modifica", "Edit")}</button></div>` : "";
       const noteRow = d.n ? `<div class="row rownote"><div class="d" style="white-space:pre-wrap">📝 ${esc(d.n)}</div></div>` : "";
       return `<div class="day ${openDays.has(k) ? "open" : ""}" data-day="${k}">
-        <button class="day-h" data-toggle="${k}" aria-expanded="${openDays.has(k)}" aria-controls="db-${k}"><span class="n">${esc(cap(fmtDay(k)))}${tags ? `<small class="tags">${tags}</small>` : ""}</span><span class="tot ${cls}">${dur(ms + a)}</span></button>
+        <button class="day-h" data-toggle="${k}" aria-expanded="${openDays.has(k)}" aria-controls="db-${k}"><span class="n">${esc(cap(fmtDay(k)))}${tags ? `<small class="tags">${tags}</small>` : ""}</span><span class="tot ${cls}">${d.p.some(p => p.o == null && now - p.i > FORGOT) ? T("⚠️ manca l'uscita", "⚠️ no clock-out") : dur(ms + a)}</span></button>
         <div class="day-b" id="db-${k}">${absRow}${punchRows(k, now)}${carRow}${noteRow}
           <div class="day-actions"><button class="link" data-addshift="${k}">${T("+ Turno", "+ Shift")}</button> &nbsp; <button class="link" data-note="${k}">📝 ${d.n ? T("Modifica nota", "Edit note") : T("Nota", "Note")}</button>${leaveOnly && !d.s ? "" : ` &nbsp; <button class="link" data-site="${k}">📍 ${d.s ? T("Cambia cantiere", "Change site") : T("Cantiere", "Site")}</button>`}${d.car === true || leaveOnly ? "" : ` &nbsp; <button class="link" data-car="${k}">${T("🚗 Auto", "🚗 Car")}</button>`}</div></div>
       </div>`;
@@ -1052,7 +1057,8 @@
       return m.length >= 3 ? m.sort((a, b) => a - b)[Math.floor(m.length / 2)] : 8 * 60; })();
     const usualOut = usualExitMin() ?? Math.min(23 * 60, usualIn + Math.round((Number(settings.target) || 8) * 60) + 60);
     const hhmmOf = m => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
-    const upz = (() => { const u = usualPause(); return u && u.start > usualIn && u.start + u.len / 60000 < usualOut ? u : null; })();   // pausa pranzo abituale già proposta
+    const upz = (() => { const u = usualPause() || { start: 12 * 60, len: 3600000 };   // senza storico: pausa 12–13 (si può svuotare)
+      return u.start > usualIn && u.start + u.len / 60000 < usualOut ? u : null; })();   // pausa pranzo abituale già proposta
     const nowD = new Date(), nowMin = nowD.getHours() * 60 + nowD.getMinutes();
     let dateVal = editing ? k : (presetDate || dayKey(nowD));
     if (!editing && !presetDate && nowMin < usualOut) { const y = new Date(nowD); y.setDate(y.getDate() - 1); dateVal = dayKey(y); }
@@ -1343,7 +1349,7 @@
     $("sColors").onclick = e => { const b = e.target.closest("[data-c]"); if (b) { color = b.dataset.c; sheet.querySelectorAll(".sw").forEach(x => x.classList.toggle("sel", x === b)); } };
     $("sCancel").onclick = closeSheet;
     $("sSave").onclick = async () => {
-      const parse = id => { const t = String($(id).value).trim().replace(",", "."); return t === "" ? 0 : parseFloat(t); };
+      const parse = id => { const t = String($(id).value).trim().replace(",", "."); return t === "" ? 0 : /^\d+(\.\d+)?$/.test(t) ? parseFloat(t) : NaN; };   // "8x" non è un numero
       const target = parse("sTarget"), pay = parse("sPay"), ot = parse("sOt"), otN = parse("sOtN"), otF = parse("sOtF");
       sheet.querySelectorAll("[aria-invalid]").forEach(x => x.removeAttribute("aria-invalid"));
       const err = (it, en, id) => { const e = $("sErr"); e.textContent = T(it, en); const f = id && $(id);
@@ -1517,7 +1523,7 @@
           <button class="btn s" id="xPrint" ${has ? "" : "disabled"}>${T("Stampa / salva PDF", "Print / save PDF")}</button>
         </div>
         <details class="more" id="xMore"><summary>${T("Altri formati (testo)", "Other formats (text)")}</summary>
-          <div class="sub" style="margin-bottom:8px">${T("Una riga per turno (data;entrata;uscita), per chi usa il vecchio foglio Controllo_ore.xlsx.", "One line per shift (date;in;out), for use in other spreadsheets.")}</div>
+          <div class="sub" style="margin-bottom:8px">${T("Una riga per turno (data;entrata;uscita), da incollare in un altro foglio di calcolo.", "One line per shift (date;in;out), for use in other spreadsheets.")}</div>
           <div class="btns" style="flex-direction:column;margin-top:0"><button class="btn s" id="xCopy" ${n ? "" : "disabled"}>${T("Copia il testo", "Copy as text")}</button>
           <button class="btn s" id="xShare" ${n ? "" : "disabled"}>${T("Salva / invia come file .txt", "Save / send as .txt file")}</button></div></details>
         <div class="btns"><button class="btn s" id="xClose">${T("Chiudi", "Close")}</button></div>`;
@@ -1676,6 +1682,7 @@
     });
     $("bFile").onchange = async e => {
       const f = e.target.files[0]; if (!f) return;
+      $("bErr").style.color = "";
       const armed = parseData(await f.text(), true);
       if (!armed) { $("bErr").textContent = T("File di backup non valido.", "Invalid backup file."); return; }
       $("bErr").style.color = "var(--text)";
@@ -1754,7 +1761,7 @@
       <h4>🚗 Own car</h4>
       <p>After the <b>first clock-out</b> of the day the app asks "Did you use your own car today?". With <b>Yes</b> the day is marked with the last km used. You see days, km and refund (if you set a rate per km) in the History and in the Excel file. You can turn the question off in Settings.</p>
       <h4>📊 Chart, history and year</h4>
-      <p>Above the history there is a bar for each day of the month: coloured = hours worked (green for overtime), striped = absences, thin line = expected hours. <b>Tap a bar</b> to open that day. <b>Year summary</b> shows hours, overtime and absences month by month, and can be downloaded as Excel.</p>
+      <p>Above the history there is a bar for each day of the month: coloured = hours worked (green for overtime), striped = absences, thin line = expected hours. <b>Tap a bar</b> to open that day. The <b>📅 Year</b> button shows hours, overtime and absences month by month, and can be downloaded as Excel.</p>
       <h4>🛡️ Automatic checks</h4>
       <ul><li><b>Double tap</b>: for 5 seconds after a punch the button does not punch again.</li>
         <li>Shifts longer than <b>16 hours</b>, exits in the future, overlapping shifts and two open shifts are refused.</li></ul>
@@ -1791,7 +1798,7 @@
       <ul>
         <li>A <b>mezzanotte</b> "Oggi" riparte da zero; i giorni passati restano nello Storico.</li>
         <li>Un <b>turno di notte</b> (es. 22:00 → 06:00) viene contato tutto sul giorno in cui sei entrato.</li>
-        <li>Nelle due notti del <b>cambio dell'ora</b> (fine marzo e fine ottobre) l'app conta le ore realmente lavorate: un turno 22:00 → 06:00 può valere 7 o 9 ore. Il file Excel di controllo guarda solo gli orari e conta 8 ore.</li>
+        <li>Nelle due notti del <b>cambio dell'ora</b> (fine marzo e fine ottobre) l'app conta le ore realmente lavorate: un turno 22:00 → 06:00 può valere 7 o 9 ore.</li>
       </ul>
       <h4>🧮 Come conta le ore</h4>
       <ul>
@@ -1823,7 +1830,7 @@
       <h4>📊 Grafico e storico</h4>
       <p>Sopra lo storico c'è una barra per ogni giorno del mese: colorata = ore lavorate (verde se hai fatto straordinario), grigia = assenze, linea sottile = ore previste. <b>Tocca una barra</b> per aprire quel giorno. Lo storico mostra gli ultimi 5 giorni prima di oggi (oggi è nella scheda "Oggi"): tocca <b>Mostra tutti i giorni</b> per vederli tutti. Un giorno è verde nello storico se hai fatto almeno 15 minuti di straordinario.</p>
       <h4>📅 Riepilogo dell'anno</h4>
-      <p>Sotto lo storico, <b>Riepilogo dell'anno</b> mostra mese per mese ore lavorate, straordinari e assenze, i giorni di ferie e malattia usati e i km. Si può scaricare in Excel.</p>
+      <p>Sotto lo storico, il pulsante <b>📅 Anno</b> mostra mese per mese ore lavorate, straordinari e assenze, i giorni di ferie e malattia usati e i km. Si può scaricare in Excel.</p>
       <h4>🌍 Lingua, ore decimali, estero</h4>
       <p>In <b>Impostazioni</b> puoi scegliere <b>Italiano o English</b>, mostrare le ore in <b>formato decimale</b> come in busta paga (8,50 invece di 8h 30m), togliere le festività italiane se lavori all'estero, aggiungere il <b>santo patrono</b> e cambiare valuta (€, CHF, £, $).</p>
       <h4>🔎 Testo più grande</h4>
@@ -1831,7 +1838,7 @@
       <h4>💶 Stima paga</h4>
       <p>Con la paga oraria in Impostazioni l'app stima il <b>lordo</b> del mese: (ore ordinarie + assenze pagate) × paga + straordinari × paga × maggiorazione, più gli extra per ore <b>notturne</b> (22–6) e di <b>domenica/festivi</b> se li imposti. È indicativa: la busta paga include tasse, contributi e altre voci.</p>
       <h4>📤 Controllo con la busta paga</h4>
-      <p><b>Esporta le ore</b>: scegli il mese che vuoi (anche uno passato, es. luglio) dal selettore o dai mesi con timbrature, poi <b>Scarica Excel</b> crea un file .xlsx con tre fogli: timbrature, riepilogo per giorno e totali del mese (con la stima). Salvalo in File, aprilo con Excel o Numbers, oppure invialo. Con <b>Stampa / salva PDF</b> ottieni un foglio pulito del mese (dal menu di stampa dell'iPhone scegli "Salva in File" o condividi). Resta anche "Copia il testo" per Controllo_ore.xlsx.</p>
+      <p><b>Esporta le ore</b>: scegli il mese che vuoi (anche uno passato, es. luglio) dal selettore o dai mesi con timbrature, poi <b>Scarica Excel</b> crea un file .xlsx con tre fogli: timbrature, riepilogo per giorno e totali del mese (con la stima). Salvalo in File, aprilo con Excel o Numbers, oppure invialo. Con <b>Stampa / salva PDF</b> ottieni un foglio pulito del mese (dal menu di stampa dell'iPhone scegli "Salva in File" o condividi). In "Altri formati" c'è anche il testo semplice.</p>
       <h4>💾 Dove sono i dati</h4>
       <ul>
         <li>Le timbrature restano <b>solo su questo iPhone</b>: nessuno le vede, nemmeno chi ha fatto l'app.</li>
@@ -1852,10 +1859,16 @@
   }
 
   // ---------- aggiornamenti ----------
-  const APP_VERSION = "5.1";
+  const APP_VERSION = "5.2";
   $("ver").textContent = APP_VERSION;
   // novità di ogni versione, mostrate una volta dopo l'aggiornamento
   const CHANGELOG = [
+    ["5.2", ["Totali di settimana e mese coerenti con lo storico anche quando lo straordinario è da confermare.",
+             "Il giorno con l'uscita dimenticata è segnato nello storico; le pause si contano a minuti interi.",
+             "Più sicurezza: protezioni contro codice nascosto nei testi e nei backup, l'app non si apre dentro altri siti, un link non può timbrare al posto tuo."],
+            ["Week and month totals match the history when overtime is still to confirm.",
+             "Days with a forgotten clock-out are flagged in the history; breaks are counted in whole minutes.",
+             "Safer: protection against hidden code in texts and backups, the app won't open inside other sites, a link can't punch for you."]],
     ["5.1", ["Ferie su un giorno di riposo o festivo: 0 ore pagate (prima ne contava 8). Avviso se metti ferie su un giorno già lavorato.",
              "Ogni modifica (note, assenze, cantiere, impostazioni, ripristino) si può annullare per 8 secondi.",
              "Un tocco fuori dalla finestra non butta più via quello che hai scritto; ✕ per chiudere sempre in alto.",
@@ -2009,15 +2022,10 @@
 
   initStore();
   checkWhatsNew();
-  // scorciatoia: ?punch=1 (app Comandi / tasto Azione) timbra subito, poi pulisce l'indirizzo
-  try {
-    const q = new URLSearchParams(location.search);
-    if (q.get("punch") === "1") {
-      history.replaceState(null, "", location.pathname + location.hash);
-      if (veil.classList.contains("show")) closeSheet();
-      setTimeout(punch, 50);
-    }
-  } catch (e) {}
+  // un link con ?punch=1 non timbra più (un link ricevuto da altri non deve poter timbrare al posto tuo): si pulisce solo l'indirizzo
+  try { if (new URLSearchParams(location.search).has("punch")) history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
+  // l'app non si apre dentro pagine di altri siti (contro i clic "nascosti")
+  try { if (window.top !== window.self) { document.body.innerHTML = '<p style="padding:24px">Apri Timbrature direttamente: <a href="' + location.href.replace(/"/g, "") + '" target="_top">' + location.host + '</a></p>'; } } catch (e) {}
   // funzionamento offline
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) { try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {} }
   // niente zoom (Safari su iPhone ignora user-scalable=no, quindi si bloccano anche i gesti)
