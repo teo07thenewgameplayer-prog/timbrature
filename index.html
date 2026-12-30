@@ -272,7 +272,7 @@
     <button class="punch-btn" id="punchBtn" disabled>Timbra entrata</button>
     <div class="confirm" id="confirm" hidden></div>
     <div class="saveerr" id="saveErr" hidden role="alert">
-      <b id="saveErrTitle">Timbratura NON salvata.</b> <span id="saveErrTxt">Il telefono non ha salvato. Tocca Riprova; se succede ancora, libera spazio sull'iPhone.</span>
+      <b id="saveErrTitle">Timbratura NON salvata.</b> <span id="saveErrTxt">Il telefono non ha salvato. Tocca Riprova; se succede ancora, libera spazio sul telefono.</span>
       <div class="btns" style="margin-top:10px" id="saveRetryRow"><button class="btn s" id="saveRetry" data-en="Retry">Riprova</button></div>
     </div>
     <div class="still" id="still" hidden>
@@ -345,7 +345,13 @@
   const hm = ts => { const d = new Date(ts); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
   // lingua: italiano o inglese (automatica = quella del telefono); T("testo it", "english text")
   let LANG = "it";
-  const T = (it, en) => LANG === "en" ? en : it;
+  // Android: stessi testi, ma con Google Drive al posto di iCloud Drive e "telefono" al posto di "iPhone"
+  const IS_ANDROID = /Android/i.test(navigator.userAgent);
+  const forPlat = t => !IS_ANDROID || typeof t !== "string" ? t : t
+    .replace(/File → iCloud Drive/g, "Google Drive (o nella cartella Download)").replace(/Files → iCloud Drive/g, "Google Drive (or your Downloads folder)")
+    .replace(/iCloud Drive/g, "Google Drive").replace(/sull'iPhone/g, "sul telefono").replace(/su questo iPhone/g, "su questo telefono")
+    .replace(/non da Safari/g, "non dal browser").replace(/not from the browser/g, "not from the browser");
+  const T = (it, en) => forPlat(LANG === "en" ? en : it);
   const LOC = () => LANG === "en" ? "en-GB" : "it-IT";
   const dur = ms => {
     const neg = ms < 0; ms = Math.abs(ms);
@@ -442,6 +448,12 @@
     const standalone = window.navigator.standalone || matchMedia("(display-mode: standalone)").matches;
     let ok = false; try { ok = localStorage.getItem("timbrature.safariOk") === "1"; } catch (e) {}
     $("safariCard").hidden = standalone || ok;
+    if (IS_ANDROID && !standalone) {
+      $("safariCard").querySelectorAll("[data-en]").forEach(x => { x.removeAttribute("data-en"); delete x.dataset.it; });
+      $("safariCard").querySelector("b").textContent = T("📲 Installa l'app sul telefono", "📲 Install the app on your phone");
+      $("safariCard").querySelector(".sub").innerHTML = T("Apri il menu <b>⋮</b> di Chrome e scegli <b>Installa app</b> (o <b>Aggiungi a schermata Home</b>). Le ore che hai già segnato restano.", "Open Chrome's <b>⋮</b> menu and choose <b>Install app</b> (or <b>Add to Home screen</b>). The hours you already recorded stay.");
+      $("safariCard").classList.remove("safari");
+    }
     // app aperta da un indirizzo provvisorio (raw.githack.com): i dati vanno spostati sull'indirizzo ufficiale con il backup
     const OFFICIAL = "teo07thenewgameplayer-prog.github.io";
     if (/githack\.com$/i.test(location.hostname)) {
@@ -466,7 +478,7 @@
     restore(snap); render(); showSaveError();
     return false;
   }
-  const SAVE_FAIL_IT = "Non salvato: il telefono non ha salvato. Riprova; se succede ancora, libera spazio sull'iPhone.";
+  const SAVE_FAIL_IT = "Non salvato: il telefono non ha salvato. Riprova; se succede ancora, libera spazio sul telefono.";
   const SAVE_FAIL_EN = "Not saved: the phone did not save. Try again; if it happens again, free up space on the phone.";
   const failMsg = () => T(SAVE_FAIL_IT, SAVE_FAIL_EN);
   let pendingPunch = null;   // timbratura non salvata, conservata con la sua ora vera
@@ -630,11 +642,11 @@
     $("saveRetryRow").hidden = !!pendingPunch;   // con una timbratura in sospeso il pulsante grande è già "Riprova"
     if (pendingPunch) {
       $("saveErrTitle").textContent = T(`Timbratura delle ${hm(pendingPunch.at)} NON salvata.`, `Punch at ${hm(pendingPunch.at)} NOT saved.`);
-      $("saveErrTxt").textContent = T(`Il telefono non ha salvato. Annota l'ora (${hm(pendingPunch.at)}) e tocca Riprova: verrà salvata con l'ora giusta. Se succede ancora, libera spazio sull'iPhone.`,
+      $("saveErrTxt").textContent = T(`Il telefono non ha salvato. Annota l'ora (${hm(pendingPunch.at)}) e tocca Riprova: verrà salvata con l'ora giusta. Se succede ancora, libera spazio sul telefono.`,
         `The phone did not save. Write down the time (${hm(pendingPunch.at)}) and tap Retry: it will be saved with the right time. If it happens again, free up space on the phone.`);
     } else {
       $("saveErrTitle").textContent = T("Modifica NON salvata.", "Change NOT saved.");
-      $("saveErrTxt").textContent = T("Il telefono non ha salvato. Tocca Riprova; se succede ancora, libera spazio sull'iPhone.", "The phone did not save. Tap Retry; if it happens again, free up space on the phone.");
+      $("saveErrTxt").textContent = T("Il telefono non ha salvato. Tocca Riprova; se succede ancora, libera spazio sul telefono.", "The phone did not save. Tap Retry; if it happens again, free up space on the phone.");
     }
   }
   function retrySave() {
@@ -1879,7 +1891,7 @@
     const wh = weekHours().map((h, i) => `${wd7()[i]} ${fmtHours(h)}h`).join(" · ");
     const rnd = Number(settings.round) || 0;
     const manual = LANG === "en" ? "manual.html" : "manuale.html";
-    sheet.innerHTML = `<div class="info">
+    sheet.innerHTML = forPlat(`<div class="info">
       <h3>${T("Come funziona", "How it works")}</h3>
       <p class="sub" style="margin:0 0 4px">${T("Qui trovi la spiegazione veloce di tutto. Il manuale ha le stesse cose con immagini e il video guida.", "Here is a quick explanation of everything. The manual has the same with pictures and the video guide.")}</p>
       <p><a class="link" style="display:inline-flex;align-items:center;padding:0;min-height:44px" href="${manual}" target="_blank" rel="noopener">${T("📖 Manuale con immagini e video guida", "📖 Manual with pictures and video guide")}</a></p>
@@ -2006,7 +2018,7 @@
       <h4>💶 Stima paga</h4>
       <p>Con la paga oraria in Impostazioni l'app stima il <b>lordo</b> del mese: (ore ordinarie + assenze pagate) × paga + straordinari × paga × maggiorazione, più gli extra per ore <b>notturne</b> (22–6) e di <b>domenica/festivi</b> se li imposti. È indicativa: la busta paga include tasse, contributi e altre voci.</p>
       <h4>📤 Controllo con la busta paga</h4>
-      <p><b>Esporta le ore</b>: scegli il mese che vuoi (anche uno passato, es. luglio) dal selettore o dai mesi con timbrature, poi <b>Scarica Excel</b> crea un file .xlsx con tre fogli: timbrature, riepilogo per giorno e totali del mese (con la stima). Salvalo in File, aprilo con Excel o Numbers, oppure invialo. Con <b>Stampa / salva PDF</b> ottieni un foglio pulito del mese (dal menu di stampa dell'iPhone scegli "Salva in File" o condividi). In "Altri formati" c'è anche il testo semplice.</p>
+      <p><b>Esporta le ore</b>: scegli il mese che vuoi (anche uno passato, es. luglio) dal selettore o dai mesi con timbrature, poi scegli <b>💾 Excel per te</b> (con note e backup, da tenere) o <b>📤 Excel da inviare</b> (senza note né backup, per il datore di lavoro): file .xlsx con tre fogli, timbrature, riepilogo per giorno e totali del mese (con la stima). Salvalo in File, aprilo con Excel o Numbers, oppure invialo. Con <b>Stampa / salva PDF</b> ottieni un foglio pulito del mese (dal menu di stampa dell'iPhone scegli "Salva in File" o condividi). In "Altri formati" c'è anche il testo semplice.</p>
       <h4>💾 Dove sono i dati</h4>
       <ul>
         <li>Le timbrature restano <b>solo su questo iPhone</b>: nessuno le vede, nemmeno chi ha fatto l'app.</li>
@@ -2021,7 +2033,7 @@
       <p>Quando esce una versione nuova compare in alto un avviso con il pulsante <b>Aggiorna</b>. Puoi anche controllare a mano. Versione attuale: <b>${APP_VERSION}</b>.</p>
 `}
       <div class="btns"><button class="btn s" id="iUpd">${T("Controlla aggiornamenti", "Check for updates")}</button><button class="btn p" id="iClose">${T("Ho capito", "Got it")}</button></div>
-    </div>`;
+    </div>`);
     showSheet();
     if (anchor) setTimeout(() => { const a = $(anchor); if (a) { a.scrollIntoView({ block: "start" }); a.style.outline = "2px solid var(--accent-text)"; a.style.outlineOffset = "4px"; } }, 60);
     $("iClose").onclick = closeSheet;
@@ -2029,10 +2041,12 @@
   }
 
   // ---------- aggiornamenti ----------
-  const APP_VERSION = "5.7";
+  const APP_VERSION = "5.8";
   $("ver").textContent = APP_VERSION;
   // novità di ogni versione, mostrate una volta dopo l'aggiornamento
   const CHANGELOG = [
+    ["5.8", ["Testi giusti anche su Android (Google Drive, menu ⋮ → Installa app)."],
+            ["Correct texts on Android too (Google Drive, ⋮ menu → Install app)."]],
     ["5.7", ["Dal manuale aperto dentro l'app ora si torna indietro con \"← Torna all'app\"."],
             ["From the manual opened inside the app you can now go back with \"← Back to the app\"."]],
     ["5.6", ["Due Excel: \"per te\" (con note e backup, da tenere in iCloud Drive) e \"da inviare\" (senza note né backup, per il datore di lavoro)."],
