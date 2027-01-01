@@ -43,6 +43,7 @@
   body{padding:calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 16px)
        calc(env(safe-area-inset-bottom) + 28px) calc(env(safe-area-inset-left) + 16px)}
   .wrap{max-width:520px;margin:0 auto}
+  @media (display-mode: standalone){body{padding-top:calc(env(safe-area-inset-top) + 30px)}}
   header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:4px 4px 14px}
   .date{color:var(--muted);font-size:var(--fs-m)}
   h1{margin:2px 0 0;font-size:clamp(1.25rem,6vw,1.5rem);letter-spacing:-.3px;overflow-wrap:anywhere}
@@ -565,7 +566,6 @@
       $("safariCard").classList.remove("safari");
     }
     // app aperta da un indirizzo provvisorio (raw.githack.com): i dati vanno spostati sull'indirizzo ufficiale con il backup
-    const OFFICIAL = "teo07thenewgameplayer-prog.github.io";
     if (/githack\.com$/i.test(location.hostname)) {
       $("moveCard").hidden = false;
       $("moveTitle").textContent = T("Sposta l'app sull'indirizzo ufficiale", "Move the app to the official address"); $("moveTitle").classList.add("warnicon");
@@ -594,7 +594,6 @@
   let pendingPunch = null;   // timbratura non salvata, conservata con la sua ora vera
 
   function showNote(t) { const n = $("note"); n.textContent = t; n.hidden = false; }
-  function hideNote() { $("note").hidden = true; }
 
   // ---------- calculations ----------
   // conta minuti interi (08:00:50 → 08:00), così i totali coincidono con l'Excel che usa HH:MM
@@ -1143,7 +1142,6 @@
       if (Number(settings.pay) > 0) chips.push(`<span>${T("Stima lorda", "Gross estimate")} <b>${eur.format(sm.total)}</b></span>`);
     }
     setHTML($("histTot"), chips.join(""));
-    let tot = "";
     setHTML($("chart"), all0.length ? chartHTML(selMonth, now) : "");
     if (!list.length) { setHTML($("history"), (all0.length ? `<div class="empty">${T("Gli altri giorni del mese compariranno qui.", "The other days of the month will appear here.")}</div>` : `<div class="empty">${T("Nessuna timbratura in questo mese. Quando timbri, i giorni compaiono qui.", "No punches this month. When you clock in, the days appear here.")}</div>`)); return; }
     const LIMIT = 5, all = showAllMonths.has(selMonth) || list.length <= LIMIT + 1;
@@ -2209,10 +2207,11 @@
   }
 
   // ---------- aggiornamenti ----------
-  const APP_VERSION = "6.3";
+  const APP_VERSION = "6.4";
   $("ver").textContent = APP_VERSION;
   // novità di ogni versione, mostrate una volta dopo l'aggiornamento
   const CHANGELOG = [
+    ["6.4", ["La data in alto non finisce più sotto la barra del telefono; codice ripulito."], ["The date at the top no longer sits under the phone's status bar; code cleanup."]],
     ["6.3", ["Con nomi di cantiere lunghi il totale del giorno resta sempre visibile; animazioni ridotte rispettate; rifiniture."],
             ["With long site names the day total always stays visible; reduced motion respected; polish."]],
     ["6.2", ["Ultime rifiniture: testi più leggibili nei pulsanti, colori scelti che non escono dal riquadro, avvio più rapido con poco campo."],
