@@ -20,10 +20,14 @@
     --text:#f2f4f8; --muted:#8b93a5; --green:#2fbf71; --green-d:#1f8f53;
     --red:#ef5a5a; --red-d:#c03e3e; --red-btn:#c53a3a; --accent:#5b8cff; --warn:#f2b84b;
     --pulse:47,191,113;
+    /* sistema: angoli e testo */
+    --r-s:16px; --r-c:12px; --r-i:10px; --r-p:999px; --r-sheet:22px;
+    --fs-xs:0.75rem; --fs-s:0.8125rem; --fs-m:0.875rem; --fs-b:0.9375rem; --fs-1:1rem; --fs-l:1.0625rem; --fs-xl:1.25rem;
+    --on-accent:#fff; --flash:#1f8f53;
   }
   :root{--accent-bg:#4970cc;--accent-text:#5b8cff;--edge:#6b7386;color-scheme:dark}
   html:has(body.light){color-scheme:light}
-  body.light{--edge:#7d8597;--bg:#f3f4f7;--card:#ffffff;--card2:#eceef3;--line:#cdd2db;--text:#15171c;--muted:#5f6779;
+  body.light{--flash:#1f7c49;--edge:#7d8597;--bg:#f3f4f7;--card:#ffffff;--card2:#eceef3;--line:#cdd2db;--text:#15171c;--muted:#5f6779;
     --green:#1f7c49;--warn:#94600a;--red:#c53a3a;--pulse:31,124,73}
   body.light .card,body.light .stat,body.light .day,body.light .tool{box-shadow:0 1px 2px rgba(20,23,28,.06)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -38,132 +42,132 @@
        calc(env(safe-area-inset-bottom) + 28px) calc(env(safe-area-inset-left) + 16px)}
   .wrap{max-width:520px;margin:0 auto}
   header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:4px 4px 14px}
-  .date{color:var(--muted);font-size:0.875rem}
+  .date{color:var(--muted);font-size:var(--fs-m)}
   h1{margin:2px 0 0;font-size:clamp(1.25rem,6vw,1.5rem);letter-spacing:-.3px;overflow-wrap:anywhere}
   .clock{font-variant-numeric:tabular-nums;font-size:1.5rem;font-weight:600;letter-spacing:-.3px;flex:none}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
-  .status{display:flex;align-items:flex-start;gap:10px;font-size:1rem;color:var(--text);line-height:1.4}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-s);padding:18px;margin-bottom:14px}
+  .status{display:flex;align-items:flex-start;gap:10px;font-size:var(--fs-1);color:var(--text);line-height:1.4}
   .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--muted)}
   .dot{position:relative;margin-top:.35em}
   .dot.on{background:var(--green)}
   .dot.on::after{content:"";position:absolute;inset:0;border-radius:50%;background:rgb(var(--pulse));animation:pulse 2s infinite}
   @keyframes pulse{0%{transform:scale(1);opacity:.55}70%{transform:scale(3);opacity:0}100%{transform:scale(3);opacity:0}}
-  .confirm{margin-top:10px;font-size:0.9375rem;font-weight:600;color:var(--green)}
-  .saveerr{margin-top:12px;border:1px solid var(--red);border-radius:16px;padding:12px 14px;color:var(--text)}
+  .confirm{margin-top:10px;font-size:var(--fs-b);font-weight:600;color:var(--green)}
+  .saveerr{margin-top:12px;border:1px solid var(--red);border-radius:var(--r-s);padding:12px 14px;color:var(--text)}
   .saveerr b{color:var(--red)}
-  .chip{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap;background:var(--card2);border-radius:12px;padding:10px 10px 10px 14px;font-size:0.9375rem}
+  .chip{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap;background:var(--card2);border-radius:var(--r-c);padding:10px 10px 10px 14px;font-size:var(--fs-b)}
   .chip .cbtns{display:flex;gap:8px}
-  .chip button{min-height:44px;min-width:64px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:0.9375rem;font-weight:600;cursor:pointer;padding:0 14px}
+  .chip button{min-height:44px;min-width:64px;border-radius:var(--r-c);border:1px solid var(--line);background:var(--card);color:var(--text);font-size:var(--fs-b);font-weight:600;cursor:pointer;padding:0 14px}
   .chip button.p{border-color:var(--accent-text);color:var(--accent-text)}
   .chip>span:first-child{display:flex;align-items:center;gap:8px}
   .chip .cbtns{flex:1 1 100%;justify-content:flex-end}
   .chip .cbtns button{flex:1}
-  .punch-btn{display:block;width:100%;margin:16px 0 4px;border:0;border-radius:16px;padding:22px 16px;
-    font-size:1.375rem;font-weight:700;color:#fff;background:var(--in-bg,var(--accent-bg));cursor:pointer;
+  .punch-btn{display:block;width:100%;margin:16px 0 4px;border:0;border-radius:var(--r-s);padding:22px 16px;
+    font-size:1.375rem;font-weight:700;color:var(--on-accent);background:var(--in-bg,var(--accent-bg));cursor:pointer;
     transition:transform .08s, background .2s}
   .punch-btn:active{transform:scale(.98)}
   .punch-btn.out{background:var(--red-btn)}
-  .punch-btn small{display:block;font-size:0.875rem;font-weight:500;margin-top:4px}
+  .punch-btn small{display:block;font-size:var(--fs-m);font-weight:500;margin-top:4px}
   .punch-btn:disabled{opacity:.5}
   .big{font-size:2.75rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-1px}
-  .label{color:var(--muted);font-size:0.8125rem;text-transform:uppercase;letter-spacing:.6px}
+  .label{color:var(--muted);font-size:var(--fs-s);text-transform:uppercase;letter-spacing:.6px}
   .bar{height:12px;background:var(--card2);border-radius:6px;overflow:hidden;margin:12px 0 8px;box-shadow:inset 0 0 0 1px var(--muted)}
   .bar>div{height:100%;background:var(--accent-bg);border-radius:6px;transition:width .4s}
   .bar>div.done{background:var(--green)}
   .card.compact .big{font-size:2rem}
   .card.compact .bar{display:none}
-  .sub{color:var(--muted);font-size:0.875rem}
+  .sub{color:var(--muted);font-size:var(--fs-m)}
   .sub b{color:var(--text)}
   .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
-  .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;min-width:0;display:flex;flex-direction:column;justify-content:space-between;color:var(--text);font:inherit;text-align:left;cursor:default}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r-s);padding:12px 14px;min-width:0;display:flex;flex-direction:column;justify-content:space-between;color:var(--text);font:inherit;text-align:left;cursor:default}
   button.stat{cursor:pointer}
   .stat .label,.stat .v{display:block}
-  .stat .label{letter-spacing:.3px;font-size:0.75rem}
+  .stat .label{letter-spacing:.3px;font-size:var(--fs-xs)}
   .stat .v{font-size:clamp(0.8125rem,4.2vw,1.1875rem);white-space:nowrap;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-  @media (max-width:359px){ .stat .label{letter-spacing:0;font-size:.6875rem} .stat{padding:12px 10px} }
+  @media (max-width:359px){ .stat .label{letter-spacing:0;font-size:var(--fs-xs)} .stat{padding:12px 10px} }
   html.ts1 .stats,html.ts2 .stats{grid-template-columns:1fr}
   html.ts1 .stat,html.ts2 .stat{display:grid;grid-template-columns:1fr auto;grid-template-areas:"l v" "s v";align-items:center;column-gap:10px}
   html.ts1 .stat .label,html.ts2 .stat .label{grid-area:l} html.ts1 .stat .sub2,html.ts2 .stat .sub2{grid-area:s;margin:2px 0 0}
-  html.ts1 .stat .v,html.ts2 .stat .v{grid-area:v;margin:0;font-size:1.1875rem}
-  .stat .sub2{display:block;font-size:0.75rem;color:var(--muted);margin-top:2px;white-space:nowrap}
+  html.ts1 .stat .v,html.ts2 .stat .v{grid-area:v;margin:0;font-size:var(--fs-xl)}
+  .stat .sub2{display:block;font-size:var(--fs-xs);color:var(--muted);margin-top:2px;white-space:nowrap}
   #balBtn .sub2{color:var(--accent-text);font-weight:600}
-  .statswarn{font-size:0.875rem;color:var(--warn);margin:0 4px 8px}
+  .statswarn{font-size:var(--fs-m);color:var(--warn);margin:0 4px 8px}
   .row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
   .row:first-child{border-top:0}
   .row.pause{padding:6px 0;border-top:1px dashed var(--line)}
-  .row .t{font-size:1rem;white-space:nowrap}
-  .row .d{color:var(--muted);font-size:0.875rem}
+  .row .t{font-size:var(--fs-1);white-space:nowrap}
+  .row .d{color:var(--muted);font-size:var(--fs-m)}
   .row.pause .d:last-child,.row .d.du{white-space:nowrap}
   .row.rownote{justify-content:space-between}
   .live{color:var(--green);white-space:nowrap}
-  h2{font-size:1.125rem;margin:0}
+  h2{font-size:var(--fs-l);margin:0}
   .hrow{display:flex;justify-content:space-between;align-items:center;margin:22px 4px 10px}
-  .link{background:none;border:0;color:var(--accent-text);font-weight:600;font-size:0.9375rem;cursor:pointer;padding:10px 6px;min-height:44px}
-  .day{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}
+  .link{background:none;border:0;color:var(--accent-text);font-weight:600;font-size:var(--fs-b);cursor:pointer;padding:10px 6px;min-height:44px}
+  .day{background:var(--card);border:1px solid var(--line);border-radius:var(--r-s);margin-bottom:10px;overflow:hidden}
   .day-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;cursor:pointer;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;min-height:52px}
   .day-h .n{font-weight:600}
-  .day-h:focus-visible{outline-offset:-4px;border-radius:14px}
+  .day-h:focus-visible{outline-offset:-4px;border-radius:var(--r-s)}
   .day-h .tot{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
   .day-h .tot.over{color:var(--green)} .day-h .tot.under{color:var(--text)}
   .day-b{padding:0 18px 8px;display:none}
   .day.open .day-b{display:block}
-  .edit{background:var(--card2);border:0;color:var(--text);border-radius:12px;padding:10px 14px;min-height:44px;font-size:0.875rem;cursor:pointer;flex:none}
+  .edit{background:var(--card2);border:0;color:var(--text);border-radius:var(--r-c);padding:10px 14px;min-height:44px;font-size:var(--fs-m);cursor:pointer;flex:none}
   .month-tabs{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 10px;padding:0 16px 2px;scroll-padding:0 16px;scrollbar-width:none;
     -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
   .month-tabs::-webkit-scrollbar{display:none}
   .sheet .month-tabs{margin:0 0 10px;padding:0 0 2px;-webkit-mask-image:none;mask-image:none}
-  .month-tabs button{flex:none;background:var(--card);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px;font-size:0.875rem;cursor:pointer}
-  .month-tabs button.sel{background:var(--accent-bg);border-color:var(--accent-bg);color:#fff}
-  .empty{color:var(--muted);text-align:center;padding:22px 8px;font-size:0.9375rem}
+  .month-tabs button{flex:none;background:var(--card);color:var(--muted);border:1px solid var(--line);border-radius:var(--r-p);padding:10px 16px;min-height:44px;font-size:var(--fs-m);cursor:pointer}
+  .month-tabs button.sel{background:var(--accent-bg);border-color:var(--accent-bg);color:var(--on-accent)}
+  .empty{color:var(--muted);text-align:center;padding:22px 8px;font-size:var(--fs-b)}
   .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
   html.ts2 .tools:not(.two-up){grid-template-columns:1fr 1fr} html.ts2 .tools.two-up{grid-template-columns:1fr}
   @media (max-width:359px){ html.ts1 .tools:not(.two-up){grid-template-columns:1fr 1fr} }
   .tools.two-up{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 14px}
-  .tool{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:16px;padding:12px 8px;min-height:52px;font-size:0.875rem;font-weight:600;cursor:pointer;text-transform:none;display:flex;align-items:center;justify-content:center;gap:8px}
-  @media (max-width:359px){ .tool{font-size:0.8125rem;padding:12px 6px} }
-  .bkbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 8px 8px 18px;margin-bottom:14px;font-size:0.875rem}
-  .bkbar .p{min-height:44px;padding:0 14px;border-radius:12px;border:0;background:var(--accent-bg);color:#fff;font-weight:600;font-size:0.875rem;cursor:pointer}
+  .tool{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:var(--r-s);padding:12px 8px;min-height:52px;font-size:var(--fs-m);font-weight:600;cursor:pointer;text-transform:none;display:flex;align-items:center;justify-content:center;gap:8px}
+  @media (max-width:359px){ .tool{font-size:var(--fs-s);padding:12px 6px} }
+  .bkbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:var(--r-s);padding:8px 8px 8px 18px;margin-bottom:14px;font-size:var(--fs-m)}
+  .bkbar .p{min-height:44px;padding:0 14px;border-radius:var(--r-c);border:0;background:var(--accent-bg);color:var(--on-accent);font-weight:600;font-size:var(--fs-m);cursor:pointer}
   .safari{border-color:var(--warn)}
   .bkbar .acts{display:flex;gap:4px}
   .bkbar.urgent{border:2px solid var(--warn)} .bkwarn{font-weight:600}
-  .showall{display:block;width:100%;min-height:48px;margin:0 0 10px;background:var(--card);border:1px dashed var(--line);border-radius:16px;color:var(--accent-text);font-weight:600;font-size:0.9375rem;cursor:pointer}
+  .showall{display:block;width:100%;min-height:48px;margin:0 0 10px;background:var(--card);border:1px dashed var(--line);border-radius:var(--r-s);color:var(--accent-text);font-weight:600;font-size:var(--fs-b);cursor:pointer}
   .mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 4px 8px}
   .mrow .mtot{margin:0}
-  .note{font-size:0.8125rem;color:var(--warn);text-align:center;margin:8px 0}
+  .note{font-size:var(--fs-s);color:var(--warn);text-align:center;margin:8px 0}
   /* sheet */
   .veil{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:10}
   .veil.show{display:flex}
-  .sheet{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;
+  .sheet{background:var(--card);width:100%;max-width:520px;border-radius:var(--r-sheet) var(--r-sheet) 0 0;
     padding:20px 18px calc(env(safe-area-inset-bottom) + 20px);border-top:1px solid var(--line)}
   .sheet{max-height:88vh;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;position:relative}
   html.modal,html.modal body{overflow:hidden}
-  .sheet h3{margin:0 0 14px;font-size:1.25rem;padding-right:52px;line-height:1.25}
-  .sheet .sheet-sub{color:var(--muted);font-size:0.9375rem;margin:-10px 0 14px}
-  .sheet .sub{font-size:0.8125rem;line-height:1.4}
-  .dangerlink{display:block;margin:12px auto 0;color:var(--red)!important}
-  .sx{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--card2);color:var(--text);font-size:1.0625rem;cursor:pointer;z-index:2}
+  .sheet h3{margin:0 0 14px;font-size:var(--fs-xl);padding-right:52px;line-height:1.25}
+  .sheet .sheet-sub{color:var(--muted);font-size:var(--fs-b);margin:-10px 0 14px}
+  .sheet .sub{font-size:var(--fs-s);line-height:1.4}
+  .link.dangerlink{display:block;margin:12px auto 0;color:var(--red)}
+  .sx{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--card2);color:var(--text);font-size:var(--fs-l);cursor:pointer;z-index:2}
   #sheet:focus{outline:none}
   .info [id^="i-"]{scroll-margin-top:64px}
   .sheet .btns.sticky{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));background:var(--card);margin:16px -18px 0;padding:12px 18px calc(env(safe-area-inset-bottom) + 12px);border-top:1px solid var(--line)}
-  details.more{margin:14px 0 4px;border:1px solid var(--line);border-radius:16px;padding:0 14px}
+  details.more{margin:14px 0 4px;border:1px solid var(--line);border-radius:var(--r-s);padding:0 14px}
   details.more>summary{cursor:pointer;min-height:48px;display:block;position:relative;padding:13px 30px 13px 0;font-weight:600;list-style:none}
   details.more>summary::-webkit-details-marker{display:none}
-  details.more>summary::after{content:"›";position:absolute;right:2px;top:50%;margin-top:-.6em;line-height:1.2;transform:rotate(90deg);transition:transform .15s;color:var(--muted);font-size:1.25rem}
+  details.more>summary::after{content:"›";position:absolute;right:2px;top:50%;margin-top:-.6em;line-height:1.2;transform:rotate(90deg);transition:transform .15s;color:var(--muted);font-size:var(--fs-xl)}
   details.more[open]>summary::after{transform:rotate(-90deg)}
   details.more[open]{padding-bottom:8px}
   .field input[aria-invalid=true]{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
   .day-h .tot.abs{color:var(--muted);font-weight:600}
   .btn.warn{background:var(--warn);color:#1b1400;border:0}
-  body.light .btn.warn{color:#fff}
+  body.light .btn.warn{color:var(--on-accent)}
   /* iPhone: i campi data/ora hanno una larghezza minima propria e uscivano dalle colonne */
   input[type=time],input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;display:block;overflow:hidden}
   input::-webkit-date-and-time-value{text-align:left;margin:0;min-width:0}
   .srow input[type=time]::-webkit-calendar-picker-indicator{display:none}
   .srow input::-webkit-date-and-time-value{text-align:center}
-  .sched{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:6px}
+  .sched{border:1px solid var(--line);border-radius:var(--r-s);overflow:hidden;margin-bottom:6px}
   .srow{display:grid;align-items:center;gap:6px 8px;padding:8px 12px;border-top:1px solid var(--line)}
-  .srow.shead{border-top:0;padding-top:10px;padding-bottom:0;color:var(--muted);font-size:0.8125rem}
-  .srow b{font-size:0.9375rem}
+  .srow.shead{border-top:0;padding-top:10px;padding-bottom:0;color:var(--muted);font-size:var(--fs-s)}
+  .srow b{font-size:var(--fs-b)}
   /* ore al giorno: una riga per giorno */
   .sched.mode-h .srow{grid-template-columns:3rem minmax(0,7rem) 1fr} .sched.mode-h.ab .srow{grid-template-columns:3rem minmax(0,7rem) 4.5rem 1fr}
   /* entrata e uscita: giorno e ore sopra, i tre campi sotto (così non si schiacciano) */
@@ -175,34 +179,35 @@
   .sched.mode-t .shead .m-t:nth-child(3){grid-area:i} .sched.mode-t .shead .m-t:nth-child(4){grid-area:o} .sched.mode-t .shead .c-p{grid-area:p}
   .sched.mode-t .srow.shead+.srow{border-top:0}
   .sched.mode-h .m-t,.sched.mode-t .m-h,.sched.mode-h:not(.ab) .c-p{display:none}
-  .srow input{width:100%;min-width:0;background:var(--card2);border:1px solid var(--edge);color:var(--text);border-radius:12px;padding:0 8px;font:inherit;font-size:1rem;height:44px;font-variant-numeric:tabular-nums}
-  .srow .tot{text-align:right;color:var(--muted);font-size:0.875rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .srow input{width:100%;min-width:0;background:var(--card2);border:1px solid var(--edge);color:var(--text);border-radius:var(--r-c);padding:0 8px;font:inherit;font-size:var(--fs-1);height:44px;font-variant-numeric:tabular-nums}
+  .srow .tot{text-align:right;color:var(--muted);font-size:var(--fs-m);font-variant-numeric:tabular-nums;white-space:nowrap}
   .srow .r{text-align:right}
   .sched-foot{display:flex;justify-content:flex-end;margin:0 0 6px}
   .plan{display:grid;gap:6px}
   .warn-t{color:var(--warn)}
+  html.ts2 .seg:not(#sRound){flex-direction:column} html.ts2 .seg:not(#sRound) button{flex:none;text-align:left;padding-left:14px}
   .seg.wrap{flex-wrap:wrap} .seg.wrap button{flex:1 1 45%}
   @media (max-width:359px){ .two.two{grid-template-columns:1fr} }
   html.ts2 .two.two{grid-template-columns:1fr}
-  .sheet h4{margin:18px 0 10px;font-size:0.8125rem;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+  .sheet h4{margin:18px 0 10px;font-size:var(--fs-s);color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
   .swatches{display:grid;grid-template-columns:repeat(6,44px);justify-content:space-between;gap:8px}
-  @media (max-width:340px){ .swatches{grid-template-columns:repeat(6,40px)} .sw{width:40px!important;height:40px!important} }
+  @media (max-width:340px){ .swatches{grid-template-columns:repeat(6,40px)} .swatches .sw{width:40px;height:40px} }
   .sw{width:44px;height:44px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
   .sw.sel{border-color:var(--text)}
-  .seg{display:flex;background:var(--card2);border-radius:12px;padding:3px}
-  .seg button{flex:1;border:0;background:none;color:var(--muted);padding:9px 6px;min-height:44px;border-radius:10px;font-size:0.9375rem;cursor:pointer;line-height:1.2}
-  .seg button.sel{background:var(--accent-bg);color:#fff;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .seg{display:flex;background:var(--card2);border-radius:var(--r-c);padding:3px}
+  .seg button{flex:1;border:0;background:none;color:var(--muted);padding:9px 6px;min-height:44px;border-radius:var(--r-i);font-size:var(--fs-b);cursor:pointer;line-height:1.2}
+  .seg button.sel{background:var(--accent-bg);color:var(--on-accent);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.2)}
   .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}
   .two>div,.field{min-width:0}
   .field input[type=date],.field input[type=time]{min-width:0;max-width:100%;display:block}
   .pay{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
   body.toasting{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
-  .pay .v{font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums}
-  .info h4{margin:18px 0 6px;font-size:0.9375rem;color:var(--text);text-transform:none;letter-spacing:0}
-  .info p,.info li{color:var(--muted);font-size:0.9375rem;line-height:1.45;margin:0 0 6px}
+  .pay .v{font-size:var(--fs-xl);font-weight:700;font-variant-numeric:tabular-nums}
+  .info h4{margin:18px 0 6px;font-size:var(--fs-b);color:var(--text);text-transform:none;letter-spacing:0}
+  .info p,.info li{color:var(--muted);font-size:var(--fs-b);line-height:1.45;margin:0 0 6px}
   .info ul{padding-left:18px;margin:0}
   .info b{color:var(--text)}
-  .chart{display:flex;gap:2px;align-items:flex-end;height:96px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 10px 4px;margin-bottom:10px}
+  .chart{display:flex;gap:2px;align-items:flex-end;height:96px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-s);padding:10px 10px 4px;margin-bottom:10px}
   .cb{flex:1;display:flex;flex-direction:column;height:100%;min-width:0;background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit}
   .cs{flex:1;position:relative;display:flex;flex-direction:column-reverse}
   .cw{background:var(--accent-bg);border-radius:3px 3px 0 0}
@@ -210,65 +215,65 @@
   .cx{background:var(--green);border-bottom:2px solid var(--card)}
   .ct{position:absolute;left:-1px;right:-1px;height:2px;background:var(--text);opacity:.7}
   .cb.today .cl{color:var(--text);font-weight:700}
-  .cl{font-size:0.75rem;color:var(--muted);text-align:center;height:15px;line-height:15px;white-space:nowrap;overflow:visible}
-  .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:0.8125rem;color:var(--muted);margin:-4px 4px 10px}
+  .cl{font-size:var(--fs-xs);color:var(--muted);text-align:center;height:15px;line-height:15px;white-space:nowrap;overflow:visible}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:var(--fs-s);color:var(--muted);margin:-4px 4px 10px}
   .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
 
-  .tags{display:block;font-size:0.8125rem;font-weight:500;color:var(--muted);text-transform:none;margin-top:2px}
+  .tags{display:block;font-size:var(--fs-s);font-weight:500;color:var(--muted);text-transform:none;margin-top:2px}
   .day-actions{display:flex;flex-wrap:wrap;gap:4px 16px;padding:6px 0 4px;border-top:1px solid var(--line)}
-  .day-actions .link{padding:6px 0;font-size:0.875rem;display:inline-flex;align-items:center;gap:5px}
-  .still{background:var(--card2);border:1px solid var(--warn);border-radius:16px;padding:14px;margin-top:14px}
+  .day-actions .link{padding:6px 0;font-size:var(--fs-m);display:inline-flex;align-items:center;gap:5px}
+  .still{background:var(--card2);border:1px solid var(--warn);border-radius:var(--r-s);padding:14px;margin-top:14px}
   .still .btn.s{background:var(--card);border:1px solid var(--line)}
   .stack{flex-direction:column}
   .kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 10px}
-  .kv span{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:0.8125rem;color:var(--muted);display:flex;flex-direction:column;gap:2px;min-width:0}
-  .kv span b{font-size:1rem;font-variant-numeric:tabular-nums}
+  .kv span{background:var(--card);border:1px solid var(--line);border-radius:var(--r-c);padding:8px 12px;font-size:var(--fs-s);color:var(--muted);display:flex;flex-direction:column;gap:2px;min-width:0}
+  .kv span b{font-size:var(--fs-1);font-variant-numeric:tabular-nums}
   .sheet .kv span{background:var(--card2);border-color:transparent}
   .kv b{color:var(--text)}
   .oggiactions{display:flex;gap:8px;margin-top:12px}
-  .oggiactions .link{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:12px;font-size:0.875rem;padding:8px 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .oggiactions .link{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:var(--r-c);font-size:var(--fs-m);padding:8px 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
   .oggiactions .link span{overflow:hidden;text-overflow:ellipsis}
   .ic{width:18px;height:18px;flex:none;vertical-align:-3px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
   .tags .ic{width:14px;height:14px;vertical-align:-2px;margin-right:2px}
   .tags .tg{white-space:nowrap}
   .nw{white-space:nowrap}
   .punch-btn.retry{background:var(--card);color:var(--red);box-shadow:inset 0 0 0 3px var(--red)}
-  .punch-btn.flash{background:var(--green-d)}
-  body.light .punch-btn.flash{background:#1f7c49}
+  .punch-btn.flash{background:var(--flash)}
+  
   .bal-more{float:right;color:var(--muted)}
-  .mtot{color:var(--muted);font-size:0.875rem;margin:0 4px 10px}
+  .mtot{color:var(--muted);font-size:var(--fs-m);margin:0 4px 10px}
   .field{margin-bottom:12px}
-  .field label{display:block;color:var(--text);font-size:0.875rem;font-weight:600;margin-bottom:6px}
+  .field label{display:block;color:var(--text);font-size:var(--fs-m);font-weight:600;margin-bottom:6px}
   .week label{font-weight:500;color:var(--muted)}
-  .field textarea{width:100%;background:var(--card2);border:1px solid var(--edge);color:var(--text);border-radius:12px;padding:12px;font-size:1.0625rem;font-family:inherit;resize:vertical}
+  .field textarea{width:100%;background:var(--card2);border:1px solid var(--edge);color:var(--text);border-radius:var(--r-c);padding:12px;font-size:var(--fs-l);font-family:inherit;resize:vertical}
   .field input:disabled{opacity:.6}
   .week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
   .week label{text-align:center;margin-bottom:4px}
-  .week input{padding:10px 2px!important;text-align:center;font-size:1rem!important}
+  .field .week input{padding:10px 2px;text-align:center;font-size:var(--fs-1)}
   .field input{width:100%;background:var(--card2);border:1px solid var(--edge);color:var(--text);
-    border-radius:12px;padding:12px;font-size:1.0625rem;font-family:inherit;-webkit-appearance:none;min-height:46px}
+    border-radius:var(--r-c);padding:12px;font-size:var(--fs-l);font-family:inherit;-webkit-appearance:none;min-height:46px}
   .btns{display:flex;gap:10px;margin-top:16px}
-  .btn{flex:1;border:0;border-radius:12px;padding:14px;min-height:48px;font-size:1rem;font-weight:600;cursor:pointer}
-  .btn small{display:block;font-size:0.8125rem;font-weight:500;opacity:.85;margin-top:2px}
+  .btn{flex:1;border:0;border-radius:var(--r-c);padding:14px;min-height:48px;font-size:var(--fs-1);font-weight:600;cursor:pointer}
+  .btn small{display:block;font-size:var(--fs-s);font-weight:500;opacity:.85;margin-top:2px}
   .btn:active,.tool:active,.edit:active,.seg button:active,.link:active,.chip button:active,.month-tabs button:active,.showall:active{opacity:.7}
-  .btn.p{background:var(--accent-bg);color:#fff}
+  .btn.p{background:var(--accent-bg);color:var(--on-accent)}
   .btn:disabled{opacity:.45;cursor:default}
   .btn.s{background:var(--card2);color:var(--text)}
   .btn.d{background:transparent;color:var(--red);border:1px solid var(--red-d)}
-  .err{color:var(--red);font-size:0.875rem;min-height:18px}
+  .err{color:var(--red);font-size:var(--fs-m);min-height:18px}
   .toast{position:fixed;left:calc(env(safe-area-inset-left) + 16px);right:calc(env(safe-area-inset-right) + 16px);max-width:488px;margin:0 auto;
     bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateY(30px);display:flex;align-items:center;justify-content:space-between;gap:12px;
-    background:var(--text);color:var(--bg);padding:8px 8px 8px 16px;min-height:52px;box-shadow:0 6px 20px rgba(0,0,0,.3);border-radius:12px;font-size:0.9375rem;font-weight:600;opacity:0;transition:opacity .2s,transform .2s;z-index:20;pointer-events:none}
+    background:var(--text);color:var(--bg);padding:8px 8px 8px 16px;min-height:52px;box-shadow:0 6px 20px rgba(0,0,0,.3);border-radius:var(--r-c);font-size:var(--fs-b);font-weight:600;opacity:0;transition:opacity .2s,transform .2s;z-index:20;pointer-events:none}
   .toast.show{opacity:1;transform:translateY(0);pointer-events:auto}
   .toast.top{bottom:auto;top:calc(env(safe-area-inset-top) + 12px);transform:translateY(-30px)}
   .toast.top.show{transform:translateY(0)}
-  .toast button{flex:none;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--bg);color:var(--text);font-weight:700;font-size:0.9375rem;cursor:pointer}
-  .ytab{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:0.9375rem;margin-bottom:6px}
-  .ytab th{color:var(--muted);font-weight:500;font-size:0.8125rem;text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+  .toast button{flex:none;min-height:44px;padding:0 16px;border-radius:var(--r-i);border:0;background:var(--bg);color:var(--text);font-weight:700;font-size:var(--fs-b);cursor:pointer}
+  .ytab{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:var(--fs-b);margin-bottom:6px}
+  .ytab th{color:var(--muted);font-weight:500;font-size:var(--fs-s);text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
   .ytab td{padding:2px 4px;border-bottom:1px solid var(--line)}
   .ytab .r,.pt .r{text-align:right;white-space:nowrap}
-  @media (max-width:359px){ .ytab{font-size:0.8125rem} .ytab th,.ytab td{padding-left:2px;padding-right:2px} }
-  html.ts1 .ytab,html.ts2 .ytab{font-size:0.8125rem}
+  @media (max-width:359px){ .ytab{font-size:var(--fs-s)} .ytab th,.ytab td{padding-left:2px;padding-right:2px} }
+  html.ts1 .ytab,html.ts2 .ytab{font-size:var(--fs-s)}
   html.ts2 .ytab .c4{display:none}
   .pt td:nth-child(2){white-space:nowrap}
   #printArea{display:none}
@@ -283,13 +288,54 @@
     .dot.on{animation:none}
     .bar>div,.toast,.punch-btn{transition:none}
   }
+
+  /* ex stili in linea */
+  .updbar.updbar.updbar{position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:space-between;gap:12px;border-color:var(--accent)}
+  .updbtn.updbtn.updbtn{flex:none;padding:12px 18px}
+  .steps.steps.steps{margin:6px 0 0;padding-left:1.2em}
+  .col.col.col{flex-direction:column}
+  .btnlink.btnlink.btnlink{text-align:center;text-decoration:none}
+  .mt4.mt4.mt4{margin-top:4px}
+  .mt10.mt10.mt10{margin-top:10px}
+  .oggi-h.oggi-h.oggi-h{margin:0;display:block;font-weight:400}
+  .accent-b.accent-b.accent-b{border-color:var(--accent)}
+  .foot.foot.foot{text-align:center;color:var(--muted);font-size:var(--fs-s);margin-top:14px}
+  .small.small.small{font-size:var(--fs-s)}
+  .undo-btn.undo-btn.undo-btn{min-height:44px;padding:0 10px;margin-left:4px;border:1px solid var(--accent-text);border-radius:var(--r-i)}
+  .pre.pre.pre{white-space:pre-wrap}
+  .lg-h.lg-h.lg-h{background:var(--accent-bg)}
+  .lg-o.lg-o.lg-o{background:var(--green)}
+  .lg-a.lg-a.lg-a{background:repeating-linear-gradient(45deg,var(--muted) 0 2px,transparent 2px 4px);box-shadow:inset 0 0 0 1px var(--muted)}
+  .lg-t.lg-t.lg-t{height:2px;background:var(--text)}
+  .mb14.mb14.mb14{margin-bottom:14px}
+  .mb12.mb12.mb12{margin-bottom:12px}
+  .hint-up.hint-up.hint-up{margin:-4px 0 8px}
+  .hint-pull.hint-pull.hint-pull{margin-top:-4px}
+  .hint-up2.hint-up2.hint-up2{margin:-4px 0 6px}
+  .wrapx.wrapx.wrapx{flex-wrap:wrap}
+  .hint-after.hint-after.hint-after{margin:-6px 0 12px}
+  .narrow.narrow.narrow{max-width:8em}
+  .mt14.mt14.mt14{margin-top:14px}
+  .hint-after2.hint-after2.hint-after2{margin:-6px 0 10px}
+  .mt12.mt12.mt12{margin-top:12px}
+  .explain.explain.explain{margin:6px 0 14px}
+  .mb8.mb8.mb8{margin-bottom:8px}
+  .col0.col0.col0{flex-direction:column;margin-top:0}
+  .mb12b.mb12b.mb12b{margin:0 0 12px}
+  .ylink.ylink.ylink{padding:4px 0;min-height:44px}
+  .warnbox.warnbox.warnbox{margin:0 0 12px;padding:12px 14px}
+  .wsn.wsn.wsn{white-space:normal}
+  .mb4.mb4.mb4{margin:0 0 4px}
+  .manlink.manlink.manlink{display:inline-flex;align-items:center;padding:0;min-height:44px}
+  .pad24.pad24.pad24{padding:24px}
+  .warnicon::before{content:"";display:inline-block;width:18px;height:18px;margin-right:6px;vertical-align:-3px;background:var(--warn);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4l9 16H3z'/%3E%3Cpath d='M12 10v4.5M12 17.6v.1'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4l9 16H3z'/%3E%3Cpath d='M12 10v4.5M12 17.6v.1'/%3E%3C/svg%3E") center/contain no-repeat}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="card" id="updBar" hidden style="position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:space-between;gap:12px;border-color:var(--accent)">
+  <div class="card updbar" id="updBar" hidden>
     <div><b data-en="New version available">Nuova versione disponibile</b><div class="sub" id="updTxt"></div></div>
-    <button class="btn p" id="updBtn" style="flex:none;padding:12px 18px" data-en="Update">Aggiorna</button>
+    <button class="btn p updbtn" id="updBtn" data-en="Update">Aggiorna</button>
   </div>
   <header>
     <div>
@@ -302,12 +348,12 @@
   <main>
   <div class="card safari" id="moveCard" hidden>
     <b id="moveTitle"></b>
-    <ol class="sub" id="moveSteps" style="margin:6px 0 0;padding-left:1.2em"></ol>
-    <div class="btns" style="flex-direction:column"><button class="btn p" id="moveBk"></button><a class="btn s" id="moveGo" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://teo07thenewgameplayer-prog.github.io/timbrature/"></a></div>
+    <ol class="sub steps" id="moveSteps"></ol>
+    <div class="btns col"><button class="btn p" id="moveBk"></button><a class="btn s btnlink" id="moveGo" target="_blank" rel="noopener" href="https://teo07thenewgameplayer-prog.github.io/timbrature/"></a></div>
   </div>
   <div class="card safari" id="safariCard" hidden>
-    <b data-en="⚠️ You are using the app inside the browser">⚠️ Stai usando l'app dentro Safari</b>
-    <div class="sub" style="margin-top:4px" data-en="Punches made here are &lt;b&gt;not shared&lt;/b&gt; with the app on the Home Screen. Tap Share → &quot;Add to Home Screen&quot; and always use that.">Le timbrature fatte qui <b>non passano</b> all'app sulla schermata Home. Tocca Condividi → "Aggiungi alla schermata Home" e usa sempre quella.</div>
+    <b class="warnicon" data-en="You are using the app inside the browser">Stai usando l'app dentro Safari</b>
+    <div class="sub mt4" data-en="Punches made here are &lt;b&gt;not shared&lt;/b&gt; with the app on the Home Screen. Tap Share → &quot;Add to Home Screen&quot; and always use that.">Le timbrature fatte qui <b>non passano</b> all'app sulla schermata Home. Tocca Condividi → "Aggiungi alla schermata Home" e usa sempre quella.</div>
     <div class="btns"><button class="btn s" id="safariOk" data-en="Got it">Ho capito</button></div>
   </div>
   <section class="card" aria-label="Timbratura" data-en-aria="Clock in and out">
@@ -316,25 +362,25 @@
     <div class="confirm" id="confirm" hidden></div>
     <div class="saveerr" id="saveErr" hidden role="alert">
       <b id="saveErrTitle">Timbratura NON salvata.</b> <span id="saveErrTxt">Il telefono non ha salvato. Tocca Riprova; se succede ancora, libera spazio sul telefono.</span>
-      <div class="btns" style="margin-top:10px" id="saveRetryRow"><button class="btn s" id="saveRetry" data-en="Retry">Riprova</button></div>
+      <div class="btns mt10" id="saveRetryRow"><button class="btn s" id="saveRetry" data-en="Retry">Riprova</button></div>
     </div>
     <div class="still" id="still" hidden>
       <div><b data-en="Still at work?">Sei ancora al lavoro?</b><div class="sub" id="stillTxt"></div></div>
-      <div class="btns" style="margin-top:10px"><button class="btn s" id="stillYes" data-en="Yes, still working">Sì, continuo</button><button class="btn s" id="stillNo"></button></div>
+      <div class="btns mt10"><button class="btn s" id="stillYes" data-en="Yes, still working">Sì, continuo</button><button class="btn s" id="stillNo"></button></div>
     </div>
     <div class="still" id="forgotCard" hidden>
       <div><b id="forgotTitle"></b><div class="sub" id="forgotTxt"></div></div>
-      <div class="btns" style="margin-top:10px"><button class="btn warn" id="forgotFix" data-en="Enter clock-out time">Inserisci l'uscita</button></div>
+      <div class="btns mt10"><button class="btn warn" id="forgotFix" data-en="Enter clock-out time">Inserisci l'uscita</button></div>
     </div>
     <div class="chip" id="carAsk" hidden></div>
   </section>
 
   <section class="card" aria-labelledby="hOggi">
-    <h2 class="label" id="hOggi" style="margin:0;display:block;font-weight:400" data-en="Today">Oggi</h2>
+    <h2 class="label oggi-h" id="hOggi" data-en="Today">Oggi</h2>
     <div class="big" id="todayTot">0h 00m</div>
     <div class="bar" id="todayBarWrap" role="progressbar" aria-label="Ore di oggi rispetto alle ore previste" data-en-aria="Hours today compared with expected hours" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="todayBar" style="width:0%"></div></div>
     <div class="sub" id="todayMsg"></div>
-    <div id="todayList" style="margin-top:10px"></div>
+    <div id="todayList" class="mt10"></div>
     <div class="oggiactions" id="oggiActions" hidden><button class="link" id="todayNote">📝 Nota di oggi</button> <button class="link" id="todaySite">📍 Cantiere</button></div>
   </section>
 
@@ -344,9 +390,9 @@
     <button class="stat" id="balBtn" aria-describedby="balHelp"><span class="label" data-en="Month balance">Saldo mese</span><span class="v" id="mBal">0h 00m</span><span class="sub2" aria-hidden="true" data-en="explain ›">spiegazione ›</span><span class="sr" id="balHelp" data-en="Tap for an explanation of the balance">Tocca per la spiegazione del saldo</span></button>
   </section>
   <div class="statswarn" id="statsWarn" hidden></div>
-  <div class="card" id="setupCard" hidden style="border-color:var(--accent)">
+  <div class="card accent-b" id="setupCard" hidden>
     <b data-en="What is your schedule?">Che orario fai?</b>
-    <div class="sub" style="margin-top:4px" id="setupTxt"></div>
+    <div class="sub mt4" id="setupTxt"></div>
     <div class="btns stack"><button class="btn s" id="setupFive" data-en="Monday to Friday">Dal lunedì al venerdì</button><button class="btn s" id="setupSix" data-en="Saturday too">Anche il sabato</button><button class="btn s" id="setupCustom" data-en="Customise the days">Personalizza i giorni</button></div>
   </div>
 
@@ -373,7 +419,7 @@
   </main>
 </div>
 
-<footer id="foot" style="text-align:center;color:var(--muted);font-size:0.8125rem;margin-top:14px"><span data-en="Version">Versione</span> <span id="ver"></span> · <button class="link" id="verChk" style="font-size:0.8125rem" data-en="Check for updates">Controlla aggiornamenti</button></footer>
+<footer id="foot" class="foot"><span data-en="Version">Versione</span> <span id="ver"></span> · <button class="link small" id="verChk" data-en="Check for updates">Controlla aggiornamenti</button></footer>
 <div class="veil" id="veil"><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 <div class="sr" id="srLive" aria-live="polite"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastAct" hidden></button></div>
@@ -515,7 +561,7 @@
     const OFFICIAL = "teo07thenewgameplayer-prog.github.io";
     if (/githack\.com$/i.test(location.hostname)) {
       $("moveCard").hidden = false;
-      $("moveTitle").textContent = T("⚠️ Sposta l'app sull'indirizzo ufficiale", "⚠️ Move the app to the official address");
+      $("moveTitle").textContent = T("Sposta l'app sull'indirizzo ufficiale", "Move the app to the official address"); $("moveTitle").classList.add("warnicon");
       $("moveSteps").innerHTML = T(`<li>Tocca <b>Salva backup</b> e salvalo in File (iCloud Drive).</li><li>Tocca <b>Apri la nuova app</b>: si apre in Safari. Lì tocca Condividi → <b>Aggiungi alla schermata Home</b>.</li><li>Apri la nuova icona → <b>Backup</b> → <b>Ripristina da backup</b> e scegli il file.</li><li>Controlla che ci siano tutte le ore. Solo dopo elimina questa vecchia icona.</li>`,
         `<li>Tap <b>Save backup</b> and save it in Files (iCloud Drive).</li><li>Tap <b>Open the new app</b>: it opens in Safari. There tap Share → <b>Add to Home Screen</b>.</li><li>Open the new icon → <b>Backup</b> → <b>Restore from backup</b> and pick the file.</li><li>Check that all your hours are there. Only then delete this old icon.</li>`);
       $("moveBk").textContent = T("1. Salva backup", "1. Save backup");
@@ -808,7 +854,7 @@
     const p = days[f.k].p[f.idx];
     if (c.hidden) announce(T(`Manca l'uscita di ${fmtDay(f.k)}.`, `Clock-out missing for ${fmtDay(f.k)}.`));
     c.hidden = false;
-    $("forgotTitle").textContent = T(`⚠️ Manca l'uscita di ${fmtDay(f.k)}`, `⚠️ Clock-out missing for ${fmtDay(f.k)}`);
+    $("forgotTitle").textContent = T(`Manca l'uscita di ${fmtDay(f.k)}`, `Clock-out missing for ${fmtDay(f.k)}`); $("forgotTitle").classList.add("warnicon");
     $("forgotTxt").textContent = T(`Entrata alle ${hm(p.i)}. Finché non inserisci l'ora di uscita, quel turno non viene conteggiato.`, `Clocked in at ${hm(p.i)}. Until you enter the exit time, that shift is not counted.`);
     $("forgotFix").onclick = () => openPunchSheet(f.k, f.idx, true);
   }
@@ -990,7 +1036,7 @@
     if (lastPunch && now - lastPunch.at < 60000) {
       cf.hidden = false;
       const canUndo = lastUndo && lastUndo.until > now;
-      setHTML(cf, `✓ ${esc(lastPunch.text)}${canUndo ? ` <button class="link" id="cfUndo" style="min-height:44px;padding:0 10px;margin-left:4px;border:1px solid var(--accent-text);border-radius:10px">${T("Annulla", "Undo")}</button>` : ""}`);
+      setHTML(cf, `✓ ${esc(lastPunch.text)}${canUndo ? ` <button class="link undo-btn" id="cfUndo">${T("Annulla", "Undo")}</button>` : ""}`);
       if (canUndo) $("cfUndo").onclick = () => lastUndo && lastUndo.fn();
     } else cf.hidden = true;
     renderForgot();
@@ -1045,7 +1091,7 @@
     balEl.style.color = bal > 0 ? "var(--green)" : "var(--text)";
     const sw = $("statsWarn");
     sw.hidden = !forgot;
-    if (forgot) sw.textContent = T(`⚠️ Totali da verificare: manca l'uscita di ${fmtDay(forgot.k)}.`, `⚠️ Totals to be checked: clock-out missing for ${fmtDay(forgot.k)}.`);
+    sw.classList.add("warnicon"); if (forgot) sw.textContent = T(`Totali da verificare: manca l'uscita di ${fmtDay(forgot.k)}.`, `Totals to be checked: clock-out missing for ${fmtDay(forgot.k)}.`);
     setHTML($("exportBtn"), `${ic("export")}${T("Esporta ore", "Export hours")}`);
     setHTML($("yearBtn"), `${ic("cal")}${T(`Anno ${today.slice(0, 4)}`, `Year ${today.slice(0, 4)}`)}`);
 
@@ -1104,9 +1150,9 @@
       const tags = [holidayName(k) ? `${ic("party")}${esc(holidayName(k))}` : "", d.s ? `${ic("pin")}${esc(d.s)}` : "", d.t ? `${ABS[d.t]} ${num1(d.h)}h` : "", d.car === true ? `${ic("car")}${T("Auto", "Car")}` : "", d.n ? `${ic("note")}${T("nota", "note")}` : ""].filter(Boolean).map(x => `<span class="tg">${x}</span>`).join(" · ");
       const carRow = d.car === true ? `<div class="row rownote"><div class="d">${ic("car")} ${T("Andato con la propria auto", "Went with own car")}${d.km ? ` · ${num1(d.km)} km` : ""}</div><button class="edit" data-car="${k}">${T("Modifica", "Edit")}</button></div>` : "";
       const absRow = d.t ? `<div class="row"><div><div class="t">${ABS_ICON[d.t]} ${ABS[d.t]}</div><div class="d">${num1(d.h)}h ${T("pagate", "paid")}</div></div><button class="edit" data-abs="${k}">${T("Modifica", "Edit")}</button></div>` : "";
-      const noteRow = d.n ? `<div class="row rownote"><div class="d" style="white-space:pre-wrap">${ic("note")} ${esc(d.n)}</div></div>` : "";
+      const noteRow = d.n ? `<div class="row rownote"><div class="d pre">${ic("note")} ${esc(d.n)}</div></div>` : "";
       return `<div class="day ${openDays.has(k) ? "open" : ""}" data-day="${k}">
-        <button class="day-h" data-toggle="${k}" aria-expanded="${openDays.has(k)}" aria-controls="db-${k}"><span class="n">${esc(cap(fmtDay(k)))}${tags ? `<small class="tags">${tags}</small>` : ""}</span><span class="tot ${cls}">${d.p.some(p => p.o == null && now - p.i > FORGOT) ? T("⚠️ manca l'uscita", "⚠️ no clock-out") : dur(ms + a)}</span></button>
+        <button class="day-h" data-toggle="${k}" aria-expanded="${openDays.has(k)}" aria-controls="db-${k}"><span class="n">${esc(cap(fmtDay(k)))}${tags ? `<small class="tags">${tags}</small>` : ""}</span><span class="tot ${cls}">${d.p.some(p => p.o == null && now - p.i > FORGOT) ? `${ic("warn")} ${T("manca l'uscita", "no clock-out")}` : dur(ms + a)}</span></button>
         <div class="day-b" id="db-${k}">${absRow}${punchRows(k, now)}${carRow}${noteRow}
           <div class="day-actions"><button class="link" data-addshift="${k}">${T("+ Turno", "+ Shift")}</button><button class="link" data-note="${k}">${ic("note")}${d.n ? T("Modifica nota", "Edit note") : T("Nota", "Note")}</button>${leaveOnly && !d.s ? "" : `<button class="link" data-site="${k}">${ic("pin")}${d.s ? T("Cantiere", "Site") : T("Cantiere", "Site")}</button>`}${d.car === true || leaveOnly ? "" : `<button class="link" data-car="${k}">${ic("car")}${T("Auto", "Car")}</button>`}</div></div>
       </div>`;
@@ -1129,7 +1175,7 @@
       return `<button class="cb${v.k === today ? " today" : ""}" tabindex="-1" ${has ? `data-goto="${v.k}"` : "disabled"} aria-label="${esc(fmtDay(v.k))}: ${dur(v.w + v.a)}">
         <div class="cs"><div class="ca" style="height:${v.a / max * 100}%"></div><div class="cw" style="height:${base / max * 100}%"></div><div class="cx" style="height:${Math.min(v.w, extra) / max * 100}%"></div>${v.tg && v.k <= today && v.k >= firstK ? `<div class="ct" style="bottom:${v.tg / max * 100}%"></div>` : ""}</div>
         <div class="cl">${(i + 1) % 5 === 0 || i === 0 ? i + 1 : ""}</div></button>`;
-    }).join("")}</div><div class="legend" aria-hidden="true"><span><i style="background:var(--accent-bg)"></i>${T("Ore", "Hours")}</span><span><i style="background:var(--green)"></i>${T("Straordinario", "Overtime")}</span><span><i style="background:repeating-linear-gradient(45deg,var(--muted) 0 2px,transparent 2px 4px);box-shadow:inset 0 0 0 1px var(--muted)"></i>${T("Assenze", "Absences")}</span><span><i style="height:2px;background:var(--text)"></i>${T("Previste", "Expected")} ${tgH}h</span></div>`;
+    }).join("")}</div><div class="legend" aria-hidden="true"><span><i class="lg-h"></i>${T("Ore", "Hours")}</span><span><i class="lg-o"></i>${T("Straordinario", "Overtime")}</span><span><i class="lg-a"></i>${T("Assenze", "Absences")}</span><span><i class="lg-t"></i>${T("Previste", "Expected")} ${tgH}h</span></div>`;
   }
 
   // ---------- sheets (edit / add / settings) ----------
@@ -1151,14 +1197,14 @@
     });
     syncPressed();
     const t = $("toast"); if (t.classList.contains("show")) { t.classList.remove("show"); document.body.classList.remove("toasting"); }   // mai sopra la finestra
-    veil.classList.add("show"); document.documentElement.classList.add("modal");
+    veil.classList.add("show"); document.documentElement.classList.add("modal"); watchPressed(true);
     [...document.body.children].forEach(el => { if (el !== veil && el.id !== "toast" && el.tagName !== "SCRIPT") { el.inert = true; el.setAttribute("aria-hidden", "true"); } });
     sheet.scrollTop = 0;
     setTimeout(() => { try { sheet.focus({ preventScroll: true }); } catch (e) {} }, 30);
   }
   function closeSheet() {
     if (!veil.classList.contains("show")) return;
-    veil.classList.remove("show"); document.documentElement.classList.remove("modal");
+    veil.classList.remove("show"); document.documentElement.classList.remove("modal"); watchPressed(false);
     [...document.body.children].forEach(el => { el.inert = false; el.removeAttribute("aria-hidden"); });
     const target = opener && document.contains(opener) && opener.offsetParent !== null ? opener : $("punchBtn");
     setTimeout(() => { try { target.focus({ preventScroll: true }); } catch (e) {} }, 0);
@@ -1166,7 +1212,8 @@
   }
   // pulsanti a scelta (segmenti, colori): lo stato selezionato vale anche per VoiceOver
   function syncPressed() { sheet.querySelectorAll(".seg button, .sw").forEach(b => b.setAttribute("aria-pressed", b.classList.contains("sel") ? "true" : "false")); }
-  new MutationObserver(syncPressed).observe(sheet, { subtree: true, attributes: true, attributeFilter: ["class"] });
+  const pressObs = new MutationObserver(syncPressed);
+  const watchPressed = on => on ? pressObs.observe(sheet, { subtree: true, attributes: true, attributeFilter: ["class"] }) : pressObs.disconnect();
   // tocco sullo sfondo: chiude, ma non butta via quello che hai scritto (con i guanti succede spesso)
   let sheetDirty = false;
   sheet.addEventListener("input", () => { sheetDirty = true; });
@@ -1211,17 +1258,17 @@
     const df = defsFor(dateVal);
     sheet.innerHTML = `
       <h3>${forgot ? T("A che ora sei uscito?", "What time did you leave?") : editing ? T("Modifica timbratura", "Edit punch") : T("Aggiungi", "Add")}</h3>
-      ${!editing ? `<div class="seg" style="margin-bottom:14px"><button class="sel">${T("Turno di lavoro", "Work shift")}</button><button id="toAbs">${T("Ferie / assenza", "Leave / absence")}</button></div>` : ""}
-      ${forgot ? `<div class="sub" style="margin-bottom:12px">${T(`Il turno iniziato ${esc(fmtDay(k))} alle ${hm(days[k].p[idx].i)} non è mai stato chiuso.`, `The shift started ${esc(fmtDay(k))} at ${hm(days[k].p[idx].i)} was never closed.`)}</div>` : ""}
+      ${!editing ? `<div class="seg mb14"><button class="sel">${T("Turno di lavoro", "Work shift")}</button><button id="toAbs">${T("Ferie / assenza", "Leave / absence")}</button></div>` : ""}
+      ${forgot ? `<div class="sub mb12">${T(`Il turno iniziato ${esc(fmtDay(k))} alle ${hm(days[k].p[idx].i)} non è mai stato chiuso.`, `The shift started ${esc(fmtDay(k))} at ${hm(days[k].p[idx].i)} was never closed.`)}</div>` : ""}
       <div class="field"><label>${T("Giorno", "Day")}</label><input type="date" id="fDate" value="${dateVal}"></div>
       <div class="field"><label>${T("Entrata", "Clock in")}</label><input type="time" id="fIn" value="${p ? hm(p.i) : hhmmOf(df.i)}"></div>
       <div class="field"><label>${T("Uscita", "Clock out")} ${editing && p.o == null && !forgot ? T("(vuoto = turno ancora in corso)", "(empty = shift still running)") : ""}</label><input type="time" id="fOut" value="${p ? (p.o != null ? hm(p.o) : forgot && (planFor(k) || usualExitMin() != null) ? hhmmOf(usualOut) : "") : hhmmOf(df.o)}"></div>
-      ${forgot && (planFor(k) || usualExitMin() != null) ? `<div class="sub" style="margin:-4px 0 8px">${planFor(k) ? T("Ti ho proposto l'uscita prevista dal tuo orario: correggila se serve.", "This is the planned clock-out from your schedule: change it if needed.") : T("Ti ho proposto l'ora in cui esci di solito: correggila se serve.", "This is the time you usually leave: change it if needed.")}</div>` : ""}
+      ${forgot && (planFor(k) || usualExitMin() != null) ? `<div class="sub hint-up">${planFor(k) ? T("Ti ho proposto l'uscita prevista dal tuo orario: correggila se serve.", "This is the planned clock-out from your schedule: change it if needed.") : T("Ti ho proposto l'ora in cui esci di solito: correggila se serve.", "This is the time you usually leave: change it if needed.")}</div>` : ""}
       ${!editing && !forgot ? `<div class="two">
         <div class="field"><label>${T("Pausa dalle (facoltativo)", "Break from (optional)")}</label><input type="time" id="fPs" value="${df.ps != null ? hhmmOf(df.ps) : ""}"></div>
         <div class="field"><label>${T("Pausa alle", "Break until")}</label><input type="time" id="fPe" value="${df.pe != null ? hhmmOf(df.pe) : ""}"></div>
       </div>
-      <div class="sub" style="margin-top:-4px">${T("Con la pausa l'app crea due turni (prima e dopo) e la pausa non viene contata. Svuota i due campi se non hai fatto pausa.", "With a break the app creates two shifts (before and after) and the break is not counted. Clear both fields if you took no break.")}</div>` : ""}
+      <div class="sub hint-pull">${T("Con la pausa l'app crea due turni (prima e dopo) e la pausa non viene contata. Svuota i due campi se non hai fatto pausa.", "With a break the app creates two shifts (before and after) and the break is not counted. Clear both fields if you took no break.")}</div>` : ""}
       <div class="err" id="fErr"></div>
       <div class="btns">
         <button class="btn s" id="fCancel">${T("Annulla", "Cancel")}</button>
@@ -1305,11 +1352,11 @@
     const d0 = k || presetDate || dayKey(new Date());
     sheet.innerHTML = `
       <h3>${editing ? T("Modifica assenza", "Edit absence") : T("Aggiungi", "Add")}</h3>
-      ${!editing ? `<div class="seg" style="margin-bottom:14px"><button id="toShift">${T("Turno di lavoro", "Work shift")}</button><button class="sel">${T("Ferie / assenza", "Leave / absence")}</button></div>` : ""}
+      ${!editing ? `<div class="seg mb14"><button id="toShift">${T("Turno di lavoro", "Work shift")}</button><button class="sel">${T("Ferie / assenza", "Leave / absence")}</button></div>` : ""}
       <div class="field"><label>${T("Tipo", "Type")}</label><div class="seg wrap" id="aType">${Object.keys(ABS).map(t => `<button data-a="${t}">${ABS_ICON[t]} ${ABS[t]}</button>`).join("")}</div></div>
       <div class="two">
         <div class="field"><label>${editing ? T("Giorno", "Day") : T("Dal", "From")}</label><input type="date" id="aFrom" value="${d0}" ${editing ? "disabled" : ""}></div>
-        ${editing ? "" : `<div class="field"><label>${T("Al (facoltativo)", "To (optional)")}</label><input type="date" id="aTo" value=""></div>`}
+        ${editing ? "" : `<div class="field"><label>${T("Al (vuoto = un giorno solo)", "To (empty = one day only)")}</label><input type="date" id="aTo" value=""></div>`}
       </div>
       <div class="field"><label id="aHl">${T("Ore pagate per giorno", "Paid hours per day")}</label><input type="text" id="aH" inputmode="decimal" placeholder="${T("automatico", "automatic")}" value="${editing ? num1(days[k].h) : ""}"></div>
       <div class="sub" id="aHint"></div>
@@ -1430,7 +1477,7 @@
       <h3>${T("Cantiere", "Site")}</h3>
       <div class="sheet-sub">${esc(cap(fmtDay(k)))}</div>
       <div class="field"><label>${T("Cantiere o luogo di lavoro", "Site or workplace")}</label><input type="text" id="sSite" maxlength="60" value="${esc(cur)}" placeholder="${T("es. Via Roma 12, Bergamo", "e.g. 12 High Street")}" autocomplete="off"></div>
-      ${sites.length ? `<div class="sub" style="margin:-4px 0 6px">${T("Usati di recente:", "Recently used:")}</div><div class="month-tabs" id="sSites" style="flex-wrap:wrap">${sites.map(x => `<button data-site-pick="${esc(x)}">${esc(x)}</button>`).join("")}</div>` : ""}
+      ${sites.length ? `<div class="sub hint-up2">${T("Usati di recente:", "Recently used:")}</div><div class="month-tabs wrapx" id="sSites">${sites.map(x => `<button data-site-pick="${esc(x)}">${esc(x)}</button>`).join("")}</div>` : ""}
       <div class="sub">${T("Finisce nello storico e nel file Excel, così sai in quale cantiere hai lavorato ogni giorno.", "It appears in the history and in the Excel file, so you know which site you worked at each day.")}</div>
       <div class="err" id="stErr"></div>
       <div class="btns"><button class="btn s" id="stCancel">${T("Annulla", "Cancel")}</button><button class="btn p" id="stSave">${T("Salva", "Save")}</button></div>
@@ -1457,11 +1504,11 @@
       <h4>${T("Generale", "General")}</h4>
       <div class="field"><label>${T("Lingua / Language", "Language")}</label>${seg("sLang", [["it", "Italiano"], ["en", "English"], ["auto", T("Automatica", "Automatic")]], "l")}</div>
       <div class="field"><label>${T("Come mostrare le ore", "How to show hours")}</label>${seg("sFmt", [["hm", "8h 30m"], ["dec", num1("8.50") + " h"]], "f")}</div>
-      <div class="sub" style="margin:-6px 0 12px">${T("Le buste paga di solito usano le ore decimali (8,50 = otto ore e mezza).", "Payslips usually use decimal hours (8.50 = eight and a half hours).")}</div>
+      <div class="sub hint-after">${T("Le buste paga di solito usano le ore decimali (8,50 = otto ore e mezza).", "Payslips usually use decimal hours (8.50 = eight and a half hours).")}</div>
       <div class="field"><label>${T("Il tuo nome (compare sul PDF del mese)", "Your name (shown on the monthly PDF)")}</label><input type="text" id="sPerson" maxlength="60" autocomplete="name" value="${esc(settings.person || "")}"></div>
       <h4>${T("Orario", "Schedule")}</h4>
       <div class="field"><label>${T("Come indichi il tuo orario", "How you enter your schedule")}</label>${seg("sMode", [["h", T("Ore al giorno", "Hours per day")], ["t", T("Entrata e uscita", "Start and finish")]], "md")}</div>
-      <div class="field only-h"><label for="sTarget">${T("Stesse ore da lunedì a venerdì", "Same hours Monday to Friday")}</label><input type="text" id="sTarget" inputmode="decimal" value="${fmtHours(settings.target)}" style="max-width:8em"></div>
+      <div class="field only-h"><label for="sTarget">${T("Stesse ore da lunedì a venerdì", "Same hours Monday to Friday")}</label><input type="text" id="sTarget" inputmode="decimal" value="${fmtHours(settings.target)}" class="narrow"></div>
       <div class="sched" id="sSched" role="group" aria-label="${T("Orario della settimana", "Weekly schedule")}">
         <div class="srow shead" aria-hidden="true"><span></span><span class="m-h">${T("Ore", "Hours")}</span><span class="m-t">${T("Entrata", "Start")}</span><span class="m-t">${T("Uscita", "Finish")}</span><span class="c-p">${T("Pausa", "Break")}</span><span class="m-t r">${T("Ore", "Hours")}</span></div>
         ${wd7().map((n, i) => { const x = (Array.isArray(settings.plan) && settings.plan[i]) || {};
@@ -1476,19 +1523,19 @@
       <div class="sched-foot"><button class="link" id="sPlanCopy">${T("Copia il lunedì su mar–ven", "Copy Monday to Tue–Fri")}</button></div>
       <div class="sub only-h">${T("Ore con i minuti: scrivi <b>8:45</b> (otto ore e tre quarti). 8,45 vorrebbe dire 8 ore e 27 minuti.", "Hours with minutes: write <b>8:45</b> (eight and three quarters). 8.45 would mean 8 hours 27 minutes.")} ${T("0 = riposo.", "0 = rest day.")}</div>
       <div class="sub only-t">${T("Pausa in minuti. Giorno di riposo: lascia vuoto. Con gli orari l'app ti avvisa se non hai ancora timbrato e propone questi orari quando aggiungi un turno.", "Break in minutes. Rest day: leave empty. With times the app reminds you if you haven't clocked in and suggests them when you add a shift.")}</div>
-      <div class="field" style="margin-top:14px"><label>${T("Togli la pausa in automatico", "Remove the break automatically")}</label>${seg("sAB", [["1", T("Sì", "Yes")], ["0", "No"]], "ab")}</div>
-      <div class="sub" style="margin:-6px 0 10px">${T("Per chi fa sempre la stessa pausa: timbri solo entrata e uscita e l'app toglie i minuti della colonna Pausa. Se un giorno timbri la pausa, vale quella vera.", "For a fixed break: clock in and out only and the app removes the minutes in the Break column. If you punch the break one day, the real one counts.")}</div>
-      <div class="field" id="sAbStartF"><label for="sAbStart">${T("La pausa inizia alle", "The break starts at")}</label><input type="time" id="sAbStart" value="${esc(settings.abStart || "12:00")}" style="max-width:8em"></div>
+      <div class="field mt14"><label>${T("Togli la pausa in automatico", "Remove the break automatically")}</label>${seg("sAB", [["1", T("Sì", "Yes")], ["0", "No"]], "ab")}</div>
+      <div class="sub hint-after2">${T("Per chi fa sempre la stessa pausa: timbri solo entrata e uscita e l'app toglie i minuti della colonna Pausa. Se un giorno timbri la pausa, vale quella vera.", "For a fixed break: clock in and out only and the app removes the minutes in the Break column. If you punch the break one day, the real one counts.")}</div>
+      <div class="field" id="sAbStartF"><label for="sAbStart">${T("La pausa inizia alle", "The break starts at")}</label><input type="time" id="sAbStart" value="${esc(settings.abStart || "12:00")}" class="narrow"></div>
       <div class="field"><label>${T("Arrotondamento in minuti (come il badge aziendale)", "Rounding in minutes (like the company badge)")}</label>${seg("sRound", [0, 5, 10, 15, 30].map(m => [m, m ? String(m) : T("No", "Off")]), "r")}</div>
-      <div class="sub" style="margin-top:-4px">${T("Con l'arrotondamento l'entrata va al blocco successivo e l'uscita a quello precedente (es. 15 min: 08:07 → 08:15, 17:08 → 17:00).", "With rounding, clock-in goes to the next block and clock-out to the previous one (e.g. 15 min: 08:07 → 08:15, 17:08 → 17:00).")}</div>
-      <div class="field" style="margin-top:12px"><label>${T("Festività nazionali", "Public holidays")}</label>${seg("sHol", [["it", T("Italia", "Italy")], ["none", T("Nessuna (estero)", "None (abroad)")]], "h")}</div>
+      <div class="sub hint-pull">${T("Con l'arrotondamento l'entrata va al blocco successivo e l'uscita a quello precedente (es. 15 min: 08:07 → 08:15, 17:08 → 17:00).", "With rounding, clock-in goes to the next block and clock-out to the previous one (e.g. 15 min: 08:07 → 08:15, 17:08 → 17:00).")}</div>
+      <div class="field mt12"><label>${T("Festività nazionali", "Public holidays")}</label>${seg("sHol", [["it", T("Italia", "Italy")], ["none", T("Nessuna (estero)", "None (abroad)")]], "h")}</div>
       <div class="field"><label>${T("Santo patrono (giorno/mese, facoltativo)", "Local holiday (day/month, optional)")}</label><input type="text" id="sPatron" inputmode="numeric" maxlength="5" placeholder="${T("es. 19/03", "e.g. 19/03")}" value="${patronTxt}"></div>
       <details class="more"><summary>${T("Aspetto: nome, colore, tema, testo", "Appearance: name, colour, theme, text")}</summary>
 
       <div class="field"><label>${T("Nome dell'app", "App name")}</label><input type="text" id="sName" maxlength="40" value="${esc(settings.name || DEFAULTS.name)}"></div>
-      <div class="field"><label>${T("Colore", "Colour")}</label><div class="swatches" id="sColors">${COLORS.map(c => `<button class="sw ${c === color ? "sel" : ""}" data-c="${c}" style="background:${c}" aria-label="${CNAMES[COLORS.indexOf(c)]}"></button>`).join("")}</div></div><div class="sub" style="margin:-6px 0 12px">${T("Con arancione e rosa il pulsante di entrata resta blu, per non confonderlo con l'uscita (rossa).", "With orange and pink the clock-in button stays blue, so it is not confused with clock-out (red).")}</div>
+      <div class="field"><label>${T("Colore", "Colour")}</label><div class="swatches" id="sColors">${COLORS.map(c => `<button class="sw ${c === color ? "sel" : ""}" data-c="${c}" style="background:${c}" aria-label="${CNAMES[COLORS.indexOf(c)]}"></button>`).join("")}</div></div><div class="sub hint-after">${T("Con arancione e rosa il pulsante di entrata resta blu, per non confonderlo con l'uscita (rossa).", "With orange and pink the clock-in button stays blue, so it is not confused with clock-out (red).")}</div>
       <div class="field"><label>${T("Tema", "Theme")}</label>${seg("sTheme", [["dark", T("Scuro", "Dark")], ["light", T("Chiaro", "Light")], ["auto", T("Automatico", "Automatic")]], "t")}</div>
-      <div class="field"><label>${T("Dimensione del testo", "Text size")}</label>${seg("sText", [["0", "Normale"], ["1", "Grande"], ["2", "Molto grande"]].map(([v, l], i) => [v, T(l, ["Normal", "Large", "Extra large"][i])]), "x")}</div>
+      <div class="field"><label>${T("Dimensione del testo", "Text size")}</label>${seg("sText", [["0", "Normale"], ["1", "Grande"], ["2", "Enorme"]].map(([v, l], i) => [v, T(l, ["Normal", "Large", "Largest"][i])]), "x")}</div>
       </details>
       <details class="more"><summary>${T("Auto propria", "Own car")}</summary>
       <div class="field"><label>${T("Dopo la prima uscita del giorno chiedi se sono andato con la mia auto", "After the first clock-out of the day, ask if I used my own car")}</label>${seg("sCar", [["1", T("Sì", "Yes")], ["0", "No"]], "c2")}</div>
@@ -1730,17 +1777,17 @@
       sheet.innerHTML = `
         <h3>${T("Esporta le ore", "Export hours")}</h3>
         <div class="field"><label>${T("Mese da esportare", "Month to export")}</label><input type="month" id="xMonth" value="${m}" max="${dayKey(new Date()).slice(0, 7)}"></div>
-        ${withData.length ? `<div class="sub" style="margin:-4px 0 6px">${T("Mesi con timbrature:", "Months with punches:")}</div><div class="month-tabs" id="xMonths" style="flex-wrap:wrap">${withData.slice(0, 12).map(x => `<button data-xm="${x}" class="${x === m ? "sel" : ""}" aria-pressed="${x === m}">${esc(cap(fmtMonth(x)))}</button>`).join("")}</div>` : ""}
-        <div class="sub" style="margin:6px 0 14px">${has ? T(`<b>${esc(cap(fmtMonth(m)))}</b>: ${plural(n, "timbratura", "timbrature")}. Due tipi di Excel già calcolati (timbrature, giorni, totali), oppure il PDF da mostrare o allegare.`,
+        ${withData.length ? `<div class="sub hint-up2">${T("Mesi con timbrature:", "Months with punches:")}</div><div class="month-tabs wrapx" id="xMonths">${withData.slice(0, 12).map(x => `<button data-xm="${x}" class="${x === m ? "sel" : ""}" aria-pressed="${x === m}">${esc(cap(fmtMonth(x)))}</button>`).join("")}</div>` : ""}
+        <div class="sub explain">${has ? T(`<b>${esc(cap(fmtMonth(m)))}</b>: ${plural(n, "timbratura", "timbrature")}. Due tipi di Excel già calcolati (timbrature, giorni, totali), oppure il PDF da mostrare o allegare.`,
           `<b>${esc(cap(fmtMonth(m)))}</b>: ${plural(n, "punch", "punches")}. Two kinds of Excel already calculated (punches, days, totals), or the PDF to show or attach.`) : T(`Nessun dato per <b>${M}</b>: scegli un altro mese.`, `No data for <b>${M}</b>: choose another month.`)}</div>
-        <div class="btns" style="flex-direction:column">
+        <div class="btns col">
           <button class="btn p" id="xXlsx" ${has ? "" : "disabled"}>${T("Excel completo", "Full Excel")}<small>${T("da tenere: con note e backup", "to keep: with notes and backup")}</small></button>
           <button class="btn s" id="xXlsxSend" ${has ? "" : "disabled"}>${T("Excel da inviare", "Excel to send")}<small>${T("per il datore di lavoro: senza note", "for your employer: no notes")}</small></button>
           <button class="btn s" id="xPrint" ${has ? "" : "disabled"}>${T("PDF / stampa", "PDF / print")}</button>
         </div>
         <details class="more" id="xMore"><summary>${T("Altri formati (testo)", "Other formats (text)")}</summary>
-          <div class="sub" style="margin-bottom:8px">${T("Una riga per turno (data;entrata;uscita), da incollare in un altro foglio di calcolo.", "One line per shift (date;in;out), for use in other spreadsheets.")}</div>
-          <div class="btns" style="flex-direction:column;margin-top:0"><button class="btn s" id="xCopy" ${n ? "" : "disabled"}>${T("Copia il testo", "Copy as text")}</button>
+          <div class="sub mb8">${T("Una riga per turno (data;entrata;uscita), da incollare in un altro foglio di calcolo.", "One line per shift (date;in;out), for use in other spreadsheets.")}</div>
+          <div class="btns col0"><button class="btn s" id="xCopy" ${n ? "" : "disabled"}>${T("Copia il testo", "Copy as text")}</button>
           <button class="btn s" id="xShare" ${n ? "" : "disabled"}>${T("Salva / invia come file .txt", "Save / send as .txt file")}</button></div></details>
         <div class="btns"><button class="btn s" id="xClose">${T("Chiudi", "Close")}</button></div>`;
       showSheet();
@@ -1811,16 +1858,16 @@
     sheet.innerHTML = `
       <h3>${T(`Riepilogo ${year}`, `${year} summary`)}</h3>
       ${years.length > 1 ? `<div class="month-tabs" id="yYears">${years.map(y => `<button data-y="${y}" class="${y === year ? "sel" : ""}" aria-pressed="${y === year}">${y}</button>`).join("")}</div>` : ""}
-      ${ys.months.length ? `<div class="kv" style="margin:0 0 12px">
+      ${ys.months.length ? `<div class="kv mb12b">
         <span>${T("Lavorate", "Worked")} <b>${dur(t.worked)}</b></span><span>${T("Straordinario", "Overtime")} <b>${dur(t.ot)}</b></span>
         ${ys.ferieDays ? `<span>🏖️ ${T("Ferie", "Annual leave")} <b>${plural(ys.ferieDays, T("giorno", "day"), T("giorni", "days"))}</b></span>` : ""}
         ${ys.sickDays ? `<span>🤒 ${T("Malattia", "Sick")} <b>${plural(ys.sickDays, T("giorno", "day"), T("giorni", "days"))}</b></span>` : ""}
         ${t.carDays ? `<span>🚗 <b>${num1(Math.round(t.km * 10) / 10)} km</b></span>` : ""}
         ${Number(settings.pay) ? `<span>${T("Stima lorda", "Gross estimate")} <b>${eur.format(t.total)}</b></span>` : ""}</div>
       <table class="ytab"><thead><tr><th>${T("Mese", "Month")}</th><th class="r">${T("Ore", "Hours")}</th><th class="r">${T("Straord.", "Overtime")}</th><th class="r c4">${T("Assenze", "Absences")}</th></tr></thead>
-        <tbody>${ys.months.map(({ m, st }) => `<tr data-ym="${m}"><td><button class="link" data-ym="${m}" style="padding:4px 0;min-height:44px">${esc(cap(fmtMonth(m).split(" ")[0]))}</button></td><td class="r">${dur(st.worked)}</td><td class="r">${st.ot ? dur(st.ot) : "–"}</td><td class="r c4">${st.absH ? dur(st.absH) : "–"}</td></tr>`).join("")}</tbody></table>`
+        <tbody>${ys.months.map(({ m, st }) => `<tr data-ym="${m}"><td><button class="link ylink" data-ym="${m}">${esc(cap(fmtMonth(m).split(" ")[0]))}</button></td><td class="r">${dur(st.worked)}</td><td class="r">${st.ot ? dur(st.ot) : "–"}</td><td class="r c4">${st.absH ? dur(st.absH) : "–"}</td></tr>`).join("")}</tbody></table>`
       : `<div class="empty">${T("Nessuna timbratura in quest'anno.", "No punches this year.")}</div>`}
-      <div class="btns" style="flex-direction:column">
+      <div class="btns col">
         ${ys.months.length ? `<button class="btn p" id="yXlsx">${T(`Scarica Excel dell'anno ${year}`, `Download ${year} Excel`)}</button>` : ""}
         <button class="btn s" id="yClose">${T("Chiudi", "Close")}</button>
       </div>`;
@@ -1913,16 +1960,16 @@
     try { const d = parseData(localStorage.getItem(RESCUE_KEY + ".before") || ""); if (d) copies.push({ id: "before", label: T("Dati di prima dell'ultimo ripristino", "Data before the last restore"), data: d }); } catch (e) {}
     sheet.innerHTML = `
       <h3>${T("Backup dei dati", "Data backup")}</h3>
-      <div class="card safari" style="margin:0 0 12px;padding:12px 14px"><b>${T("⚠️ Se elimini l'icona dell'app, le ore che non sono in un backup vanno perse.", "⚠️ If you delete the app icon, hours that are not in a backup are lost.")}</b><div class="sub" style="margin-top:4px">${T("Anche ogni Excel esportato contiene le ore del suo mese e serve a rimetterle nell'app.", "Every exported Excel file also contains its month's hours and can put them back in the app.")}</div></div>
-      <div class="sub" style="margin-bottom:14px">${T("I dati sono salvati solo su questo telefono. Fai ogni tanto un backup e salvalo in File → iCloud Drive: se il telefono si rompe o lo cambi, potrai ripristinarlo.", "Your data is stored only on this phone. Make a backup now and then and save it in Files → iCloud Drive: if the phone breaks or you change it, you can restore it.")}<br><b>${T("Ultimo backup:", "Last backup:")}</b> ${lastBackup() ? D(lastBackup()) : T("mai", "never")}.</div>
-      <div class="btns" style="flex-direction:column">
+      <div class="card safari warnbox"><b class="warnicon">${T("Se elimini l'icona dell'app, le ore che non sono in un backup vanno perse.", "If you delete the app icon, hours that are not in a backup are lost.")}</b><div class="sub mt4">${T("Anche ogni Excel esportato contiene le ore del suo mese e serve a rimetterle nell'app.", "Every exported Excel file also contains its month's hours and can put them back in the app.")}</div></div>
+      <div class="sub mb14">${T("I dati sono salvati solo su questo telefono. Fai ogni tanto un backup e salvalo in File → iCloud Drive: se il telefono si rompe o lo cambi, potrai ripristinarlo.", "Your data is stored only on this phone. Make a backup now and then and save it in Files → iCloud Drive: if the phone breaks or you change it, you can restore it.")}<br><b>${T("Ultimo backup:", "Last backup:")}</b> ${lastBackup() ? D(lastBackup()) : T("mai", "never")}.</div>
+      <div class="btns col">
         <button class="btn p" id="bSave">${T("Salva backup", "Save backup")}</button>
         <button class="btn s" id="bPick">${T("Ripristina da backup o da Excel", "Restore from backup or Excel")}</button><input type="file" id="bFile" accept=".json,.xlsx,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden>
       </div>
       <div class="err" id="bErr"></div>
       ${copies.length ? `<h4>${T("Copie di sicurezza sul telefono", "Safety copies on this phone")}</h4>
-        <div class="sub" style="margin-bottom:8px">${T("L'app tiene da sola una copia dei dati: se qualcosa è andato storto puoi tornare indietro.", "The app keeps a copy of your data by itself: if something went wrong you can go back.")}</div>
-        ${copies.map(c => `<div class="row"><div><div class="t" style="white-space:normal">${esc(c.label)}</div><div class="d">${plural(Object.keys(c.data.days).length, T("giorno", "day"), T("giorni", "days"))}</div></div><button class="edit" data-copy="${c.id}">${T("Ripristina", "Restore")}</button></div>`).join("")}` : ""}
+        <div class="sub mb8">${T("L'app tiene da sola una copia dei dati: se qualcosa è andato storto puoi tornare indietro.", "The app keeps a copy of your data by itself: if something went wrong you can go back.")}</div>
+        ${copies.map(c => `<div class="row"><div><div class="t wsn">${esc(c.label)}</div><div class="d">${plural(Object.keys(c.data.days).length, T("giorno", "day"), T("giorni", "days"))}</div></div><button class="edit" data-copy="${c.id}">${T("Ripristina", "Restore")}</button></div>`).join("")}` : ""}
       <div class="btns"><button class="btn s" id="bClose">${T("Chiudi", "Close")}</button></div>`;
     showSheet();
     $("bClose").onclick = closeSheet;
@@ -2005,26 +2052,26 @@
     const manual = LANG === "en" ? "manual.html" : "manuale.html";
     sheet.innerHTML = forPlat(`<div class="info">
       <h3>${T("Come funziona", "How it works")}</h3>
-      <p class="sub" style="margin:0 0 4px">${T("Qui trovi la spiegazione veloce di tutto. Il manuale ha le stesse cose con immagini e il video guida.", "Here is a quick explanation of everything. The manual has the same with pictures and the video guide.")}</p>
-      <p><a class="link" style="display:inline-flex;align-items:center;padding:0;min-height:44px" href="${manual}" target="_blank" rel="noopener">${T("📖 Manuale con immagini e video guida", "📖 Manual with pictures and video guide")}</a></p>
-      ${LANG === "en" ? `<h4>⏱️ Clocking in and out</h4>
+      <p class="sub mb4">${T("Qui trovi la spiegazione veloce di tutto. Il manuale ha le stesse cose con immagini e il video guida.", "Here is a quick explanation of everything. The manual has the same with pictures and the video guide.")}</p>
+      <p><a class="link manlink" href="${manual}" target="_blank" rel="noopener">${T("📖 Manuale con immagini e video guida", "📖 Manual with pictures and video guide")}</a></p>
+      ${LANG === "en" ? `<h4>Clocking in and out</h4>
       <p>Tap the big button: <b>Clock in</b> when you start, <b>Clock out</b> when you finish. The time comes from the phone's clock. Under the button a confirmation stays for one minute (e.g. "✓ Clocked in at 07:30").</p>
       <p><b>Tapped by mistake?</b> Next to the confirmation there is <b>Undo</b> for 8 seconds: the punch is removed as if you never made it.</p>
       <p>If the phone cannot save, the button turns into <b>"Retry saving"</b> with the time: tap it and the punch is saved with the right time.</p>
-      <h4>☕ Lunch break</h4>
+      <h4>Lunch break</h4>
       <ul>
         <li>Clock out when you go on break and clock in again (<b>back from break</b>) when you return: the hours add up on the same day and the break is not counted.</li>
         <li>For up to <b>3 hours</b> after a clock-out the app shows "On break" and the button becomes "Back from break".</li>
         <li>If you have already done your expected hours, after clocking out it shows <b>"Day done"</b>. After 3 hours it shows "Off duty". If you start again anyway, the hours are still added.</li>
         <li>The <b>expected finish</b> includes your usual lunch break if you have not taken it yet.</li>
       </ul>
-      <h4>📅 Days and midnight</h4>
+      <h4>Days and midnight</h4>
       <ul>
         <li>At <b>midnight</b> "Today" starts from zero; past days stay in the History.</li>
         <li>A <b>night shift</b> (e.g. 22:00 → 06:00) is counted entirely on the day you clocked in.</li>
         <li>On the two nights when the <b>clocks change</b>, the app counts the hours actually worked (a 22:00 → 06:00 shift can be 7 or 9 hours).</li>
       </ul>
-      <h4>🧮 How hours are counted</h4>
+      <h4>How hours are counted</h4>
       <ul>
         <li>Only <b>whole minutes</b> count (08:00:50 is 08:00).</li>
         <li><b>Planned times</b> (optional): in Settings → Schedule choose <b>Start and finish</b> and enter start, finish and break minutes for each day (e.g. Mon–Thu 07:00–17:00 with 60 min, Fri 07:00–12:30). Hours are calculated automatically; the app reminds you if you haven't clocked in, suggests those times when you add a shift and asks "Still at work?" 45 minutes after the planned finish.</li>
@@ -2036,33 +2083,33 @@
         <li id="i-saldo"><b>Month balance</b>: for past days, hours worked + paid absences − expected hours; for today only any overtime counts. Days with nothing recorded do not count.</li>
         <li><b>Week</b>: Monday to Sunday.</li>
       </ul>
-      <h4>🏖️ Annual leave, sick leave, time off</h4>
+      <h4>Annual leave, sick leave, time off</h4>
       <ul>
         <li>With <b>+ Add → Leave / absence</b> you record one day or a period (e.g. holiday from 10 to 21 August). Rest days and public holidays inside the period are skipped.</li>
         <li>Paid hours are the expected hours for that day, or the ones you enter. <b>Time off</b> is usually a few hours (e.g. 2).</li>
         <li><b>Day off (holiday)</b> is for local holidays (e.g. a patron saint's day) that are not already in the national calendar.</li>
         <li>Absences count in the balance and estimate, but not as hours worked.</li>
       </ul>
-      <h4>⏰ "Still at work?"</h4>
+      <h4>"Still at work?"</h4>
       <p>After a few days the app learns when you usually leave. If the shift is still open <b>45 minutes later</b>, a reminder appears: record the exit at your usual time with one tap, or say you are still working. If you forget to clock out for more than <b>14 hours</b>, a warning asks you to enter the time. You can still clock in today; until you fix it, that shift is <b>not counted</b> and totals are marked "to be checked".</p>
-      <h4>✏️ Correcting and adding notes</h4>
+      <h4>Correcting and adding notes</h4>
       <p>In the <b>History</b> tap a day: <b>Edit</b> changes or deletes a punch or absence, <b>📝 Add note</b> saves a note, <b>📍 Site</b> records where you worked (recent sites are one tap away). With <b>+ Add</b> you enter a forgotten shift by hand, including an optional break.</p>
-      <h4>🚗 Own car</h4>
+      <h4>Own car</h4>
       <p>After the <b>first clock-out</b> of the day the app asks "Did you use your own car today?". With <b>Yes</b> the day is marked with the last km used. You see days, km and refund (if you set a rate per km) in the History and in the Excel file. You can turn the question off in Settings.</p>
-      <h4>📊 Chart, history and year</h4>
+      <h4>Chart, history and year</h4>
       <p>Above the history there is a bar for each day of the month: coloured = hours worked (green for overtime), striped = absences, thin line = expected hours. <b>Tap a bar</b> to open that day. The <b>📅 Year</b> button shows hours, overtime and absences month by month, and can be downloaded as Excel.</p>
-      <h4>🛡️ Automatic checks</h4>
+      <h4>Automatic checks</h4>
       <ul><li><b>Double tap</b>: for 5 seconds after a punch the button does not punch again.</li>
         <li>Shifts longer than <b>16 hours</b>, exits in the future, overlapping shifts and two open shifts are refused.</li></ul>
-      <h4>🔎 Larger text</h4>
+      <h4>Larger text</h4>
       <p>In <b>Settings → Appearance → Text size</b> choose Large or Extra large.</p>
-      <h4>🌍 Language, decimal hours, abroad</h4>
+      <h4>Language, decimal hours, abroad</h4>
       <p>In <b>Settings</b> choose <b>Italiano or English</b>, show hours as <b>decimals</b> like on a payslip (8.50 instead of 8h 30m), turn off Italian public holidays, add a local holiday and change currency (€, CHF, £, $).</p>
-      <h4>💶 Pay estimate</h4>
+      <h4>Pay estimate</h4>
       <p>With an hourly rate in Settings the app estimates the month's <b>gross</b> pay: (regular hours + paid absences) × rate + overtime × rate × premium, plus night and Sunday/holiday extras if set. It is only an estimate.</p>
-      <h4>📤 Checking against your payslip</h4>
+      <h4>Checking against your payslip</h4>
       <p><b>Export hours</b>: choose any month, then <b>Download Excel</b> creates an .xlsx file with punches, a daily summary and the month's totals. <b>Print / save PDF</b> gives a clean sheet of the month.</p>
-      <h4>💾 Where your data is</h4>
+      <h4>Where your data is</h4>
       <ul>
         <li>Your punches stay <b>only on this phone</b>: nobody else sees them.</li>
         <li>Always use the app from its <b>Home Screen icon</b>, not from the browser, and do not delete the icon.</li>
@@ -2072,26 +2119,26 @@
         <li>The app also keeps a daily <b>safety copy</b> on the phone and saves your data before any restore: you find them in <b>Backup</b>.</li>
         <li><b>Works offline</b> too (e.g. on a site with no signal).</li>
       </ul>
-      <h4>🔄 Updates</h4>
+      <h4>Updates</h4>
       <p>When a new version comes out, a banner with <b>Update</b> appears at the top. Current version: <b>${APP_VERSION}</b>.</p>
-` : `<h4>⏱️ Timbrare</h4>
+` : `<h4>Timbrare</h4>
       <p>Tocca il pulsante grande: <b>Timbra entrata</b> quando inizi, <b>Timbra uscita</b> quando finisci. L'ora viene presa dall'orologio del telefono. Sotto il pulsante resta per un minuto la conferma (es. "✓ Entrata registrata alle 07:30").</p>
       <p><b>Tocco sbagliato?</b> Accanto alla conferma c'è <b>Annulla</b> per 8 secondi (resta anche se tocchi due volte): la timbratura viene tolta come se non l'avessi fatta.</p>
       <p>Se il telefono non riesce a salvare, il pulsante diventa <b>"Riprova a salvare"</b> con l'ora: toccalo e la timbratura viene salvata con l'ora giusta.</p>
-      <h4>☕ Pausa pranzo</h4>
+      <h4>Pausa pranzo</h4>
       <ul>
         <li>Timbra l'uscita quando vai in pausa e il <b>rientro</b> quando torni: le ore si sommano sulla stessa giornata e la pausa non viene contata.</li>
         <li>Fino a <b>3 ore</b> dopo un'uscita l'app scrive "In pausa" e il pulsante diventa "Timbra rientro".</li>
         <li>Se hai già fatto le ore previste, dopo l'uscita scrive <b>"Giornata finita"</b>. Dopo 3 ore scrive "Fuori servizio". Se rientri comunque, le ore si sommano lo stesso.</li>
         <li>L'<b>uscita prevista</b> tiene conto della pausa pranzo abituale, se non l'hai ancora fatta.</li>
       </ul>
-      <h4>📅 Giornate e mezzanotte</h4>
+      <h4>Giornate e mezzanotte</h4>
       <ul>
         <li>A <b>mezzanotte</b> "Oggi" riparte da zero; i giorni passati restano nello Storico.</li>
         <li>Un <b>turno di notte</b> (es. 22:00 → 06:00) viene contato tutto sul giorno in cui sei entrato.</li>
         <li>Nelle due notti del <b>cambio dell'ora</b> (fine marzo e fine ottobre) l'app conta le ore realmente lavorate: un turno 22:00 → 06:00 può valere 7 o 9 ore.</li>
       </ul>
-      <h4>🧮 Come conta le ore</h4>
+      <h4>Come conta le ore</h4>
       <ul>
         <li>Conta i <b>minuti interi</b> (08:00:50 vale 08:00).</li>
         <li><b>Orari previsti</b> (facoltativo): in Impostazioni → Orario scegli <b>Entrata e uscita</b> e scrivi entrata, uscita e minuti di pausa di ogni giorno (es. lun–gio 07:00–17:00 con 60 min, ven 07:00–12:30). Le ore si calcolano da sole; l'app ti avvisa se non hai ancora timbrato, propone quegli orari quando aggiungi un turno e chiede "Sei ancora al lavoro?" 45 minuti dopo l'uscita prevista.</li>
@@ -2103,37 +2150,37 @@
         <li id="i-saldo"><b>Saldo mese</b>: per i giorni passati, ore lavorate + assenze pagate − ore previste; per oggi conta solo l'eventuale straordinario. I giorni senza niente segnato non contano.</li>
         <li><b>Settimana</b>: da lunedì a domenica.</li>
       </ul>
-      <h4>🏖️ Ferie, malattia, permessi, festivi</h4>
+      <h4>Ferie, malattia, permessi, festivi</h4>
       <ul>
         <li>Con <b>+ Aggiungi → Ferie / assenza</b> segni un giorno o un periodo (es. ferie dal 10 al 21 agosto). Nei periodi vengono saltati i giorni di riposo e le festività.</li>
         <li>Le ore pagate sono quelle previste per quel giorno, oppure quelle che scrivi tu. Il <b>permesso</b> è di solito di qualche ora (es. 2).</li>
         <li><b>Festivo</b> serve per feste locali (es. il patrono) che non sono già nel calendario nazionale.</li>
         <li>Le assenze contano nel saldo e nella stima, ma non come ore lavorate.</li>
       </ul>
-      <h4>⏰ "Sei ancora al lavoro?"</h4>
+      <h4>"Sei ancora al lavoro?"</h4>
       <p>Dopo qualche giorno l'app impara a che ora esci di solito. Se il turno è ancora aperto <b>45 minuti dopo</b> quell'ora, appare un avviso: puoi registrare l'uscita all'ora abituale con un tocco, oppure dire che stai ancora lavorando. Se dimentichi l'uscita per più di <b>14 ore</b>, sotto il pulsante compare un avviso per inserirla (ti propone l'ora abituale). Puoi comunque timbrare l'entrata di oggi; finché non la inserisci, quel turno <b>non viene contato</b> nei totali, segnati "da verificare".</p>
-      <h4>🛡️ Controlli automatici</h4>
+      <h4>Controlli automatici</h4>
       <ul>
         <li><b>Doppio tocco</b>: per 5 secondi dopo una timbratura il pulsante è bloccato.</li>
         <li>Non accetta turni più lunghi di <b>16 ore</b>, uscite nel futuro, turni sovrapposti o due turni aperti insieme.</li>
       </ul>
-      <h4>✏️ Correggere e annotare</h4>
+      <h4>Correggere e annotare</h4>
       <p>Nello <b>Storico</b> tocca un giorno: <b>Modifica</b> cambia o elimina una timbratura o un'assenza, <b>📝 Aggiungi nota</b> salva un appunto, <b>📍 Cantiere</b> segna dove hai lavorato (i cantieri usati di recente si scelgono con un tocco). Con <b>+ Aggiungi</b> inserisci a mano un turno dimenticato: se metti anche <b>Pausa dalle / alle</b>, l'app crea due turni e non conta la pausa.</p>
-      <h4>🚗 Auto propria</h4>
+      <h4>Auto propria</h4>
       <p>Dopo la <b>prima uscita</b> della giornata, sotto il pulsante compare la domanda "🚗 Oggi sei venuto con la tua auto?" con <b>No</b> e <b>Sì</b>. Non blocca niente: resta lì finché non rispondi. Con <b>Sì</b> la giornata viene segnata "🚗 Auto propria" con gli ultimi km usati (tocca <b>Km</b> o <b>Modifica</b> per cambiarli). Nello Storico vedi i giorni e i km del mese (e il rimborso se imposti gli €/km); tutto finisce anche nel file Excel. Puoi correggere dallo Storico con <b>🚗 Auto propria</b> / <b>Modifica</b>, o disattivare la domanda in Impostazioni.</p>
-      <h4>📊 Grafico e storico</h4>
+      <h4>Grafico e storico</h4>
       <p>Sopra lo storico c'è una barra per ogni giorno del mese: colorata = ore lavorate (verde se hai fatto straordinario), grigia = assenze, linea sottile = ore previste. <b>Tocca una barra</b> per aprire quel giorno. Lo storico mostra gli ultimi 5 giorni prima di oggi (oggi è nella scheda "Oggi"): tocca <b>Mostra tutti i giorni</b> per vederli tutti. Un giorno è verde nello storico se hai fatto almeno 15 minuti di straordinario.</p>
-      <h4>📅 Riepilogo dell'anno</h4>
+      <h4>Riepilogo dell'anno</h4>
       <p>Sotto lo storico, il pulsante <b>📅 Anno</b> mostra mese per mese ore lavorate, straordinari e assenze, i giorni di ferie e malattia usati e i km. Si può scaricare in Excel.</p>
-      <h4>🌍 Lingua, ore decimali, estero</h4>
+      <h4>Lingua, ore decimali, estero</h4>
       <p>In <b>Impostazioni</b> puoi scegliere <b>Italiano o English</b>, mostrare le ore in <b>formato decimale</b> come in busta paga (8,50 invece di 8h 30m), togliere le festività italiane se lavori all'estero, aggiungere il <b>santo patrono</b> e cambiare valuta (€, CHF, £, $).</p>
-      <h4>🔎 Testo più grande</h4>
+      <h4>Testo più grande</h4>
       <p>In <b>Impostazioni → Dimensione del testo</b> puoi scegliere Grande o Molto grande. Lo zoom con le dita resta disattivato.</p>
-      <h4>💶 Stima paga</h4>
+      <h4>Stima paga</h4>
       <p>Con la paga oraria in Impostazioni l'app stima il <b>lordo</b> del mese: (ore ordinarie + assenze pagate) × paga + straordinari × paga × maggiorazione, più gli extra per ore <b>notturne</b> (22–6) e di <b>domenica/festivi</b> se li imposti. È indicativa: la busta paga include tasse, contributi e altre voci.</p>
-      <h4>📤 Controllo con la busta paga</h4>
+      <h4>Controllo con la busta paga</h4>
       <p><b>Esporta le ore</b>: scegli il mese che vuoi (anche uno passato, es. luglio) dal selettore o dai mesi con timbrature, poi scegli <b>Excel completo</b> (con note e backup, da tenere) o <b>Excel da inviare</b> (senza note né backup, per il datore di lavoro): file .xlsx con tre fogli, timbrature, riepilogo per giorno e totali del mese (con la stima). Salvalo in File, aprilo con Excel o Numbers, oppure invialo. Con <b>Stampa / salva PDF</b> ottieni un foglio pulito del mese (dal menu di stampa dell'iPhone scegli "Salva in File" o condividi). In "Altri formati" c'è anche il testo semplice.</p>
-      <h4>💾 Dove sono i dati</h4>
+      <h4>Dove sono i dati</h4>
       <ul>
         <li>Le timbrature restano <b>solo su questo iPhone</b>: nessuno le vede, nemmeno chi ha fatto l'app.</li>
         <li>Usa sempre l'app dall'<b>icona sulla schermata Home</b>, non da Safari, e non cancellare l'icona: perderesti i dati.</li>
@@ -2143,7 +2190,7 @@
         <li>In più l'app tiene da sola una <b>copia di sicurezza</b> al giorno sul telefono, e mette da parte i dati prima di ogni ripristino: le trovi in <b>Backup</b>.</li>
         <li><b>Funziona anche senza internet</b> (es. in cantiere senza campo): le timbrature si salvano sul telefono; gli aggiornamenti arrivano quando torna la connessione. Serve aver aperto l'app almeno una volta con internet.</li>
       </ul>
-      <h4>🔄 Aggiornamenti</h4>
+      <h4>Aggiornamenti</h4>
       <p>Quando esce una versione nuova compare in alto un avviso con il pulsante <b>Aggiorna</b>. Puoi anche controllare a mano. Versione attuale: <b>${APP_VERSION}</b>.</p>
 `}
       <div class="btns"><button class="btn s" id="iUpd">${T("Controlla aggiornamenti", "Check for updates")}</button><button class="btn p" id="iClose">${T("Ho capito", "Got it")}</button></div>
@@ -2155,10 +2202,12 @@
   }
 
   // ---------- aggiornamenti ----------
-  const APP_VERSION = "6.0";
+  const APP_VERSION = "6.1";
   $("ver").textContent = APP_VERSION;
   // novità di ogni versione, mostrate una volta dopo l'aggiornamento
   const CHANGELOG = [
+    ["6.1", ["Rifiniture grafiche: niente più testi che vanno a capo o escono dai pulsanti anche con il testo più grande, avvisi con icona, app più leggera quando è in sottofondo."],
+            ["Visual polish: no more text wrapping or spilling out of buttons even with the largest text, warnings with an icon, lighter when in the background."]],
     ["6.0", ["Grafica rifatta: orario della settimana in una tabella unica (ore al giorno oppure entrata e uscita), che su iPhone non si sovrappone più.",
              "Icone disegnate al posto delle emoji, pulsanti e angoli coerenti, riepilogo del mese a riquadri, pulsanti Nota e Cantiere affiancati.",
              "Elimina è un link rosso separato (più difficile da toccare per sbaglio); esportazione più chiara: \"Excel completo\" e \"Excel da inviare\"."],
@@ -2264,7 +2313,7 @@
       <h3>${T(`App aggiornata alla versione ${APP_VERSION}`, `App updated to version ${APP_VERSION}`)}</h3>
       <p>${T("Le tue timbrature e le impostazioni sono al sicuro. Ecco cosa c'è di nuovo:", "Your punches and settings are safe. Here is what's new:")}</p>
       ${items.map(([v, list, en]) => `<h4>${T("Versione", "Version")} ${v}</h4><ul>${(LANG === "en" && en ? en : list).map(t => `<li>${esc(t)}</li>`).join("")}</ul>`).join("")}
-      <p style="margin-top:12px">${T("Trovi tutte le spiegazioni in <b>Info</b>.", "You can find all the explanations in <b>Help</b>.")}</p>
+      <p class="mt12">${T("Trovi tutte le spiegazioni in <b>Info</b>.", "You can find all the explanations in <b>Help</b>.")}</p>
       <div class="btns"><button class="btn p" id="wnOk">${T("Ho capito", "Got it")}</button></div></div>`;
     showSheet();
     $("wnOk").onclick = closeSheet;
@@ -2344,7 +2393,7 @@
     $("today").textContent = cap(n.toLocaleDateString(LOC(), { weekday:"long", day:"numeric", month:"long" }));
   }
   tick(); render();
-  setInterval(() => { tick(); if (!veil.classList.contains("show")) render(); }, 15000);
+  setInterval(() => { tick(); if (!veil.classList.contains("show") && !document.hidden) render(); }, 15000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { tick(); render(); checkUpdate(); } });
   checkUpdate();
 
@@ -2353,7 +2402,7 @@
   // un link con ?punch=1 non timbra più (un link ricevuto da altri non deve poter timbrare al posto tuo): si pulisce solo l'indirizzo
   try { if (new URLSearchParams(location.search).has("punch")) history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
   // l'app non si apre dentro pagine di altri siti (contro i clic "nascosti")
-  try { if (window.top !== window.self) { document.body.innerHTML = '<p style="padding:24px">Apri Timbrature direttamente: <a href="' + location.href.replace(/"/g, "") + '" target="_top">' + location.host + '</a></p>'; } } catch (e) {}
+  try { if (window.top !== window.self) { document.body.innerHTML = '<p class="pad24">Apri Timbrature direttamente: <a href="' + location.href.replace(/"/g, "") + '" target="_top">' + location.host + '</a></p>'; } } catch (e) {}
   // funzionamento offline
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) { try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {} }
   // niente zoom (Safari su iPhone ignora user-scalable=no, quindi si bloccano anche i gesti)
