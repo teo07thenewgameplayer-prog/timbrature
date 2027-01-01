@@ -143,3 +143,14 @@ with sync_playwright() as p:
     ctx.close()
     b.close()
 summary()
+# --- cantiere lungo: il totale del giorno resta visibile ---
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    for w in (320, 430):
+        pg = page(b, w=w, start="2026-11-26T10:00:00")
+        seed(pg, {"2026-11-24": {"p": [shift("2026-11-24", "08:00", "16:00")], "s": "Cantiere via Giuseppe Garibaldi 12, Milano nord, lotto B"}}, {"textSize": 2 if w == 320 else 0})
+        r = pg.evaluate("(()=>{const d=document.querySelector(\".day[data-day='2026-11-24']\").getBoundingClientRect(),t=document.querySelector(\".day[data-day='2026-11-24'] .tot\").getBoundingClientRect();return t.right<=d.right+1&&t.width>20})()")
+        check(f"{w}px: con un cantiere lungo il totale del giorno si vede", r)
+        pg.close()
+    b.close()
+summary()
