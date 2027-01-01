@@ -24,7 +24,7 @@ self.addEventListener("fetch", e => {
     e.respondWith((async () => {
       const cache = await caches.open(CACHE);
       try {
-        const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 4000); // con campo debole non aspetta troppo
+        const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 1500); // con campo debole non aspetta: dopo 1,5 s usa la copia salvata
         const res = await fetch(req.url, { cache: "no-cache", signal: ctrl.signal });
         clearTimeout(t);
         if (res.ok) { await cache.put("./", res.clone()); return res; }

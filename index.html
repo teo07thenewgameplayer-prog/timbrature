@@ -23,7 +23,8 @@
     /* sistema: angoli e testo */
     --r-s:16px; --r-c:12px; --r-i:10px; --r-p:999px; --r-sheet:22px;
     --fs-xs:0.75rem; --fs-s:0.8125rem; --fs-m:0.875rem; --fs-b:0.9375rem; --fs-1:1rem; --fs-l:1.0625rem; --fs-xl:1.25rem;
-    --on-accent:#fff; --flash:#1f8f53;
+    --on-accent:#fff; --flash:#1f8f53; --on-warn:#1b1400; --shadow:0 6px 20px rgba(0,0,0,.3); --shadow-s:0 1px 3px rgba(0,0,0,.2);
+    --fs-2xl:1.375rem; --fs-3xl:1.5rem; --fs-4xl:2rem; --fs-5xl:2.75rem; --r-xs:3px; --r-bar:6px;
   }
   :root{--accent-bg:#4970cc;--accent-text:#5b8cff;--edge:#6b7386;color-scheme:dark}
   html:has(body.light){color-scheme:light}
@@ -44,7 +45,7 @@
   header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:4px 4px 14px}
   .date{color:var(--muted);font-size:var(--fs-m)}
   h1{margin:2px 0 0;font-size:clamp(1.25rem,6vw,1.5rem);letter-spacing:-.3px;overflow-wrap:anywhere}
-  .clock{font-variant-numeric:tabular-nums;font-size:1.5rem;font-weight:600;letter-spacing:-.3px;flex:none}
+  .clock{font-variant-numeric:tabular-nums;font-size:var(--fs-3xl);font-weight:600;letter-spacing:-.3px;flex:none}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-s);padding:18px;margin-bottom:14px}
   .status{display:flex;align-items:flex-start;gap:10px;font-size:var(--fs-1);color:var(--text);line-height:1.4}
   .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--muted)}
@@ -63,18 +64,18 @@
   .chip .cbtns{flex:1 1 100%;justify-content:flex-end}
   .chip .cbtns button{flex:1}
   .punch-btn{display:block;width:100%;margin:16px 0 4px;border:0;border-radius:var(--r-s);padding:22px 16px;
-    font-size:1.375rem;font-weight:700;color:var(--on-accent);background:var(--in-bg,var(--accent-bg));cursor:pointer;
+    font-size:var(--fs-2xl);font-weight:700;color:var(--on-accent);background:var(--in-bg,var(--accent-bg));cursor:pointer;
     transition:transform .08s, background .2s}
   .punch-btn:active{transform:scale(.98)}
   .punch-btn.out{background:var(--red-btn)}
   .punch-btn small{display:block;font-size:var(--fs-m);font-weight:500;margin-top:4px}
   .punch-btn:disabled{opacity:.5}
-  .big{font-size:2.75rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+  .big{font-size:var(--fs-5xl);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-1px}
   .label{color:var(--muted);font-size:var(--fs-s);text-transform:uppercase;letter-spacing:.6px}
-  .bar{height:12px;background:var(--card2);border-radius:6px;overflow:hidden;margin:12px 0 8px;box-shadow:inset 0 0 0 1px var(--muted)}
-  .bar>div{height:100%;background:var(--accent-bg);border-radius:6px;transition:width .4s}
+  .bar{height:12px;background:var(--card2);border-radius:var(--r-bar);overflow:hidden;margin:12px 0 8px;box-shadow:inset 0 0 0 1px var(--muted)}
+  .bar>div{height:100%;width:100%;background:var(--accent-bg);border-radius:var(--r-bar);transform-origin:left center;transform:scaleX(0);transition:transform .4s}
   .bar>div.done{background:var(--green)}
-  .card.compact .big{font-size:2rem}
+  .card.compact .big{font-size:var(--fs-4xl)}
   .card.compact .bar{display:none}
   .sub{color:var(--muted);font-size:var(--fs-m)}
   .sub b{color:var(--text)}
@@ -157,12 +158,13 @@
   details.more[open]{padding-bottom:8px}
   .field input[aria-invalid=true]{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
   .day-h .tot.abs{color:var(--muted);font-weight:600}
-  .btn.warn{background:var(--warn);color:#1b1400;border:0}
+  .btn.warn{background:var(--warn);color:var(--on-warn);border:0}
   body.light .btn.warn{color:var(--on-accent)}
   /* iPhone: i campi data/ora hanno una larghezza minima propria e uscivano dalle colonne */
   input[type=time],input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;display:block;overflow:hidden}
   input::-webkit-date-and-time-value{text-align:left;margin:0;min-width:0}
   .srow input[type=time]::-webkit-calendar-picker-indicator{display:none}
+  .srow input[type=time]{overflow:visible;padding:0 4px;min-width:6.5ch}
   .srow input::-webkit-date-and-time-value{text-align:center}
   .sched{border:1px solid var(--line);border-radius:var(--r-s);overflow:hidden;margin-bottom:6px}
   .srow{display:grid;align-items:center;gap:6px 8px;padding:8px 12px;border-top:1px solid var(--line)}
@@ -171,7 +173,7 @@
   /* ore al giorno: una riga per giorno */
   .sched.mode-h .srow{grid-template-columns:3rem minmax(0,7rem) 1fr} .sched.mode-h.ab .srow{grid-template-columns:3rem minmax(0,7rem) 4.5rem 1fr}
   /* entrata e uscita: giorno e ore sopra, i tre campi sotto (così non si schiacciano) */
-  .sched.mode-t .srow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 4.5rem;grid-template-areas:"d d h" "i o p"}
+  .sched.mode-t .srow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 3.8rem;grid-template-areas:"d d h" "i o p"}
   .sched.mode-t .srow>b{grid-area:d} .sched.mode-t .srow .tot{grid-area:h}
   .sched.mode-t [id^=sPi]{grid-area:i} .sched.mode-t [id^=sPo]{grid-area:o} .sched.mode-t .c-p{grid-area:p}
   .sched.mode-t .shead{grid-template-areas:"i o p";padding-bottom:0}
@@ -190,13 +192,13 @@
   @media (max-width:359px){ .two.two{grid-template-columns:1fr} }
   html.ts2 .two.two{grid-template-columns:1fr}
   .sheet h4{margin:18px 0 10px;font-size:var(--fs-s);color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
-  .swatches{display:grid;grid-template-columns:repeat(6,44px);justify-content:space-between;gap:8px}
-  @media (max-width:340px){ .swatches{grid-template-columns:repeat(6,40px)} .swatches .sw{width:40px;height:40px} }
+  .swatches{display:grid;grid-template-columns:repeat(6,minmax(0,44px));justify-content:space-between;gap:6px}
+  .swatches .sw{width:100%;height:auto;aspect-ratio:1;max-width:44px;min-width:36px}
   .sw{width:44px;height:44px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
   .sw.sel{border-color:var(--text)}
   .seg{display:flex;background:var(--card2);border-radius:var(--r-c);padding:3px}
   .seg button{flex:1;border:0;background:none;color:var(--muted);padding:9px 6px;min-height:44px;border-radius:var(--r-i);font-size:var(--fs-b);cursor:pointer;line-height:1.2}
-  .seg button.sel{background:var(--accent-bg);color:var(--on-accent);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .seg button.sel{background:var(--accent-bg);color:var(--on-accent);font-weight:700;box-shadow:var(--shadow-s)}
   .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}
   .two>div,.field{min-width:0}
   .field input[type=date],.field input[type=time]{min-width:0;max-width:100%;display:block}
@@ -210,14 +212,14 @@
   .chart{display:flex;gap:2px;align-items:flex-end;height:96px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-s);padding:10px 10px 4px;margin-bottom:10px}
   .cb{flex:1;display:flex;flex-direction:column;height:100%;min-width:0;background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit}
   .cs{flex:1;position:relative;display:flex;flex-direction:column-reverse}
-  .cw{background:var(--accent-bg);border-radius:3px 3px 0 0}
+  .cw{background:var(--accent-bg);border-radius:var(--r-xs) var(--r-xs) 0 0}
   .ca{background:repeating-linear-gradient(45deg,var(--muted) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px var(--muted)}
   .cx{background:var(--green);border-bottom:2px solid var(--card)}
   .ct{position:absolute;left:-1px;right:-1px;height:2px;background:var(--text);opacity:.7}
   .cb.today .cl{color:var(--text);font-weight:700}
   .cl{font-size:var(--fs-xs);color:var(--muted);text-align:center;height:15px;line-height:15px;white-space:nowrap;overflow:visible}
   .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:var(--fs-s);color:var(--muted);margin:-4px 4px 10px}
-  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:var(--r-xs);vertical-align:-1px;margin-right:5px}
 
   .tags{display:block;font-size:var(--fs-s);font-weight:500;color:var(--muted);text-transform:none;margin-top:2px}
   .day-actions{display:flex;flex-wrap:wrap;gap:4px 16px;padding:6px 0 4px;border-top:1px solid var(--line)}
@@ -254,8 +256,9 @@
     border-radius:var(--r-c);padding:12px;font-size:var(--fs-l);font-family:inherit;-webkit-appearance:none;min-height:46px}
   .btns{display:flex;gap:10px;margin-top:16px}
   .btn{flex:1;border:0;border-radius:var(--r-c);padding:14px;min-height:48px;font-size:var(--fs-1);font-weight:600;cursor:pointer}
-  .btn small{display:block;font-size:var(--fs-s);font-weight:500;opacity:.85;margin-top:2px}
-  .btn:active,.tool:active,.edit:active,.seg button:active,.link:active,.chip button:active,.month-tabs button:active,.showall:active{opacity:.7}
+  .btn small{display:block;font-size:var(--fs-s);font-weight:500;color:inherit;margin-top:2px}
+  .btn:active,.tool:active,.edit:active,.seg button:active,.link:active,.chip button:active,.month-tabs button:active,.showall:active,
+  .day-h:active,.sw:active,.sx:active,.cb:active,button.stat:active,.toast button:active,.bkbar .p:active{opacity:.7}
   .btn.p{background:var(--accent-bg);color:var(--on-accent)}
   .btn:disabled{opacity:.45;cursor:default}
   .btn.s{background:var(--card2);color:var(--text)}
@@ -263,7 +266,7 @@
   .err{color:var(--red);font-size:var(--fs-m);min-height:18px}
   .toast{position:fixed;left:calc(env(safe-area-inset-left) + 16px);right:calc(env(safe-area-inset-right) + 16px);max-width:488px;margin:0 auto;
     bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateY(30px);display:flex;align-items:center;justify-content:space-between;gap:12px;
-    background:var(--text);color:var(--bg);padding:8px 8px 8px 16px;min-height:52px;box-shadow:0 6px 20px rgba(0,0,0,.3);border-radius:var(--r-c);font-size:var(--fs-b);font-weight:600;opacity:0;transition:opacity .2s,transform .2s;z-index:20;pointer-events:none}
+    background:var(--text);color:var(--bg);padding:8px 8px 8px 16px;min-height:52px;box-shadow:var(--shadow);border-radius:var(--r-c);font-size:var(--fs-b);font-weight:600;opacity:0;transition:opacity .2s,transform .2s;z-index:20;pointer-events:none}
   .toast.show{opacity:1;transform:translateY(0);pointer-events:auto}
   .toast.top{bottom:auto;top:calc(env(safe-area-inset-top) + 12px);transform:translateY(-30px)}
   .toast.top.show{transform:translateY(0)}
@@ -378,16 +381,16 @@
   <section class="card" aria-labelledby="hOggi">
     <h2 class="label oggi-h" id="hOggi" data-en="Today">Oggi</h2>
     <div class="big" id="todayTot">0h 00m</div>
-    <div class="bar" id="todayBarWrap" role="progressbar" aria-label="Ore di oggi rispetto alle ore previste" data-en-aria="Hours today compared with expected hours" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="todayBar" style="width:0%"></div></div>
+    <div class="bar" id="todayBarWrap" role="progressbar" aria-label="Ore di oggi rispetto alle ore previste" data-en-aria="Hours today compared with expected hours" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="todayBar"></div></div>
     <div class="sub" id="todayMsg"></div>
     <div id="todayList" class="mt10"></div>
-    <div class="oggiactions" id="oggiActions" hidden><button class="link" id="todayNote">📝 Nota di oggi</button> <button class="link" id="todaySite">📍 Cantiere</button></div>
+    <div class="oggiactions" id="oggiActions" hidden><button class="link" id="todayNote">Nota</button> <button class="link" id="todaySite">Cantiere</button></div>
   </section>
 
   <section class="stats" aria-label="Totali" data-en-aria="Totals">
     <div class="stat"><div class="label" data-en="Week">Settimana</div><div class="v" id="wTot">0h 00m</div><span class="sub2" data-en="Mon–Sun">lun–dom</span></div>
     <div class="stat"><div class="label" data-en="Month">Mese</div><div class="v" id="mTot">0h 00m</div><span class="sub2" data-en="worked only">solo lavorate</span></div>
-    <button class="stat" id="balBtn" aria-describedby="balHelp"><span class="label" data-en="Month balance">Saldo mese</span><span class="v" id="mBal">0h 00m</span><span class="sub2" aria-hidden="true" data-en="explain ›">spiegazione ›</span><span class="sr" id="balHelp" data-en="Tap for an explanation of the balance">Tocca per la spiegazione del saldo</span></button>
+    <button class="stat" id="balBtn" aria-describedby="balHelp"><span class="label" data-en="Balance">Saldo</span><span class="v" id="mBal">0h 00m</span><span class="sub2" aria-hidden="true" data-en="explain ›">spiegazione ›</span><span class="sr" id="balHelp" data-en="Tap for an explanation of the balance">Tocca per la spiegazione del saldo</span></button>
   </section>
   <div class="statswarn" id="statsWarn" hidden></div>
   <div class="card accent-b" id="setupCard" hidden>
@@ -402,7 +405,7 @@
   <div class="kv" id="histTot"></div>
   <div id="chart"></div>
   <div id="history"></div>
-  <div class="tools two-up"><button class="tool" id="exportBtn">Esporta le ore</button><button class="tool" id="yearBtn">📅 Riepilogo dell'anno</button></div>
+  <div class="tools two-up"><button class="tool" id="exportBtn">Esporta le ore</button><button class="tool" id="yearBtn">Anno</button></div>
   </section>
 
   <div class="bkbar" id="bkCard" hidden>
@@ -553,7 +556,7 @@
     $("safariCard").hidden = standalone || ok;
     if (IS_ANDROID && !standalone) {
       $("safariCard").querySelectorAll("[data-en]").forEach(x => { x.removeAttribute("data-en"); delete x.dataset.it; });
-      $("safariCard").querySelector("b").textContent = T("📲 Installa l'app sul telefono", "📲 Install the app on your phone");
+      $("safariCard").querySelector("b").textContent = T("Installa l'app sul telefono", "Install the app on your phone");
       $("safariCard").querySelector(".sub").innerHTML = T("Apri il menu <b>⋮</b> di Chrome e scegli <b>Installa app</b> (o <b>Aggiungi a schermata Home</b>). Le ore che hai già segnato restano.", "Open Chrome's <b>⋮</b> menu and choose <b>Install app</b> (or <b>Add to Home screen</b>). The hours you already recorded stay.");
       $("safariCard").classList.remove("safari");
     }
@@ -866,7 +869,7 @@
     if (!exited || settings.askCar === false || blocked) { box.hidden = true; return; }
     box.hidden = false;
     if (d.car === true) {
-      setHTML(box, `<span>${ic("car")}${T("Oggi con la tua auto", "Own car today")}${d.km ? ` · ${num1(d.km)} km` : ""}</span><span class="cbtns"><button id="carEdit">${T("Modifica", "Edit")}</button></span>`);
+      setHTML(box, `<span>${ic("car")}${T("Oggi con la tua auto", "Own car today")}${d.km ? ` · ${num1(d.km)}\u00a0km` : ""}</span><span class="cbtns"><button id="carEdit">${T("Modifica", "Edit")}</button></span>`);
       $("carEdit").onclick = () => openCarSheet(today);
     } else if (d.car === false) {
       box.hidden = true;
@@ -1054,7 +1057,7 @@
     const tMs = dayMs(today, now), tgt = Math.max(0, targetFor(today) - absMs(today)), tgH = num1(+(tgt / 3600000).toFixed(2));
     $("todayTot").textContent = dur(tMs);
     const pct = tgt ? Math.min(100, tMs / tgt * 100) : 0;
-    const bar = $("todayBar"); bar.style.width = pct + "%"; bar.classList.toggle("done", !!(tgt && tMs >= tgt && !stillOn));
+    const bar = $("todayBar"); bar.style.transform = `scaleX(${pct / 100})`; bar.classList.toggle("done", !!(tgt && tMs >= tgt && !stillOn));
     $("todayTot").closest(".card").classList.toggle("compact", !tMs && !open);
     $("todayBarWrap").setAttribute("aria-valuenow", String(Math.round(pct)));
     const forgot = findForgotten();
@@ -1101,11 +1104,11 @@
 
   function punchRows(k, now) {
     const arr = days[k]?.p || [], ab = autoBreak(k, now);
-    const abRow = ab && ab.ms ? `<div class="row pause"><div class="d">${ic("cup")} ${T("Pausa automatica", "Automatic break")} ${hm(ab.from)} → ${hm(Math.min(ab.to, eff(arr[0], now).o))}</div><div class="d">−${ab.ms < 3600000 ? Math.round(ab.ms / 60000) + "\u00a0min" : dur(ab.ms)}</div></div>` : "";
+    const abRow = ab && ab.ms ? `<div class="row pause"><div class="d">${ic("cup")} ${T("Pausa automatica", "Automatic break")} <span class="nw">${hm(ab.from)} → ${hm(Math.min(ab.to, eff(arr[0], now).o))}</span></div><div class="d">−${ab.ms < 3600000 ? Math.round(ab.ms / 60000) + "\u00a0min" : dur(ab.ms)}</div></div>` : "";
     return abRow + arr.map((p, idx) => {
       const prev = idx > 0 ? arr[idx - 1] : null;
       const pause = prev && prev.o != null && p.i > prev.o
-        ? `<div class="row pause"><div class="d">${ic("cup")} ${T("Pausa", "Break")} ${hm(prev.o)} → ${hm(p.i)}</div><div class="d">${dur(toMin(p.i) - toMin(prev.o))}</div></div>` : "";
+        ? `<div class="row pause"><div class="d">${ic("cup")} ${T("Pausa", "Break")} <span class="nw">${hm(prev.o)} → ${hm(p.i)}</span></div><div class="d">${dur(toMin(p.i) - toMin(prev.o))}</div></div>` : "";
       return pause + `
       <div class="row">
         <div><div class="t">${hm(p.i)} → ${p.o != null ? hm(p.o) : `<span class="live">${T("in corso", "running")}</span>`}</div>
@@ -1148,7 +1151,7 @@
       const cls = k === openK ? "" : !ms && a ? "abs" : ms > 0 && ms + a - tg >= 15 * 60000 ? "over" : tg && ms + a < tg ? "under" : "";
       const leaveOnly = !d.p.length && d.t;
       const tags = [holidayName(k) ? `${ic("party")}${esc(holidayName(k))}` : "", d.s ? `${ic("pin")}${esc(d.s)}` : "", d.t ? `${ABS[d.t]} ${num1(d.h)}h` : "", d.car === true ? `${ic("car")}${T("Auto", "Car")}` : "", d.n ? `${ic("note")}${T("nota", "note")}` : ""].filter(Boolean).map(x => `<span class="tg">${x}</span>`).join(" · ");
-      const carRow = d.car === true ? `<div class="row rownote"><div class="d">${ic("car")} ${T("Andato con la propria auto", "Went with own car")}${d.km ? ` · ${num1(d.km)} km` : ""}</div><button class="edit" data-car="${k}">${T("Modifica", "Edit")}</button></div>` : "";
+      const carRow = d.car === true ? `<div class="row rownote"><div class="d">${ic("car")} ${T("Andato con la propria auto", "Went with own car")}${d.km ? ` · ${num1(d.km)}\u00a0km` : ""}</div><button class="edit" data-car="${k}">${T("Modifica", "Edit")}</button></div>` : "";
       const absRow = d.t ? `<div class="row"><div><div class="t">${ABS_ICON[d.t]} ${ABS[d.t]}</div><div class="d">${num1(d.h)}h ${T("pagate", "paid")}</div></div><button class="edit" data-abs="${k}">${T("Modifica", "Edit")}</button></div>` : "";
       const noteRow = d.n ? `<div class="row rownote"><div class="d pre">${ic("note")} ${esc(d.n)}</div></div>` : "";
       return `<div class="day ${openDays.has(k) ? "open" : ""}" data-day="${k}">
@@ -1818,7 +1821,7 @@
     const name = esc((settings.name || "").trim() || DEFAULTS.name);
     const rows = keys.map(k => { const d = days[k];
       const shifts = d.p.map(p => `${hm(eff(p, now).i)}–${p.o != null ? hm(eff(p, now).o) : T("in corso", "running")}`).join(", ");
-      const extra = [d.t ? `${ABS[d.t]} ${num1(d.h)}h` : "", holidayName(k) || "", d.s ? "📍 " + d.s : "", d.car === true ? T("Auto propria", "Own car") + (d.km ? ` ${num1(d.km)} km` : "") : "", d.n || ""].filter(Boolean).map(esc).join(" · ");
+      const extra = [d.t ? `${ABS[d.t]} ${num1(d.h)}h` : "", holidayName(k) || "", d.s ? T("Cantiere: ", "Site: ") + d.s : "", d.car === true ? T("Auto propria", "Own car") + (d.km ? ` ${num1(d.km)}\u00a0km` : "") : "", d.n || ""].filter(Boolean).map(esc).join(" · ");
       return `<tr><td>${esc(cap(fmtDay(k)))}</td><td>${shifts}</td><td class="r">${dur(dayMs(k, now) + absMs(k))}</td><td>${extra}</td></tr>`; }).join("");
     const tot = [[T("Ore lavorate", "Hours worked"), dur(st.worked)], [T("Straordinario", "Overtime"), dur(st.ot)], ...Object.entries(st.abs).map(([t, ms]) => [ABS[t], dur(ms)]),
       ...(st.carDays ? [[T("Auto propria", "Own car"), `${plural(st.carDays, T("giorno", "day"), T("giorni", "days"))} · ${num1(Math.round(st.km * 10) / 10)} km`]] : []),
@@ -1860,9 +1863,9 @@
       ${years.length > 1 ? `<div class="month-tabs" id="yYears">${years.map(y => `<button data-y="${y}" class="${y === year ? "sel" : ""}" aria-pressed="${y === year}">${y}</button>`).join("")}</div>` : ""}
       ${ys.months.length ? `<div class="kv mb12b">
         <span>${T("Lavorate", "Worked")} <b>${dur(t.worked)}</b></span><span>${T("Straordinario", "Overtime")} <b>${dur(t.ot)}</b></span>
-        ${ys.ferieDays ? `<span>🏖️ ${T("Ferie", "Annual leave")} <b>${plural(ys.ferieDays, T("giorno", "day"), T("giorni", "days"))}</b></span>` : ""}
-        ${ys.sickDays ? `<span>🤒 ${T("Malattia", "Sick")} <b>${plural(ys.sickDays, T("giorno", "day"), T("giorni", "days"))}</b></span>` : ""}
-        ${t.carDays ? `<span>🚗 <b>${num1(Math.round(t.km * 10) / 10)} km</b></span>` : ""}
+        ${ys.ferieDays ? `<span>${T("Ferie", "Annual leave")} <b>${plural(ys.ferieDays, T("giorno", "day"), T("giorni", "days"))}</b></span>` : ""}
+        ${ys.sickDays ? `<span>${T("Malattia", "Sick")} <b>${plural(ys.sickDays, T("giorno", "day"), T("giorni", "days"))}</b></span>` : ""}
+        ${t.carDays ? `<span>${T("Auto propria", "Own car")} <b>${num1(Math.round(t.km * 10) / 10)}\u00a0km</b></span>` : ""}
         ${Number(settings.pay) ? `<span>${T("Stima lorda", "Gross estimate")} <b>${eur.format(t.total)}</b></span>` : ""}</div>
       <table class="ytab"><thead><tr><th>${T("Mese", "Month")}</th><th class="r">${T("Ore", "Hours")}</th><th class="r">${T("Straord.", "Overtime")}</th><th class="r c4">${T("Assenze", "Absences")}</th></tr></thead>
         <tbody>${ys.months.map(({ m, st }) => `<tr data-ym="${m}"><td><button class="link ylink" data-ym="${m}">${esc(cap(fmtMonth(m).split(" ")[0]))}</button></td><td class="r">${dur(st.worked)}</td><td class="r">${st.ot ? dur(st.ot) : "–"}</td><td class="r c4">${st.absH ? dur(st.absH) : "–"}</td></tr>`).join("")}</tbody></table>`
@@ -2053,7 +2056,7 @@
     sheet.innerHTML = forPlat(`<div class="info">
       <h3>${T("Come funziona", "How it works")}</h3>
       <p class="sub mb4">${T("Qui trovi la spiegazione veloce di tutto. Il manuale ha le stesse cose con immagini e il video guida.", "Here is a quick explanation of everything. The manual has the same with pictures and the video guide.")}</p>
-      <p><a class="link manlink" href="${manual}" target="_blank" rel="noopener">${T("📖 Manuale con immagini e video guida", "📖 Manual with pictures and video guide")}</a></p>
+      <p><a class="link manlink" href="${manual}" target="_blank" rel="noopener">${T("Manuale con immagini e video guida ›", "Manual with pictures and video guide ›")}</a></p>
       ${LANG === "en" ? `<h4>Clocking in and out</h4>
       <p>Tap the big button: <b>Clock in</b> when you start, <b>Clock out</b> when you finish. The time comes from the phone's clock. Under the button a confirmation stays for one minute (e.g. "✓ Clocked in at 07:30").</p>
       <p><b>Tapped by mistake?</b> Next to the confirmation there is <b>Undo</b> for 8 seconds: the punch is removed as if you never made it.</p>
@@ -2093,11 +2096,11 @@
       <h4>"Still at work?"</h4>
       <p>After a few days the app learns when you usually leave. If the shift is still open <b>45 minutes later</b>, a reminder appears: record the exit at your usual time with one tap, or say you are still working. If you forget to clock out for more than <b>14 hours</b>, a warning asks you to enter the time. You can still clock in today; until you fix it, that shift is <b>not counted</b> and totals are marked "to be checked".</p>
       <h4>Correcting and adding notes</h4>
-      <p>In the <b>History</b> tap a day: <b>Edit</b> changes or deletes a punch or absence, <b>📝 Add note</b> saves a note, <b>📍 Site</b> records where you worked (recent sites are one tap away). With <b>+ Add</b> you enter a forgotten shift by hand, including an optional break.</p>
+      <p>In the <b>History</b> tap a day: <b>Edit</b> changes or deletes a punch or absence, <b>Note</b> saves a note, <b>Site</b> records where you worked (recent sites are one tap away). With <b>+ Add</b> you enter a forgotten shift by hand, including an optional break.</p>
       <h4>Own car</h4>
       <p>After the <b>first clock-out</b> of the day the app asks "Did you use your own car today?". With <b>Yes</b> the day is marked with the last km used. You see days, km and refund (if you set a rate per km) in the History and in the Excel file. You can turn the question off in Settings.</p>
       <h4>Chart, history and year</h4>
-      <p>Above the history there is a bar for each day of the month: coloured = hours worked (green for overtime), striped = absences, thin line = expected hours. <b>Tap a bar</b> to open that day. The <b>📅 Year</b> button shows hours, overtime and absences month by month, and can be downloaded as Excel.</p>
+      <p>Above the history there is a bar for each day of the month: coloured = hours worked (green for overtime), striped = absences, thin line = expected hours. <b>Tap a bar</b> to open that day. The <b>Year</b> button shows hours, overtime and absences month by month, and can be downloaded as Excel.</p>
       <h4>Automatic checks</h4>
       <ul><li><b>Double tap</b>: for 5 seconds after a punch the button does not punch again.</li>
         <li>Shifts longer than <b>16 hours</b>, exits in the future, overlapping shifts and two open shifts are refused.</li></ul>
@@ -2165,13 +2168,13 @@
         <li>Non accetta turni più lunghi di <b>16 ore</b>, uscite nel futuro, turni sovrapposti o due turni aperti insieme.</li>
       </ul>
       <h4>Correggere e annotare</h4>
-      <p>Nello <b>Storico</b> tocca un giorno: <b>Modifica</b> cambia o elimina una timbratura o un'assenza, <b>📝 Aggiungi nota</b> salva un appunto, <b>📍 Cantiere</b> segna dove hai lavorato (i cantieri usati di recente si scelgono con un tocco). Con <b>+ Aggiungi</b> inserisci a mano un turno dimenticato: se metti anche <b>Pausa dalle / alle</b>, l'app crea due turni e non conta la pausa.</p>
+      <p>Nello <b>Storico</b> tocca un giorno: <b>Modifica</b> cambia o elimina una timbratura o un'assenza, <b>Nota</b> salva un appunto, <b>Cantiere</b> segna dove hai lavorato (i cantieri usati di recente si scelgono con un tocco). Con <b>+ Aggiungi</b> inserisci a mano un turno dimenticato: se metti anche <b>Pausa dalle / alle</b>, l'app crea due turni e non conta la pausa.</p>
       <h4>Auto propria</h4>
-      <p>Dopo la <b>prima uscita</b> della giornata, sotto il pulsante compare la domanda "🚗 Oggi sei venuto con la tua auto?" con <b>No</b> e <b>Sì</b>. Non blocca niente: resta lì finché non rispondi. Con <b>Sì</b> la giornata viene segnata "🚗 Auto propria" con gli ultimi km usati (tocca <b>Km</b> o <b>Modifica</b> per cambiarli). Nello Storico vedi i giorni e i km del mese (e il rimborso se imposti gli €/km); tutto finisce anche nel file Excel. Puoi correggere dallo Storico con <b>🚗 Auto propria</b> / <b>Modifica</b>, o disattivare la domanda in Impostazioni.</p>
+      <p>Dopo la <b>prima uscita</b> della giornata, sotto il pulsante compare la domanda "Oggi sei venuto con la tua auto?" con <b>No</b> e <b>Sì</b>. Non blocca niente: resta lì finché non rispondi. Con <b>Sì</b> la giornata viene segnata "Auto propria" con gli ultimi km usati (tocca <b>Km</b> o <b>Modifica</b> per cambiarli). Nello Storico vedi i giorni e i km del mese (e il rimborso se imposti gli €/km); tutto finisce anche nel file Excel. Puoi correggere dallo Storico con <b>Auto</b> / <b>Modifica</b>, o disattivare la domanda in Impostazioni.</p>
       <h4>Grafico e storico</h4>
       <p>Sopra lo storico c'è una barra per ogni giorno del mese: colorata = ore lavorate (verde se hai fatto straordinario), grigia = assenze, linea sottile = ore previste. <b>Tocca una barra</b> per aprire quel giorno. Lo storico mostra gli ultimi 5 giorni prima di oggi (oggi è nella scheda "Oggi"): tocca <b>Mostra tutti i giorni</b> per vederli tutti. Un giorno è verde nello storico se hai fatto almeno 15 minuti di straordinario.</p>
       <h4>Riepilogo dell'anno</h4>
-      <p>Sotto lo storico, il pulsante <b>📅 Anno</b> mostra mese per mese ore lavorate, straordinari e assenze, i giorni di ferie e malattia usati e i km. Si può scaricare in Excel.</p>
+      <p>Sotto lo storico, il pulsante <b>Anno</b> mostra mese per mese ore lavorate, straordinari e assenze, i giorni di ferie e malattia usati e i km. Si può scaricare in Excel.</p>
       <h4>Lingua, ore decimali, estero</h4>
       <p>In <b>Impostazioni</b> puoi scegliere <b>Italiano o English</b>, mostrare le ore in <b>formato decimale</b> come in busta paga (8,50 invece di 8h 30m), togliere le festività italiane se lavori all'estero, aggiungere il <b>santo patrono</b> e cambiare valuta (€, CHF, £, $).</p>
       <h4>Testo più grande</h4>
@@ -2202,10 +2205,12 @@
   }
 
   // ---------- aggiornamenti ----------
-  const APP_VERSION = "6.1";
+  const APP_VERSION = "6.2";
   $("ver").textContent = APP_VERSION;
   // novità di ogni versione, mostrate una volta dopo l'aggiornamento
   const CHANGELOG = [
+    ["6.2", ["Ultime rifiniture: testi più leggibili nei pulsanti, colori scelti che non escono dal riquadro, avvio più rapido con poco campo."],
+            ["Final polish: more readable button text, colour swatches that fit, faster start with a weak signal."]],
     ["6.1", ["Rifiniture grafiche: niente più testi che vanno a capo o escono dai pulsanti anche con il testo più grande, avvisi con icona, app più leggera quando è in sottofondo."],
             ["Visual polish: no more text wrapping or spilling out of buttons even with the largest text, warnings with an icon, lighter when in the background."]],
     ["6.0", ["Grafica rifatta: orario della settimana in una tabella unica (ore al giorno oppure entrata e uscita), che su iPhone non si sovrappone più.",
@@ -2259,14 +2264,14 @@
              "\"Add\" suggests your usual times; \"+ Shift\" straight from a day in the history.",
              "PDF with your name, balance and a signature line. Easier to read in sunlight: stronger selections and borders."]],
     ["5.0", ["L'app ora è anche in inglese: Impostazioni → Lingua.",
-             "📍 Cantiere: segna dove hai lavorato ogni giorno (finisce anche nell'Excel).",
-             "📅 Riepilogo dell'anno mese per mese, con ferie e malattia usate, scaricabile in Excel.",
+             "Cantiere: segna dove hai lavorato ogni giorno (finisce anche nell'Excel).",
+             "Riepilogo dell'anno mese per mese, con ferie e malattia usate, scaricabile in Excel.",
              "Stampa / PDF del mese, ore in formato decimale come in busta paga, santo patrono, valuta per l'estero.",
              "Più sicurezza per i dati: copia automatica giornaliera sul telefono e copia prima di ogni ripristino (in Backup).",
              "Manuale completo e video guida (link nelle Info)."],
             ["The app is now also in English: Settings → Language.",
-             "📍 Site: record where you worked each day (also in the Excel file).",
-             "📅 Year summary month by month, with holiday and sick days used, downloadable as Excel.",
+             "Site: record where you worked each day (also in the Excel file).",
+             "Year summary month by month, with holiday and sick days used, downloadable as Excel.",
              "Print / PDF of the month, decimal hours like on a payslip, local holiday, currency for working abroad.",
              "Safer data: automatic daily copy on the phone and a copy before every restore (in Backup).",
              "Full manual and video guide (link in Help)."]],
