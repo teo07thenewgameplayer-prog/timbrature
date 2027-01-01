@@ -1262,7 +1262,7 @@
     showSheet();
     const paint = () => {
       sheet.querySelectorAll("#aType button").forEach(b => b.classList.toggle("sel", b.dataset.a === type));
-      $("aHint").textContent = type === "permesso" ? T("Permesso: scrivi le ore (es. 2 o 1,5).", "Time off: enter the hours (e.g. 2 or 1.5).") :
+      $("aHint").textContent = type === "permesso" ? T("Permesso: scrivi le ore (es. 2, oppure 1:30 per un'ora e mezza).", "Time off: enter the hours (e.g. 2, or 1:30 for an hour and a half).") :
         T("Se lasci vuoto usa le ore previste per quel giorno. In un periodo vengono saltati i giorni di riposo e i festivi.", "If left empty it uses the expected hours for that day. In a period, rest days and public holidays are skipped.");
     };
     paint();
@@ -1285,8 +1285,8 @@
       if (!from) { $("aErr").textContent = T("Scegli il giorno.", "Choose the day."); return; }
       if (to < from) { $("aErr").textContent = T("La data finale è prima di quella iniziale.", "The end date is before the start date."); return; }
       const raw = String($("aH").value).trim().replace(",", ".");
-      const hIn = raw === "" ? null : parseFloat(raw);
-      if (hIn !== null && (isNaN(hIn) || hIn <= 0 || hIn > 24)) { $("aErr").textContent = T("Ore non valide (es. 8 o 2,5).", "Invalid hours (e.g. 8 or 2.5)."); return; }
+      const hIn = raw === "" ? null : parseHours(raw);   // anche 1:30 = un'ora e mezza
+      if (hIn !== null && (isNaN(hIn) || hIn <= 0 || hIn > 24)) { $("aErr").textContent = T("Ore non valide (es. 8, 2,5 o 2:30).", "Invalid hours (e.g. 8, 2.5 or 2:30)."); return; }
       if (type === "permesso" && hIn === null) { $("aErr").textContent = T("Per il permesso scrivi quante ore.", "For time off, enter how many hours."); return; }
       const list = [];
       for (const d = keyToDate(from); dayKey(d) <= to; d.setDate(d.getDate() + 1)) {
@@ -2082,10 +2082,12 @@
   }
 
   // ---------- aggiornamenti ----------
-  const APP_VERSION = "5.9";
+  const APP_VERSION = "5.10";
   $("ver").textContent = APP_VERSION;
   // novità di ogni versione, mostrate una volta dopo l'aggiornamento
   const CHANGELOG = [
+    ["5.10", ["Ore di permesso anche con i minuti: 1:30 = un'ora e mezza."],
+             ["Time-off hours can include minutes: 1:30 = an hour and a half."]],
     ["5.9", ["Pausa pranzo automatica (Impostazioni → Orario): timbri solo entrata e uscita e la pausa si toglie da sola. Minuti diversi per ogni giorno (es. 0 il venerdì)."],
             ["Automatic lunch break (Settings → Schedule): clock in and out only and the break is removed automatically. Different minutes for each day (e.g. 0 on Friday)."]],
     ["5.8", ["Testi giusti anche su Android (Google Drive, menu ⋮ → Installa app)."],
