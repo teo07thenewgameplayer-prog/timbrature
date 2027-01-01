@@ -80,7 +80,7 @@ CAP = {
         ("04", "Storico e grafico", "Ogni giorno del mese; verde = straordinario"),
         ("05", "Aggiungi a mano", "Un turno dimenticato, anche con la pausa"),
         ("06", "Cantiere del giorno", "Quelli usati di recente si scelgono con un tocco"),
-        ("07", "Esporta qualsiasi mese", "In Excel o PDF, per controllare la busta paga"),
+        ("07", "Esporta qualsiasi mese", "Excel completo o da inviare, oppure PDF"),
         ("08", "Riepilogo dell'anno", "Ore, straordinari, ferie e malattia mese per mese"),
         ("09", "Impostazioni", "Lingua, orario, ore decimali, paga e altro"),
         ("11", "I tuoi dati sono al sicuro", "Restano sul telefono; backup e copie automatiche"),

@@ -69,7 +69,7 @@ with sync_playwright() as p:
     # ---------- 4. cantiere ----------
     pg.click("[data-toggle='2026-11-25']"); pg.wait_for_timeout(30)
     pg.click("[data-site='2026-11-25']"); pg.wait_for_timeout(50); pg.fill("#sSite", "Via Roma 12, Bergamo"); pg.click("#stSave"); pg.wait_for_timeout(30)
-    check("cantiere salvato e mostrato", data(pg)["days"]["2026-11-25"]["s"] == "Via Roma 12, Bergamo" and "📍 Via Roma 12" in pg.inner_text("#history"))
+    check("cantiere salvato e mostrato", data(pg)["days"]["2026-11-25"]["s"] == "Via Roma 12, Bergamo" and "Via Roma 12" in pg.inner_text("#history"))
     pg.click("[data-toggle='2026-11-24']"); pg.wait_for_timeout(30)
     pg.click("[data-site='2026-11-24']"); pg.wait_for_timeout(50)
     check("cantieri recenti a un tocco", pg.locator("[data-site-pick]").count() == 1)

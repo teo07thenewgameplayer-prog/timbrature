@@ -37,11 +37,11 @@ with sync_playwright() as p:
     g = [r for r in wb["Giorni"].iter_rows(values_only=True) if r[2] is not None and isinstance(r[2], float)]
     # impostazioni: attivare/disattivare
     pg.click("#settingsBtn"); pg.wait_for_timeout(50)
-    check("impostazioni: sezione aperta perché attiva, venerdì 0", pg.evaluate("document.getElementById('sAbBox').open") and pg.input_value("#sAbM4") == "0")
+    check("impostazioni: colonna Pausa visibile perché attiva, venerdì 0", pg.is_visible("#sPb0") and pg.input_value("#sPb4") == "" and pg.input_value("#sPb0") == "60")
     pg.click("#sAB [data-ab='0']"); pg.click("#sSave"); pg.wait_for_timeout(50)
     check("disattivata: lunedì torna 9h 00m", tot("2026-11-23") == "9h 00m" and data(pg)["settings"]["autoBrk"] is False, tot("2026-11-23"))
-    pg.click("#settingsBtn"); pg.wait_for_timeout(50); pg.evaluate("()=>document.getElementById('sAbBox').open=true")
-    pg.fill("#sAbM0", "abc"); pg.click("#sSave"); pg.wait_for_timeout(30)
+    pg.click("#settingsBtn"); pg.wait_for_timeout(50); pg.click("#sAB [data-ab='1']")
+    pg.fill("#sPb0", "abc"); pg.click("#sSave"); pg.wait_for_timeout(30)
     check("minuti non validi rifiutati", "Minuti di pausa" in pg.inner_text("#sErr"))
     pg.keyboard.press("Escape")
     check("nessun errore JS", not pg._errs, pg._errs)

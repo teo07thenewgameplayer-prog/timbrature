@@ -25,3 +25,16 @@ def data(pg): return json.loads(pg.evaluate("localStorage.getItem('timbrature.v1
 def at(pg, s): pg.clock.set_system_time(T(s)); pg.clock.run_for(16000)
 def tap(pg): pg.click("#punchBtn"); pg.wait_for_timeout(30)
 def hm(t): return dt.datetime.fromtimestamp(t/1000, R).strftime("%H:%M")
+
+# NBSP: l'app usa spazi che non vanno a capo nelle durate ("8h 00m"); nei test valgono come spazi normali
+try:
+    from playwright.sync_api._generated import Page as _P, Locator as _L, Frame as _F
+    for _cls in (_P, _F):
+        _o = _cls.inner_text
+        _cls.inner_text = (lambda o: lambda self, *a, **k: o(self, *a, **k).replace("\u00a0", " "))(_o)
+    _o2 = _L.inner_text
+    _L.inner_text = lambda self, *a, **k: _o2(self, *a, **k).replace("\u00a0", " ")
+    _o3 = _P.evaluate
+    _P.evaluate = lambda self, *a, **k: (lambda r: r.replace("\u00a0", " ") if isinstance(r, str) else r)(_o3(self, *a, **k))
+except Exception:
+    pass  # NBSP

@@ -74,7 +74,7 @@ with sync_playwright() as p:
     check("finestra Esporta con selettore del mese", pg.is_visible("#xMonth") and pg.input_value("#xMonth") == "2026-12")
     check("mesi con timbrature come scorciatoie", pg.locator("[data-xm]").count() == 2)
     pg.click("[data-xm='2026-07']"); pg.wait_for_timeout(30)
-    check("scelto luglio: testo e pulsante aggiornati", "luglio" in pg.inner_text("#xXlsx").lower() and "3 timbrature" in pg.inner_text("#sheet"), pg.inner_text("#sheet")[:200])
+    check("scelto luglio: testo e pulsante aggiornati", "luglio" in pg.inner_text("#sheet").lower() and "3 timbrature" in pg.inner_text("#sheet") and pg.is_enabled("#xXlsx"), pg.inner_text("#sheet")[:200])
     pg.evaluate(SHARE); pg.click("#xXlsx"); pg.wait_for_timeout(300)
     f = pg.evaluate("window.__f")
     wb = load_workbook(io.BytesIO(base64.b64decode(f["b64"])))

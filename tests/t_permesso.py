@@ -12,7 +12,7 @@ with sync_playwright() as p:
     d = data(pg)["days"]["2026-11-23"]
     check("permesso 3:30 salvato come 3,5 ore insieme al turno", d.get("t") == "permesso" and d.get("h") == 3.5 and len(d["p"]) == 1, d)
     check("nello storico: permesso e totale 8h (4h30 + 3h30)", "Permesso 3,5h" in pg.inner_text(".day[data-day='2026-11-23']") and pg.inner_text(".day[data-day='2026-11-23'] .tot") == "8h 00m", pg.inner_text(".day[data-day='2026-11-23']"))
-    check("riepilogo del mese: permesso 3h 30m", "Permesso 3h 30m" in pg.inner_text("#histTot"), pg.inner_text("#histTot"))
+    check("riepilogo del mese: permesso 3h 30m", "Permesso\n3h 30m" in pg.inner_text("#histTot"), pg.inner_text("#histTot"))
     pg.evaluate("""()=>{window.__f=null;navigator.canShare=()=>true;navigator.share=async o=>{const f=o.files[0];const b=new Uint8Array(await f.arrayBuffer());let s='';for(const x of b)s+=String.fromCharCode(x);window.__f={name:f.name,b64:btoa(s)}}}""")
     pg.click("#exportBtn"); pg.click("#xXlsxSend"); pg.wait_for_timeout(300); pg.keyboard.press("Escape")
     wb = load_workbook(io.BytesIO(base64.b64decode(pg.evaluate("window.__f")["b64"])))

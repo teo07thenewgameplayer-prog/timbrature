@@ -12,7 +12,7 @@ with sync_playwright() as p:
     pg.click("#settingsBtn"); pg.wait_for_timeout(50)
     check("con una finestra aperta tutta la pagina dietro è inattiva", pg.evaluate("['.stats','#history','.tools','#foot'].every(s=>document.querySelector(s).closest('[inert]'))"))
     pg.keyboard.press("Escape")
-    check("barra di avanzamento con testo per VoiceOver", "di 8h 00m" in (pg.get_attribute("#todayBarWrap", "aria-valuetext") or ""), pg.get_attribute("#todayBarWrap", "aria-valuetext"))
+    check("barra di avanzamento con testo per VoiceOver", "di 8h 00m" in (pg.get_attribute("#todayBarWrap", "aria-valuetext") or "").replace("\u00a0", " "), pg.get_attribute("#todayBarWrap", "aria-valuetext"))
     check("un solo mese: niente schede dei mesi", not pg.is_visible("#months button.sel"))
     check("titolo Storico senza '+ Aggiungi' dentro", pg.inner_text("#hStorico") == "Storico")
     check("barre del grafico fuori dall'ordine di tabulazione", pg.evaluate("[...document.querySelectorAll('.cb')].every(b=>b.tabIndex===-1)"))
